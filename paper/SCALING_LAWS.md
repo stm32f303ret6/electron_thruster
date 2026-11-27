@@ -203,15 +203,12 @@ real F10.7/Ap; ranges span the three orbit families):
 | 400 km | 38–42 nN | 119–128 nN | 3.8–4.8 nN |
 | 500 km | 8.6–9.8 nN | 34–37 nN | 0.49–0.59 nN |
 | 550 km | 4.3–5.0 nN | 18–21 nN | 0.21–0.24 nN |
-| 600 km | 2.3–2.6 nN | 10–12 nN | 0.10–0.11 nN |
-| 650 km | 1.2–1.4 nN | 6–7 nN | 0.05–0.06 nN |
-| 700 km | 0.66–0.77 nN | 4.0–4.4 nN | 0.03–0.04 nN |
 
-Demand swings ~10× over an orbit (diurnal), ~50× across 400–700 km, and
+Demand swings ~10× over an orbit (diurnal), ~9× across 400–550 km, and
 15–25× between solar maximum and minimum; inclination moves it ~10 %. The
 squat Ø10 × 5 mm body of the earlier equatorial 2024 sweep has ~29 % less
-drag (no long side wall): 32.9 / 7.6 / 3.8 / 2.0 nN mean at 400 / 500 /
-550 / 600 km (`model/results/MISSION_SUMMARY.md`).
+drag (no long side wall): 32.9 / 7.6 / 3.8 nN mean at 400 / 500 /
+550 km (`model/results/MISSION_SUMMARY.md`).
 
 The throttle principle, the analytical lower bound. The concept argument
 uses the ideal law only: at fixed thrust,
@@ -377,85 +374,6 @@ L/r 1.1/6), the two laws compose into a validated 2D operating map.
 Still extrapolation: L/r beyond 6, where the cylinder limit must eventually
 bite, and radii approaching λ_D, which converge on bare-tether collection
 (Sanmartín 1993).
-
-## 8c. Scale invariance: the corridor carries to CubeSats
-
-The measured bodies are Ø10 mm, and the mission body is the 3.1 g slender
-can. Neither is a CubeSat, so what decides whether the result carries to one
-is whether the feasibility condition contains a size.
-
-It does not. The argument is two lines of area bookkeeping.
-
-1. Demand is areal. Drag goes as the drag area `S_ref`: the ram face plus
-   free-molecular friction on the walls parallel to the flow
-   (`S_ref = A_ram + (C_d,side/C_d)·A_parallel`, C_d,side/C_d ≈ 0.031 at
-   500 km; the orbit sims' bookkeeping). Holding altitude needs
-   `F = F_drag`, so `I = F/(c_F·√KE) ∝ S_ref` and `P = I·V ∝ S_ref`. Power
-   per unit drag area is a function of altitude and drive voltage only.
-2. Supply is areal. Any body-mounted power source scales with the skin
-   `A_skin`; body-mounted solar cells are the worked example here, and power
-   available per unit skin area is a property of the source, not the size.
-
-Divide: the closure margin is `(supply/m² · A_skin) / (demand/m² · S_ref)`.
-Size cancels, and what remains is the shape ratio `A_skin/S_ref` and the
-altitude. Station-keeping thrust equals drag regardless of mass, so vehicle
-mass never enters either. The wall term is small on the squat can (+7 %) but
-not on long end-on bodies (+37 % at L/r = 6); the ram face alone would
-understate a 3U's demand by ~29 %.
-
-Computed from the committed mission CSVs near solar maximum (2024,
-`model/scale_analysis.py`, `model/results/SCALE_ANALYSIS.md`):
-
-| power demand per m² of S_ref | 400 km | 500 km | 550 km | 600 km |
-|---|---|---|---|---|
-| at 100 V | 1367 W | 315 W | 160 W | 83 W |
-
-| body | skin/S_ref | 500 km | 550 km | 600 km |
-|---|---|---|---|---|
-| Ø10 mm can, squat (measured) | 3.8 | 0.4× | 0.8× | 1.5× |
-| 1U cube, face-on | 5.3 | 0.6× | 1.1× | 2.2× |
-| **Ø10 mm can, slender (measured)** | **10.2** | **1.1×** | **2.2×** | **4.2×** |
-| **3U CubeSat, end-on (10×10×30 cm)** | **10.2** | **1.1×** | **2.2×** | **4.2×** |
-| 6U CubeSat, end-on (10×20×30 cm) | 8.6 | 0.9× | 1.8× | 3.5× |
-| 12U CubeSat, end-on (20×20×30 cm) | 6.7 | 0.7× | 1.4× | 2.8× |
-
-The slender can and the 3U CubeSat return the same margins (computed against
-the example solar supply). The 400 km demand near solar maximum exceeds the
-example supply at every size. In absolute terms a 3U end-on needs
-11 mA / 1.1 W at 600 km, 22 mA / 2.2 W at 550 km and 43 mA / 4.3 W at
-500 km near solar maximum. Near solar minimum (2019) drag is 15–25× lower:
-scaled from the slender mission cases (a Ø10 cm × 30 cm cylinder is the
-slender can ×10, so ×100 in every area and power), a 3U-size body needs
-~0.2 W at 500 km, ~80 mW at 550 km, ~40 mW at 600 km and ~13 mW at 700 km.
-
-Mass is the one quantity that is not scale-free. It never enters the demand;
-it sets how fast a craft sinks while thrust falls short of drag
-(`da/dt = 2aF/(mv)`). At 3U density (1.33 g/cm³) the ballistic coefficient
-grows with size: at 500 km the 3.1 g slender can sinks ~0.5 km/day with the
-thruster off, a 4 kg 3U ~50 m/day. The free-fall runs make the same point
-(`model/results/ALTITUDE_HOLD.md`): near solar maximum the slender can
-re-enters from 500 km in 179–204 days, while a 4 kg 3U-size cylinder loses
-36–44 km in five years.
-
-Two things get easier with size:
-
-1. The enhancement demanded over bare thermal collection falls as skin
-   grows. A 3U needs 5.6× the thermal flux at 600 km where the Ø10 mm anchor
-   needs 15×, and the anchor frontier runs at χ ≈ 150–320. Since bare
-   thermal collection is the step validated to ±1 % and the enhancement
-   exponent is the fitted quantity, larger bodies depend on less
-   extrapolation, not more.
-2. Lower χ means a lower float, which by `KE = κ(V−φ)` returns drive energy
-   to the beam.
-
-The regime caveat. Every committed run is at `r/λ_D ≈ 2.5`. CubeSat radii
-are 25–60 λ_D, where OML does not apply: the sheath is thin and grows with φ,
-so enhancement is an area ratio `(r_s/r)²` with `r_s − r ~ λ_D(2χ)^{3/4}`.
-That model, an estimate and not a calibration, puts a 3U at ~16 V (600 km),
-~32 V (550 km), ~59 V (500 km) near solar maximum: a 16–59 % tax on a 100 V
-drive, so the minimum-power voltage moves up at 500 km, and with that tax
-the 500 km margin above falls below one (~0.7×). 550–600 km close with it.
-The areal power balance above does not depend on this; only the floats do.
 
 ## 9. From scaling laws to a model: the plan, and what buys confidence
 

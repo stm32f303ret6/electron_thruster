@@ -664,6 +664,9 @@ def main(argv=None):
                     help="voltage at which per-row capability (duty-cycle closure) "
                          f"is evaluated [V]; default {V_TESTED_MAX_V:g}, the tested maximum")
     ap.add_argument("--out", type=Path, default=REPO / "model" / "results")
+    ap.add_argument("--max-alt-km", type=float, default=None,
+                    help="with --all: only the cases at or below this altitude (from the "
+                         "case name's '<N>km_' prefix)")
     args = ap.parse_args(argv)
 
     cal = Calibration(use_settled_phi=args.alpha_settled)
@@ -681,6 +684,9 @@ def main(argv=None):
     elif args.all:
         paths = sorted((REPO / "orbit_sims" / "validation_cases")
                        .glob("*/results/station_keeping.csv"))
+        if args.max_alt_km is not None:
+            paths = [p for p in paths
+                     if float(p.parent.parent.name.split("km")[0]) <= args.max_alt_km]
         if not paths:
             sys.exit("no station_keeping.csv found")
     if not paths:

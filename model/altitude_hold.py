@@ -27,6 +27,7 @@ import argparse
 import csv
 import json
 import re
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -34,12 +35,22 @@ from pathlib import Path
 import numpy as np
 
 import mission_model as M
-import scale_analysis as S
 
 REPO = M.REPO
+sys.path.insert(0, str(REPO / "orbit_sims"))
+from constants import MU_EARTH, R_EARTH  # noqa: E402  (orbit_sims/constants.py)
+
 CASES = REPO / "orbit_sims" / "validation_cases"
 V_CAP = M.V_TESTED_MAX_V
 DIP_VALID_M = 5000.0          # beyond this the no-feedback deficit is not trusted
+
+# Example body-mounted solar supply (an engineering assumption, NOT a measurement;
+# the power source is not part of the thruster).
+CELL_EFFICIENCY = 0.30        # triple-junction, end of life
+ILLUMINATION_DUTY = 0.25      # orbit-average, body-mounted, no sun tracking
+CELL_FRACTION_OF_SKIN = 1/3   # rest of the skin is bare collector + structure
+SOLAR_CONSTANT = 1361.0       # W/m^2
+SLENDER_SKIN_M2 = 11.0e-4     # measured slender PIC body (exhaust hole removed)
 
 
 def _cfg_value(text: str, key: str, path: Path) -> str:
@@ -81,8 +92,8 @@ def power_capability(cal, n, Te, P_mW: float, body: str, n_v: int = 40, n_i: int
 
 def hold(F_drag_nN, F_cap_nN, P_match_mW, P_cap_mW, alt_km, mass, dt_s):
     """Integrate the altitude deficit [m] under the capped control law."""
-    a = S.R_EARTH + alt_km * 1e3
-    k = 2.0 * a / (mass * np.sqrt(S.MU_EARTH / a)) * dt_s * 1e-9     # m per nN per step
+    a = R_EARTH + alt_km * 1e3
+    k = 2.0 * a / (mass * np.sqrt(MU_EARTH / a)) * dt_s * 1e-9     # m per nN per step
     deficit = np.zeros(len(F_drag_nN))
     P_used = np.zeros(len(F_drag_nN))
     d = 0.0
@@ -158,7 +169,6 @@ def free_fall(case_dir: Path) -> dict:
     reentered = days < cap - 1.0
     return dict(case=case_dir.name, orbit=orbit_key(case_dir.name)[0],
                 epoch=orbit_key(case_dir.name)[1], alt_km=meta["alt"], mass_kg=meta["mass"],
-                body="3u" if "_3u" in case_dir.name else "slender",
                 lifetime_days=days if reentered else None, reentered=reentered,
                 first_day_alt_km=alt_first, final_alt_km=alt_last,
                 alt_lost_km=alt_first - alt_last, cap_days=cap, floor_km=floor)
@@ -177,22 +187,28 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=REPO / "model" / "results")
     ap.add_argument("--jobs", type=int, default=8, help="cases replayed in parallel")
+    ap.add_argument("--max-alt-km", type=float, default=None,
+                    help="only the cases at or below this altitude (case name '<N>km_' prefix)")
     args = ap.parse_args()
 
     cal = M.Calibration()
-    slender = next(b for b in S.BODIES if b["name"].startswith("slender"))
-    harvest = S.SOLAR_CONSTANT * S.CELL_EFFICIENCY * S.ILLUMINATION_DUTY
-    budget_mW = harvest * slender["skin"] * S.CELL_FRACTION_OF_SKIN * 1e3
+    harvest = SOLAR_CONSTANT * CELL_EFFICIENCY * ILLUMINATION_DUTY
+    budget_mW = harvest * SLENDER_SKIN_M2 * CELL_FRACTION_OF_SKIN * 1e3
 
-    sk = sorted(p.parent.parent for p in CASES.glob("*_station_keeping_slender*/results/station_keeping.csv"))
+    def in_range(case_dir):
+        return args.max_alt_km is None or float(case_dir.name.split("km")[0]) <= args.max_alt_km
+
+    sk = sorted(p.parent.parent for p in CASES.glob("*_station_keeping_slender*/results/station_keeping.csv")
+                if in_range(p.parent.parent))
     holds = []
     with ProcessPoolExecutor(args.jobs) as pool:
         for h in pool.map(run_case, [cal] * len(sk), sk, [budget_mW] * len(sk)):
             holds.append(h)
             print(f"{h['case']:48s} 350V dip {h['v350']['max_dip_m']:8.0f} m | "
                   f"{budget_mW:.0f} mW dip {h['budget']['max_dip_m']:8.0f} m", flush=True)
-    ffs = [free_fall(p.parent.parent) for p in sorted(CASES.glob("*_free_fall_*/results/free_fall.csv"))]
-    ff_at = {(f["body"], f["orbit"], f["epoch"], f["alt_km"]): f for f in ffs}
+    ffs = [free_fall(p.parent.parent) for p in sorted(CASES.glob("*_free_fall_slender*/results/free_fall.csv"))
+           if in_range(p.parent.parent)]
+    ff_at = {(f["orbit"], f["epoch"], f["alt_km"]): f for f in ffs}
 
     ORB = {"eq": "near-equatorial 0.5°", "iss": "ISS 51.6°", "sso": "sun-synchronous 10:30"}
     L = ["# Altitude hold with the real thruster vs free fall\n",
@@ -200,12 +216,11 @@ def main() -> int:
          "slender-body year with thrust capped at the thruster's per-row",
          f"capability: (a) at the tested {V_CAP:.0f} V ceiling, (b) within the example",
          f"body-mounted solar supply of the slender can ({budget_mW:.0f} mW orbit average,",
-         "`scale_analysis.py` assumptions, battery-buffered). Below the target",
+         "assumptions at the top of the script, battery-buffered). Below the target",
          "altitude the thruster fires at full capability; the dip is the largest",
          "altitude deficit over the year. Free fall is the same orbit with the",
          "thruster off (orbit_sims `mission.thruster: off`), to re-entry at",
-         "120 km or the 5-year cap. The 3U column is the slender can scaled ×10",
-         "(Ø10 cm × 30 cm, 4 kg); only its free fall is simulated here.\n"]
+         "120 km or the 5-year cap.\n"]
     for orb in ("eq", "iss", "sso"):
         for ep in ("2024", "2019"):
             rows = sorted((h for h in holds if h["orbit"] == orb and h["epoch"] == ep),
@@ -213,18 +228,17 @@ def main() -> int:
             if not rows:
                 continue
             L += [f"## {ORB[orb]}, {ep} ({'solar maximum' if ep == '2024' else 'solar minimum'})\n",
-                  "| altitude | drag mean / max (nN) | free fall, slender 3.1 g | free fall, 3U 4 kg | "
+                  "| altitude | drag mean / max (nN) | free fall, slender 3.1 g | "
                   f"hold @ {V_CAP:.0f} V: max dip / mean P | hold @ {budget_mW:.0f} mW: max dip / "
                   "time below target |",
-                  "|---|---|---|---|---|---|"]
+                  "|---|---|---|---|---|"]
             for h in rows:
                 a, b = h["v350"], h["budget"]
                 fa = " ⚠" if a["max_dip_m"] > DIP_VALID_M else ""
                 fb = " ⚠" if b["max_dip_m"] > DIP_VALID_M else ""
                 L.append(
                     f"| {h['alt_km']:.0f} km | {h['drag_mean_nN']:.2f} / {h['drag_max_nN']:.1f} "
-                    f"| {_life(ff_at.get(('slender', orb, ep, h['alt_km'])))} "
-                    f"| {_life(ff_at.get(('3u', orb, ep, h['alt_km'])))} "
+                    f"| {_life(ff_at.get((orb, ep, h['alt_km'])))} "
                     f"| {a['max_dip_m']:.0f} m / {a['P_mean_mW']:.1f} mW{fa} "
                     f"| {b['max_dip_m']:.0f} m / {b['time_in_deficit_pct']:.0f} %{fb} |")
             L.append("")

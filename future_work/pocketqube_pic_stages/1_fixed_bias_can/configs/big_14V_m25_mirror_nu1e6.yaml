@@ -1,0 +1,49 @@
+# ----------------------------------------------------------------------
+# pocketqube.fixed_bias_can -- POCKETQUBE-VOLUME (big) can, +14 V, ions 25 me,
+# midplane mirror, 224 mm box, empty start, nu_ee ~ 1e6 s^-1 energy-corrected,
+# 0.5 mm cells
+#
+# Big-can cell check and 14 V production point (README, "Big-can start").
+# Same protocol as the slender coll_14V_m25_mirror_empty_8x_nu1e6_ec: empty
+# start, controlled e-e collisions, the 23 us floor.  Box sized by
+# size_domains.py on S_law = 0.86 (measured S ~0.39 if I/I_law is as on the
+# slender can, 0.449), the same box for 1 mm and 0.5 mm.
+# ----------------------------------------------------------------------
+stage_id: pocketqube.fixed_bias_can
+scenario: big_14V_m25_mirror_nu1e6
+
+body:                    # closed cylinder centred at z = 0
+  radius: 18.69e-3       # [m] PocketQube-volume can (Revision 2 of the plan)
+  half_length: 57.0e-3   # [m] 114 mm long
+  bias: 14.0           # [V]
+
+plasma:                  # capstone "PLASMA_MAX" row (identical to every committed deck)
+  n0: 1.627e12           # [m^-3]
+  Te_K: 1318.8           # [K]
+  Ti_K: 936.2            # [K]
+  ion_mass_me: 25.0    # [-]
+
+geometry:
+  r_max: 224.0e-3            # [m]
+  z_half: 224.0e-3           # [m] full domain z in [-z_half, z_half]; mirror: [0, z_half]
+  cell: 0.5e-3           # [m] dr = dz
+  mirror: true
+
+numerics:
+  cfl: 0.32              # dt = cfl*cell/(bias infall + 4 vth_e), the collector rule
+  ion_crossings: 2.0     # run length in units of r_max / c_s, floored by t_min
+  t_min: 23.0e-6         # [s] the collisional protocol's 23 us floor
+  ppc: 16
+  random_seed: 42
+  initial_fill: empty    # no plasma at t = 0; it enters through the open faces only
+  ee_coulomb_log: 8090   # boosted lnL: thermal nu_ee ~ 1e6 s^-1 (physical lnL ~ 13: 1.6e3 s^-1)
+  ee_ndt: 20             # collide every 20 PIC steps
+  ee_correct_energy: true  # per-cell energy/momentum correction (unequal RZ weights)
+
+diagnostics:
+  ledger_period: 200     # steps between boundary-buffer reads
+  n_field_frames: 40
+  steady_window_frac: 0.3
+
+compute:
+  gpu_arena_bytes: 3000000000

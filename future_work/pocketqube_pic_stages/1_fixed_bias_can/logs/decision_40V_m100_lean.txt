@@ -1,0 +1,2 @@
+run
+# 2026-11-24T21:25:35Z fill test: near-probe onset 2.0 us <= 7.0 us -> H_fill (README, "Lean plan"; read by hand from the partial run stopped at 6.34 us, see "Fill test read")

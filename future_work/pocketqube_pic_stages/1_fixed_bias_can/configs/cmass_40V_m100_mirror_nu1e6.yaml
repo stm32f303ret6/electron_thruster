@@ -1,0 +1,48 @@
+# ----------------------------------------------------------------------
+# pocketqube.fixed_bias_can -- slender can, +40 V, ions 100 me, midplane mirror,
+# EMPTY START, controlled e-e collisions (nu_ee ~ 1e6 s^-1, energy-corrected), 23 us floor
+#
+# Collisional ion-mass cohort (README, "Collisional mass test").  Prepared
+# 2026-11-22 before the nu = 3e5 collision run reads; queued only if the
+# collision test's predictions 1-2 hold.  Run length = max(2 ion crossings,
+# 23 us), so every member of a bias shares the same averaging window in us.
+# Members: cmass_40V_m25, cmass_40V_m100.
+# ----------------------------------------------------------------------
+stage_id: pocketqube.fixed_bias_can
+scenario: cmass_40V_m100_mirror_nu1e6
+
+body:                    # closed cylinder centred at z = 0
+  radius: 5.0e-3         # [m] slender PIC can outer radius
+  half_length: 15.25e-3  # [m] 30.5 mm long (L/r = 6.1)
+  bias: 40.0           # [V]
+
+plasma:                  # capstone "PLASMA_MAX" row (identical to every committed deck)
+  n0: 1.627e12           # [m^-3]
+  Te_K: 1318.8           # [K]
+  Ti_K: 936.2            # [K]
+  ion_mass_me: 100.0    # [-] the knob under test
+
+geometry:
+  r_max: 128.0e-3             # [m]
+  z_half: 128.0e-3            # [m] full domain z in [-z_half, z_half]; mirror: [0, z_half]
+  cell: 0.5e-3           # [m] dr = dz
+  mirror: true
+
+numerics:
+  cfl: 0.32              # dt = cfl*cell/(bias infall + 4 vth_e), the collector rule
+  ion_crossings: 2.0      # run length in units of r_max / c_s, floored by t_min
+  t_min: 23.0e-6         # [s] floor: ~3 trapping times (tau ~ 7 us at nu = 1e6)
+  ppc: 16
+  random_seed: 42
+  initial_fill: empty    # no plasma at t = 0; it enters through the open faces only
+  ee_coulomb_log: 8090   # boosted lnL: thermal nu_ee ~ 1e6 s^-1 (physical lnL ~ 13: 1.6e3 s^-1)
+  ee_ndt: 20             # collide every 20 PIC steps
+  ee_correct_energy: true  # per-cell energy/momentum correction (unequal RZ weights)
+
+diagnostics:
+  ledger_period: 200     # steps between boundary-buffer reads
+  n_field_frames: 40
+  steady_window_frac: 0.3
+
+compute:
+  gpu_arena_bytes: 1500000000

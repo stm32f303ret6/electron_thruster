@@ -1,0 +1,46 @@
+# ----------------------------------------------------------------------
+# pocketqube.fixed_bias_can -- slender can, +14 V, ions 100 me, midplane mirror,
+# EMPTY START
+#
+# Start-up test added 2026-11-22 to step 1 (README, "Start-up test").  The
+# bulk-filled runs load electrons inside the future sheath with the body
+# already at +14 V, so they start bound; 12-18 % of the sheath electrons stay
+# bound and that fraction depends on the ion mass.  Here the domain starts
+# empty and plasma enters only through the open faces.  Otherwise identical
+# to mass_14V_m25_mirror, plus one ion crossing for the fill.
+# ----------------------------------------------------------------------
+stage_id: pocketqube.fixed_bias_can
+scenario: start_14V_m100_mirror_empty
+
+body:                    # closed cylinder centred at z = 0
+  radius: 5.0e-3         # [m] slender PIC can outer radius
+  half_length: 15.25e-3  # [m] 30.5 mm long (L/r = 6.1)
+  bias: 14.0           # [V]
+
+plasma:                  # capstone "PLASMA_MAX" row (identical to every committed deck)
+  n0: 1.627e12           # [m^-3]
+  Te_K: 1318.8           # [K]
+  Ti_K: 936.2            # [K]
+  ion_mass_me: 100.0    # [-]
+
+geometry:
+  r_max: 80.0e-3             # [m]
+  z_half: 80.0e-3            # [m] full domain z in [-z_half, z_half]; mirror: [0, z_half]
+  cell: 0.5e-3           # [m] dr = dz
+  mirror: true
+
+numerics:
+  cfl: 0.32              # dt = cfl*cell/(bias infall + 4 vth_e), the collector rule
+  ion_crossings: 3.0      # run length in units of r_max / c_s (+1 for the fill)
+  t_min: 6.0e-6          # [s] floor: electron transit + an averaging window
+  ppc: 16
+  random_seed: 42
+  initial_fill: empty    # no plasma at t = 0; it enters through the open faces only
+
+diagnostics:
+  ledger_period: 200     # steps between boundary-buffer reads
+  n_field_frames: 40
+  steady_window_frac: 0.3
+
+compute:
+  gpu_arena_bytes: 1500000000

@@ -3,8 +3,7 @@
 ## Goal
 
 Test whether making the spacecraft body longer (more slender) hurts current
-collection. If it does not, the thruster concept scales to CubeSat-class
-bodies.
+collection.
 
 The anchor body is a short cylinder, Ø10 × 5.5 mm ($L/r \approx 1.1$). This
 run stretches it to Ø10 × 30.5 mm ($L/r = 6$), increasing total skin area
@@ -62,10 +61,7 @@ $$\frac{\mathrm{supply}}{\mathrm{demand}} \;\propto\; \frac{A_{\mathrm{skin}}}{A
 
 Scale the body by any factor $k$ ($r \to kr$, $L \to kL$): both areas pick
 up $k^2$, the ratio stays the same. Feasibility is a shape property
-($L/r$), not a size property. A 3U CubeSat flying end-on and the
-Ø10 × 30.5 mm cylinder both have
-$A_{\mathrm{skin}}/A_{\mathrm{ram}} \approx 14$, so they share the same
-mission margins.
+($L/r$), not a size property.
 
 Caveat: solar cells and bare collector compete for the same skin (clad
 dielectric does not collect).
@@ -186,41 +182,13 @@ The chain:
 Elongation is free on the thrust side and strictly better on the charging
 side.
 
-## Confidence for scaling to 3U CubeSat
-
-1. The size-cancellation argument (high confidence). Pure geometry:
-   $A_{\mathrm{skin}}/S_{\mathrm{ref}}$ depends only on shape, not absolute
-   size, where the drag area $S_{\mathrm{ref}}$ is the ram face plus
-   free-molecular friction on the side walls. A 3U CubeSat end-on has the
-   same ratio as the slender cylinder (~10 with the wall friction counted,
-   ~14 on the ram face alone). The drag-vs-supply margin is identical. This
-   is algebra; it cannot be wrong.
-2. The collection exponent (strong confidence at this scale). $\alpha$ held
-   at 0.82–0.89 across a 3.48× area change and $L/r$ from 1.1 to 6. The two
-   hypotheses differed by 10×, so this is not a marginal call. The measured
-   float (4.38 V) landed 2 % above the area-only point.
-3. The collection regime at CubeSat scale (moderate confidence). The anchor
-   and slender cylinder both sit at $r/\lambda_D \approx 2.5$ (thick
-   sheath, OML collection). A 3U CubeSat has $r \sim 25\text{–}60\,\lambda_D$,
-   a thin-sheath regime where the collection mechanism is different
-   (enhancement tracks area ratio, not the OML power law). This regime is
-   analytically more favorable (lower float for the same current), but it
-   is an estimate, not a calibrated PIC result (`thick_sheath_phi` in
-   `model/scale_analysis.py`).
-
-Bottom line: we cannot run a CubeSat-scale PIC simulation (it would take
-days to weeks). The geometry argument is airtight, the collection exponent
-is measured at this scale, and the extrapolation to CubeSat sizes goes into
-a more favorable regime. A reviewer can reasonably conclude that a 3U
-CubeSat with the right $L/r$ should work.
-
 ## What remains open
 
 | direction | what happens there | status |
 |---|---|---|
 | $L/r > 6$ | the cylinder limit must eventually bite — $\alpha$ will drop | unmeasured |
 | $r \lesssim \lambda_D$ (tether regime) | bare-tether collection (Sanmartín 1993) | connects to flown physics |
-| $r \gg \lambda_D$ (CubeSat, $25\text{–}60\,\lambda_D$) | thin-sheath regime, different collection mechanism | estimate only |
+| $r \gg \lambda_D$ (larger bodies) | thin-sheath regime, different collection mechanism | estimate only |
 | settle time | $\varphi$ still rising at 800 ns | quoted as 5–6 V band |
 | grid/PPC/seed sensitivity | single configuration | inherited from anchor |
 

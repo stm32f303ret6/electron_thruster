@@ -1,0 +1,30 @@
+# PocketQube-volume can (r 18.69 mm, h 112.1 mm, 250 g), axial, 400 km equatorial,
+# 2024-01-01 -> 2036-01-01; power-capped thruster 1 W (pq), drag_model dria_shape x1.
+# Written by future_work/pocketqube_pic_stages/mission_cycle/make_cases.py.
+
+mission:
+  start_utc: "2024-01-01T12:00:00"
+  duration_days: 4383.5
+  output_step_s: 3600.0
+  integration_step_s: 120.0   # a multi-year decay is set by the atmosphere model
+                              # (tens of %), not by RKF7(8) step error; 2x faster
+  thruster: capped
+
+orbit:
+  initial_altitude_km: 400.0
+  inclination_deg: 0.5
+
+spacecraft:
+  mass_kg: 0.25
+  cylinder_radius_m: 0.01869
+  cylinder_height_m: 0.1121
+  cd: 2.2
+  rotation: axial
+  sigma_t: 0.9
+  drag_model: dria_shape
+  drag_scale: 1.0
+thruster:
+  power_W: 1
+  collecting: pq
+  capability: table
+  target_altitude_km: 400.0

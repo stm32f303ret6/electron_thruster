@@ -75,6 +75,9 @@ def parse_args(argv=None):
     ap.add_argument("--days", type=float, default=None,
                     help="override mission.duration_days (for a quick smoke test)")
     ap.add_argument("--list", action="store_true", help="list available cases and exit")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue from results/checkpoint.pkl if a run was stopped "
+                         "(written after every arc); without one, start from the beginning")
     return ap.parse_args(argv)
 
 
@@ -101,17 +104,20 @@ def main(argv=None):
 
     out_dir = case_dir / "results"
     os.makedirs(out_dir, exist_ok=True)
-    free_fall = cfg.mission.thruster == "off"
-    csv_path = out_dir / ("free_fall.csv" if free_fall else "station_keeping.csv")
+    free_fall = cfg.mission.thruster in ("off", "capped")
+    capped = cfg.mission.thruster == "capped"
+    csv_path = out_dir / ("capped.csv" if capped else
+                          "free_fall.csv" if free_fall else "station_keeping.csv")
 
     spice.load_standard_kernels()
     mu = spice.get_body_gravitational_parameter("Earth")
 
     print("=" * 78)
-    print(f"orbit_sims {'free fall (thruster off)' if free_fall else 'station keeping'}"
+    print(f"orbit_sims {'power-capped thruster' if capped else 'free fall (thruster off)' if free_fall else 'station keeping'}"
           f" — {args.case}")
     print(f"  TudatPy {tudatpy.__version__} via {env_mod.TUDAT_NAMESPACE}")
     print(f"  spacecraft: {craft.describe()}")
+    print(f"  space weather: {cfg.orbit.space_weather_file or 'Tudat bundled sw19571001.txt'}")
     print(f"  output -> {out_dir}/")
     print("=" * 78)
 
@@ -121,9 +127,13 @@ def main(argv=None):
         start_dt.hour, start_dt.minute, float(start_dt.second)))
     end_dt = tr.date_time_from_epoch(
         start_epoch + cfg.mission.duration_days * 86400.0).to_python_datetime()
-    if not free_fall:
+    if not free_fall or (capped and cfg.thruster.capability == "iri"):
         print("  " + env_mod.assert_models_available())
         print("  " + env_mod.assert_iri_coverage(start_dt, end_dt))
+    if capped:
+        t = cfg.thruster
+        print(f"  thruster: capped at {t.power_W:g} W ({t.capability} capability, collecting "
+              f"{t.collecting}), target {t.target_altitude_km or cfg.orbit.initial_altitude_km:g} km")
 
     cfg.dump(out_dir / "config_used.yaml")
     bodies = env_mod.build_bodies(cfg, craft)
@@ -135,7 +145,8 @@ def main(argv=None):
           f"{cfg.mission.output_step_s:g}s CSV cadence", flush=True)
 
     n_rows, stats, wall = prop_mod.run(
-        cfg, craft, bodies, accelerations, mu, start_epoch, csv_path)
+        cfg, craft, bodies, accelerations, mu, start_epoch, csv_path,
+        checkpoint_path=out_dir / "checkpoint.pkl", resume=args.resume)
     if n_rows == 0:
         raise SystemExit("no rows written -- propagation produced nothing")
 
@@ -149,6 +160,9 @@ def main(argv=None):
                   f"({days/365.25:.2f} yr), {end.isoformat()} UTC")
         else:
             print(f"  SURVIVED the {days:.1f}-day run; final altitude {stats.alt_last:.1f} km")
+        if capped and stats.thrust_rows:
+            print(f"  thrust on {100 * stats.thrust_on / stats.thrust_rows:.1f} % of rows, mean "
+                  f"{stats.thrust_sum / stats.thrust_rows * 1e9:.1f} nN over the run")
         return 0
     alt_min, alt_mean, alt_max = stats.triple("alt")
     drag_min, drag_mean, drag_max = stats.triple("drag")

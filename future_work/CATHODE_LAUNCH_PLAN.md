@@ -46,7 +46,6 @@ everything else unchanged):
 | 400 km, 2024, equatorial | 292 → 255 mW (−13 %) | 102 → 92 % |
 | 400 km, 2024, sun-synchronous | 278 → 241 mW (−13 %) | 100 → 90 % |
 | 500 km, 2024 | 47.9 → 41.8 mW (−13 %) | 25 → 22 % |
-| 600 km, 2024 | 9.9 → 8.7 mW (−12 %) | 7.5 → 6.8 % |
 | 400 km, 2019 | 21.2 → 18.5 mW (−13 %) | 16 → 14 % |
 
 400 km near solar maximum would close on average inside 350 V; about a third
@@ -136,10 +135,9 @@ settling (the 400 km operating point, `350V_400km_slender`), ~2.5 days.
    800 ns fit as the comparison, or (b) run long controls at the other
    voltages first (3–4 more runs, ~1–2 weeks of GPU). **Open.**
 3. Rerun, in order: `mission_model.py --all` (44 cases), `altitude_hold.py`,
-   `scale_analysis.py`, `paper/figs/make_missions.py`, then the numbers in
+   `paper/figs/make_missions.py`, then the numbers in
    the paper, README, `model/README.md`, `SCALING_LAWS.md` and
-   `ALTITUDE_HOLD.md`. The 1U plan (`1U_LOW_ORBIT_PLAN.md`) uses the
-   recalibrated law from the start.
+   `ALTITUDE_HOLD.md`.
 4. Expected direction: −13 % mission power from the launch correction, then
    some of that back from settled floats, most at high voltage and in thin
    plasma where φ is largest. The net is what the paper reports.

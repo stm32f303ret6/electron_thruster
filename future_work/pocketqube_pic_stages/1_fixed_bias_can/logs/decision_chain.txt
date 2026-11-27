@@ -1,0 +1,2 @@
+chain
+# 2026-11-25T20:54:11Z equivalence check: all required items met, change +0.0083 within 1 % (README, "Big-can start")

@@ -1,0 +1,16 @@
+400km_station_keeping_slender rc=0 1846 s
+400km_station_keeping_chipsat rc=0 1976 s
+400km_station_keeping_slender_2019 rc=0 2077 s
+400km_lateral_station_keeping_chipsat rc=0 2452 s
+400km_station_keeping_slender_iss rc=0 2090 s
+400km_station_keeping_slender_sso rc=0 1994 s
+400km_station_keeping_slender_iss_2019 rc=0 2122 s
+400km_station_keeping_slender_sso_2019 rc=0 1890 s
+Terminated
+Terminated
+500km_lateral_station_keeping_chipsat rc=143 2355 s
+500km_station_keeping_chipsat rc=143 2220 s
+Terminated
+500km_station_keeping_slender_2019 rc=143 1949 s
+Terminated
+500km_station_keeping_slender rc=143 2193 s

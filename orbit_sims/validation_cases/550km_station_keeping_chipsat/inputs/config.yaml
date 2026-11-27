@@ -1,7 +1,6 @@
 # 550 km station keeping — chipsat (axial)
 #
-# Probing the crossover altitude between 500 km (mean closes, peaks don't)
-# and 600 km (closes comfortably).
+# Probing the crossover altitude above 500 km (mean closes, peaks don't).
 
 mission:
   start_utc: "2024-01-01T12:00:00"

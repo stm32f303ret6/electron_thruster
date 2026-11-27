@@ -191,19 +191,77 @@ campaigns:
    ΔV-authority statements re-derived, and the ~100× drop in attitude inertia
    disclosed. It makes the unaddressed attitude-control problem harder, not
    easier. Partly addressed 2026-09-23: the mission body is now the slender
-   can at 3.1 g (3U density, 1.33 g/cm³), and mass enters the free-fall and
+   can at 3.1 g (1.33 g/cm³), and mass enters the free-fall and
    sink-rate results through the ballistic coefficient; the legacy squat-can
    cases keep 0.1 kg, and the attitude-inertia point stands.
 5. Full-return null fixture. A configuration where every beam electron
    returns to the craft, so the measured thrust must read ~0. This is the
    falsification test of the momentum diagnostic itself, and turns the
    momentum-cancellation objection (README FAQ) into a figure.
-6. A 1U CubeSat at 400–500 km (2026-09-23, plan only): station keeping,
-   free fall, and lifetime under a power-limited thruster in the orbit loop.
-   [`1U_LOW_ORBIT_PLAN.md`](1U_LOW_ORBIT_PLAN.md), awaiting the author's
-   considerations before any run.
+6. Removed 2026-11-27: the 1U CubeSat plan, with the rest of the 1U/3U
+   material (the number is kept so later items keep theirs).
 7. κ = 0.81 is a launch-plane artifact (2026-09-23): the simulated beam is
    born 0.3 mm above the cathode, 19 % of V up, so a real cathode would give
    ~11 % more thrust per ampere. Docs corrected; the PIC confirmation (a
    matched pair run to settled floats) and the mission recalibration are
    planned in [`CATHODE_LAUNCH_PLAN.md`](CATHODE_LAUNCH_PLAN.md).
+8. A PocketQube-volume can (2026-11-21, step 1 running): the slender can
+   scaled ×3.7 to 125 cm³ (Ø37.4 × 114.0 mm, r/λ_D 9.5, r/r_g 0.49). It
+   measures whether settled collection per unit area holds at that size, then
+   redoes the mission analysis for a 250 g body. Revision 2 sized the
+   fixed-bias domains for electron supply: the first version's domains could
+   inject only 0.91 and 1.76 mA against law currents up to 2.2 and 30 mA. The
+   plan opens with an ion-mass test. Since 2026-11-22 the run length is set
+   in µs by electron trapping, not in ion crossings (item 10).
+   [`POCKETQUBE_CAN_PLAN.md`](POCKETQUBE_CAN_PLAN.md), deck in
+   [`pocketqube_pic_stages/1_fixed_bias_can/`](pocketqube_pic_stages/1_fixed_bias_can/).
+9. The mission collection law is an 800 ns snapshot (2026-11-21). α = 0.8931
+   and β = 0.705 were fitted to floating runs read at 800 ns. The one
+   committed run carried to steady state (the 3D squat-can control) read only
+   43 % of its settled float at 800 ns: the same current needed 26.8 V settled
+   instead of 11.6 V, so at a given voltage the settled collection is roughly
+   half the law's. Separately, the slender floating run collected 0.337 mA in
+   a domain whose flux injection supplies only 0.334 mA (S ≈ 1.01); it held up
+   only through the reservoir's recycling, so the law may partly describe the
+   reservoir. Thrust is barely affected (−2 % in the settled 3D pair); floats,
+   power and the mission numbers are. Step 5 of the PocketQube plan measures
+   the settled slender curve and refits α, β, and a floating rerun in a
+   supply-sized domain without the reservoir tests the reservoir.
+10. Trapped electrons in long electrostatic PIC: a possible short paper
+    (2026-11-22; documented, not pursued). Step 1 of the PocketQube plan
+    found three things:
+    - Around the positively biased slender can (+14 V, 120 kTe/e), PIC noise
+      keeps scattering electrons onto bound orbits. The trapped fraction in
+      the sheath rises about 0.5 points per µs. The current falls about
+      0.2 % per µs and has not levelled off after 23 µs.
+    - The 2-crossing drift gate cannot see this. Trapping runs in µs, so a
+      lighter ion does not shorten it.
+    - Boosted e–e Coulomb collisions (ν = 10⁶ s⁻¹) level the trapping off in
+      about 7 µs, and the current comes out about 4 % higher, not lower.
+
+    The literature review is
+    [`pocketqube_pic_stages/1_fixed_bias_can/STATE_OF_THE_ART.md`](pocketqube_pic_stages/1_fixed_bias_can/STATE_OF_THE_ART.md).
+    - Already published: noise-driven trapping in long PIC of an
+      ion-attracting probe (Werner et al. 2022, Phys. Plasmas 29, 013502).
+      The weak-collision theory for charge-exchange ions: the trapped level
+      does not depend on ν, and the extra current is ∝ ν (Goree 1992; Lampe
+      et al. 2003). Numerical collisionality ∝ 1/N_D (Hockney 1971; Jubin
+      et al. 2024).
+    - Not found: the electron-attracting, high-bias RZ case; the measured
+      current shift and its opposite sign for noise and collisions; and
+      controlled weak collisions used to reach the steady state and then
+      extrapolated to the physical ν.
+
+    A short Physics of Plasmas paper would need:
+    - a ν × ppc grid of at least 3 rates × 2 particle counts, with
+      collisionless references;
+    - a fit I(ν) = I* + aν extrapolated to ν_phys ≈ 1.6 × 10³ s⁻¹;
+    - a check against stationary theory with trapped orbits empty;
+    - numerical checks: dt, a bias ramp, energy correction and the σ_max cap.
+
+    That is roughly 30–40 GPU-h beyond the current queue (estimate).
+
+    The author decided not to pursue the paper. The PocketQube plan uses
+    the result only to set its protocol: an empty start and run length in
+    µs. Energy-corrected e–e collisions at ν = 10⁶ s⁻¹ are also used,
+    pending the collision test in the stage README.

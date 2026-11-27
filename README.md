@@ -6,14 +6,14 @@ The idea is an electron thruster for LEO station keeping on small spacecraft.
 It emits electrons from a cathode and lets the ionosphere return the current to the spacecraft body.
 
 I validated the concept with full PIC simulations (WarpX) across a 9 stage ladder and 10 characterizations.
-The simulations and coupled mission model demonstrate feasibility for chip-scale spacecraft: a 3 g slender body that re-enters within weeks to a year without propulsion holds 500–700 km with this thruster on 2.5–48 mW near solar maximum and 0.1–2 mW near solar minimum, producing nanonewtons of thrust and refueling from the ionosphere.
+The simulations and coupled mission model demonstrate feasibility for chip-scale spacecraft: a 3 g slender body that re-enters within weeks to a year without propulsion holds 500–550 km with this thruster on 20–48 mW near solar maximum and 0.8–2 mW near solar minimum, producing nanonewtons of thrust and refueling from the ionosphere.
 
 The power tradeoff is ~200× worse than an ion thruster because electrons are much lighter, but at nanonewton scale the difference is 1 mW for an ion thruster vs 10–100 mW for this electron thruster.
-The device is simple and cheap: a cathode, an aperture, and a high-voltage supply. It would enable station keeping for chip-scale spacecraft, where no other thruster fits, and it scales to cubesats at about a watt.
+The device is simple and cheap: a cathode, an aperture, and a high-voltage supply. It would enable station keeping for chip-scale spacecraft, where no other thruster fits.
 
 ![200 V slender-body simulation: electron density, beam fates, thrust and beam-supply power](paper/imgs/dashboard_200v.gif)
 
-[Paper: concept and simulation results](paper/main.tex) ([PDF](paper/main.pdf)). The long version, with the full ladder, characterization and CubeSat scaling, is in git history at commit `6af0807`; this README carries the same material.
+[Paper: concept and simulation results](paper/main.tex) ([PDF](paper/main.pdf)). The long version, with the full ladder and characterization, is in git history at commit `6af0807`; this README carries the same material.
 
 ## Motivation
 
@@ -26,7 +26,7 @@ For any thruster, $F/P = 2\eta/v_e$: higher exhaust velocity means less thrust p
 Electrons are light, so $v_e$ is huge, and an electron beam carries ~200x less momentum per watt than a gridded ion thruster (~0.2 µN/W vs ~40 µN/W).
 That gap follows from the equation, not from an engineering shortfall, and it disqualifies the concept at millinewton scale.
 
-LEO drag at 400–700 km on a small spacecraft is nanonewtons, and at that scale the arithmetic changes: an electron beam needs 10–100 mW where an ion thruster would need ~1 mW. The power difference is negligible. What matters is that the electron version needs no tank, no neutralizer, no propellant, only two electrodes and an HV supply.
+LEO drag at 400–550 km on a small spacecraft is nanonewtons, and at that scale the arithmetic changes: an electron beam needs 10–100 mW where an ion thruster would need ~1 mW. The power difference is negligible. What matters is that the electron version needs no tank, no neutralizer, no propellant, only two electrodes and an HV supply.
 
 The goal is the lowest barrier to actually flying a thruster, for missions like drag compensation on small spacecraft, rather than the highest performance.
 
@@ -162,13 +162,13 @@ The simulations prescribe beam current; $\eta$ characterizes conversion of beam-
 
 Yes, from 500 km up, and the smaller the spacecraft the more it matters.
 Without the thruster, a 3 g chip-scale body re-enters from 400 km in about 6 weeks and from 550 km within a year near solar maximum.
-With it, the same body holds 500–700 km all year on 2.5–48 mW near solar maximum and 0.1–2 mW near solar minimum, and never drops more than 10 m below its target altitude.
+With it, the same body holds 500–550 km all year on 20–48 mW near solar maximum and 0.8–2 mW near solar minimum, and never drops more than 10 m below its target altitude.
 
 Mission body and orbits:
 
-- test body: a Ø10 mm × 30 mm approximation of the 30.5 mm slender PIC body, with collection prefactor fitted to the 200 and 350 V slender runs; 3.1 g (3U density), Cd = 2.2, flown axial: the thrust axis points along the velocity, which for a body this long is also the low-drag pose
+- test body: a Ø10 mm × 30 mm approximation of the 30.5 mm slender PIC body, with collection prefactor fitted to the 200 and 350 V slender runs; 3.1 g (1.33 g/cm³), Cd = 2.2, flown axial: the thrust axis points along the velocity, which for a body this long is also the low-drag pose
 - drag area: the ram cap plus free-molecular friction on the side wall (+37 %)
-- orbits: circular at 400–700 km, near-equatorial (0.5°), ISS (51.6°) and sun-synchronous (10:30 node)
+- orbits: circular at 400–550 km, near-equatorial (0.5°), ISS (51.6°) and sun-synchronous (10:30 node)
 - solar activity: a year near solar maximum (2024) and a year near minimum (2019), NRLMSISE-00 with real F10.7/Ap, IRI-2020 plasma along the orbit
 - two modes: station keeping (drag cancelled, so drag = thrust demand) and free fall (thruster off, until re-entry at 120 km or 5 years)
 
@@ -176,16 +176,13 @@ Mission body and orbits:
 
 ### Without the thruster
 
-Ranges span the three orbit families. The 3U column is the same shape scaled ×10 (Ø10 cm × 30 cm, 4 kg).
+Ranges span the three orbit families.
 
-| altitude | drag mean, 2024 | drag mean, 2019 | free fall 3 g, 2024 | free fall 3 g, 2019 | free fall 3U, 2024 |
-|---|---|---|---|---|---|
-| 400 km | 38–42 nN | 3.8–4.8 nN | **41–46 days** | 171–241 days | 1.0–1.1 yr |
-| 500 km | 8.6–9.8 nN | 0.49–0.59 nN | **179–204 days** | 3.3–3.5 yr | > 5 yr |
-| 550 km | 4.3–5.0 nN | 0.21–0.24 nN | **300–329 days** | 4.3–4.5 yr | > 5 yr |
-| 600 km | 2.3–2.6 nN | 0.10–0.11 nN | 1.8–2.2 yr | > 5 yr | > 5 yr |
-| 650 km | 1.2–1.4 nN | 0.05–0.06 nN | > 5 yr | > 5 yr | > 5 yr |
-| 700 km | 0.66–0.77 nN | 0.03–0.04 nN | > 5 yr | > 5 yr | > 5 yr |
+| altitude | drag mean, 2024 | drag mean, 2019 | free fall 3 g, 2024 | free fall 3 g, 2019 |
+|---|---|---|---|---|
+| 400 km | 38–42 nN | 3.8–4.8 nN | **41–46 days** | 171–241 days |
+| 500 km | 8.6–9.8 nN | 0.49–0.59 nN | **179–204 days** | 3.3–3.5 yr |
+| 550 km | 4.3–5.0 nN | 0.21–0.24 nN | **300–329 days** | 4.3–4.5 yr |
 
 Solar activity moves drag 15–25×; inclination moves it about 10 % (inclined circular orbits fly 10–15 km higher on average over the oblate Earth).
 
@@ -199,19 +196,16 @@ The max dip replays the same year with thrust capped at what the thruster delive
 | 400 km | 272–292 mW | 1.0–1.5 W | 44–47 % | 18–50 / 109–276 V | not held | 21 mW |
 | 500 km | 46–48 mW | 235–316 mW | 0–2.5 % | 9–31 / 57–152 V | 9 m | 2.0 mW |
 | 550 km | 20–21 mW | 120–169 mW | 0–1.1 % | 7–23 / 41–116 V | 4 m | 0.8 mW |
-| 600 km | 9.6–9.9 mW | 61–96 mW | 0–0.4 % | 6–16 / 29–89 V | 2 m | 0.4 mW |
-| 650 km | 4.8–5.0 mW | 33–53 mW | 0–0.2 % | 4–11 / 18–69 V | 1 m | 0.2 mW |
-| 700 km | 2.5–2.7 mW | 18–30 mW | 0–0.1 % | 3–7 / 14–54 V | 1 m | 0.1 mW |
 
 No voltage and no float value is a design limit in this model. The float costs drive voltage through KE = κ(V − φ), so a high float on a thin night-side or high-latitude plasma means more supply voltage and more power at that point, and every point of both years has an operating point. What 350 V marks is the end of the simulated envelope: above it the gun laws are extrapolated, and above a float of about 100 V no committed run has found an equilibrium. Neutral and plasma density fall together at night, so the demand drops where collection is weakest. Two parts of these numbers are extrapolations, flagged per row in the model output: the collection law below about 0.7× the simulated plasma density, which covers most night-side points (the one run off that density found the law conservative), and the calibration on 800 ns floats (limitation 1 below).
 
-The slender body pays ~29 % more drag than the squat Ø10 × 5 mm can (its long side wall) but floats ~3× lower, because it has 3.5× the skin to collect from; the mission model uses its own collection prefactor, fitted to the two slender PIC runs. The squat can on the earlier equatorial 2024 orbit needs 8–39 mW at 500–600 km (`model/results/MISSION_SUMMARY.md`).
+The slender body pays ~29 % more drag than the squat Ø10 × 5 mm can (its long side wall) but floats ~3× lower, because it has 3.5× the skin to collect from; the mission model uses its own collection prefactor, fitted to the two slender PIC runs. The squat can on the earlier equatorial 2024 orbit needs 17–39 mW at 500–550 km (`model/results/MISSION_SUMMARY.md`).
 
 ### Power demand
 
-Power is the thruster's interface to the spacecraft: 2.5–48 mW at 500–700 km near solar maximum, 0.1–2 mW near minimum.
+Power is the thruster's interface to the spacecraft: 20–48 mW at 500–550 km near solar maximum, 0.8–2 mW near minimum.
 Where that power comes from is mission design, not part of the thruster, same as the cathode technology.
-As a worked example, body-mounted cells on the slender can (30 % efficient, a third of the skin, 25 % illumination) supply about 37 mW orbit-averaged. Within that budget the orbit holds at 550–700 km near solar maximum (dips up to 1.2 km at 550 km) and at every altitude, 400 km included, near solar minimum; at 500 km near solar maximum the 46–48 mW demand exceeds it (`model/results/ALTITUDE_HOLD.md`).
+As a worked example, body-mounted cells on the slender can (30 % efficient, a third of the skin, 25 % illumination) supply about 37 mW orbit-averaged. Within that budget the orbit holds at 550 km near solar maximum (dips up to 1.2 km) and at every altitude, 400 km included, near solar minimum; at 500 km near solar maximum the 46–48 mW demand exceeds it (`model/results/ALTITUDE_HOLD.md`).
 
 ### 400 km note
 
@@ -220,26 +214,6 @@ At the PIC level the 350 V pair covers the mean demand of the earlier squat-can 
 
 1. The compact body delivered 40.48 nN at a 48.3 V floating potential, using 14 % of the 350 V drive to overcome that potential (gated at 800 ns, still rising at run end).
 2. The slender body delivered 43.33 nN at a 14.0 V floating potential, a 4 % voltage loss, with 34 V more of the drive available to the escaping beam.
-
-## Does it scale to cubesats?
-
-The feasibility condition is scale-free: drag grows with the drag area, collection and body-mounted power grow with the skin area, and size cancels.
-What remains is the shape, and a 3U flown end-on has the slender can's shape ratio.
-Bigger bodies need proportionally more current and power:
-
-| altitude | 3U power, 2024 (solar max) | 3U power, 2019 (solar min) | 3U margin vs body-mounted cells, 2024 |
-|---|---|---|---|
-| 500 km | ~4–5 W | ~0.2 W | 1.1× |
-| 550 km | ~2 W | ~80 mW | 2.2× |
-| 600 km | ~1 W | ~40 mW | 4.2× |
-| 700 km | ~0.3 W | ~13 mW | - |
-
-That is the watt class where electrospray and FEEP already fly, and above 500 km a 3U's free-fall lifetime already exceeds five years.
-For a cubesat this is a propellantless option for altitude control; for a chip-scale body it decides whether the mission survives.
-Mass never enters the thrust demand, only how fast a craft sinks while thrust falls short: at 500 km a 4 kg 3U sinks ~50 m/day with the thruster off, the 3 g can ~0.5 km/day.
-
-These are estimates from an extrapolated collection law, not measurements, and the extrapolation crosses a regime boundary (limitation 3 below): a thin-sheath estimate puts the 3U float near 60 V at 500 km near solar maximum, which would drop that margin below one.
-Details: `paper/SCALING_LAWS.md` §8c and `model/results/SCALE_ANALYSIS.md`.
 
 ## Simulations
 
@@ -329,7 +303,7 @@ Pre-registrations, gates and evidence:
 - TudatPy propagation with NRLMSISE-00 drag (real F10.7/Ap) and IRI-2020 plasma along the orbit.
 - Station keeping: drag is cancelled exactly, so the per-row drag force is the thrust demand.
 - Free fall: the same orbit with the thruster off, until re-entry or 5 years.
-- Cases: the slender mission body at 400–700 km on three orbit families (near-equatorial, ISS, sun-synchronous), near solar maximum (2024) and minimum (2019), in both modes, plus a 3U-size body in free fall; the earlier squat-can cases (400 km axial and lateral, 500–600 km axial and lateral, 2024 equatorial).
+- Cases: the slender mission body at 400–550 km on three orbit families (near-equatorial, ISS, sun-synchronous), near solar maximum (2024) and minimum (2019), in both modes; the earlier squat-can cases (400 km axial and lateral, 500–550 km axial and lateral, 2024 equatorial).
 - Deliverables: `station_keeping.csv` per case, every row carrying drag and `(n_e, Te, Ti)`; `free_fall.csv` per free-fall case.
 
 This is a research repository with a working physics model, not a product.
@@ -342,14 +316,13 @@ Ordered by how much they could change the answer.
    The 3D field campaign settled its floats at 6 µs on that clock, at about twice the 800 ns reading, with thrust moving under 2 %.
    Real O⁺ settles roughly 9× slower; no run has reached that.
 2. Only one plasma density measured. Every committed run uses the same dayside row; the density axis of the collection law is theory-only.
-3. cubesat collection is a regime change. Committed runs sit at r/λ_D ≈ 2.5 (orbit-motion-limited); a cubesat is tens of Debye lengths across, where OML does not apply.
-4. No attitude control in this repository, yet the mission cases assume a held pose.
+3. No attitude control in this repository, yet the mission cases assume a held pose.
 
 ## Repository map
 
 | document | what it is |
 |---|---|
-| `paper/SCALING_LAWS.md` | the physics laws, measured constants, scaling to larger vehicles |
+| `paper/SCALING_LAWS.md` | the physics laws and measured constants |
 | `model/README.md` | the executable model, per-row operating point, mission table |
 | `paper/NANONEWTON_THRUSTER_REVIEW.md` | the flight-proven sub-µN propulsion options, verified against primary sources |
 | `future_work/README.md` | scope decision, deferred optimization work, open items |
@@ -400,7 +373,7 @@ This research used the open-source particle-in-cell code WarpX. Primary WarpX co
 ```bash
 # orbit demand
 conda activate tudat-sk
-cd orbit_sims && python3 run_station_keeping.py 600km_station_keeping_chipsat
+cd orbit_sims && python3 run_station_keeping.py 500km_station_keeping_chipsat
 
 # PIC evidence
 conda activate warpx-cpu-mpich-dev

@@ -1,0 +1,17 @@
+400km_freefall rc=0 121 s
+400km_1W rc=0 299 s
+400km_2W rc=0 364 s
+400km_5W rc=0 431 s
+450km_1W rc=0 649 s
+Terminated
+450km_10W rc=143 910 s
+Terminated
+Terminated
+Terminated
+450km_2W_drag0.77 rc=143 83 s
+400km_20W rc=143 1031 s
+Terminated
+400km_10W rc=143 1031 s
+Terminated
+450km_2W rc=143 600 s
+450km_20W rc=143 667 s

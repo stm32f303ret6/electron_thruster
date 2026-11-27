@@ -163,6 +163,6 @@ python analyze.py --run outputs/<run-id> --policy acceptance.yaml
 ## Limitations
 
 - the α discrimination is a two-point secant along density, not a fit: α_eff = 1.26 (or β drift) cannot be separated into exponent vs area with one step
-- single density point (n0/3), no sweep down to CubeSat-regime r/λ_D; behavior toward the ~1e11 m⁻³ night minimum remains extrapolated (now with a measured conservative bias)
+- single density point (n0/3), no density sweep; behavior toward the ~1e11 m⁻³ night minimum remains extrapolated (now with a measured conservative bias)
 - anchor limitations inherited: single grid/PPC/seed, reduced ion mass 400 mₑ
 - the anchor's own float is still an 800 ns read with a disclosed slope; only the thin row is settled

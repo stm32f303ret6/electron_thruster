@@ -3,9 +3,8 @@
 The model lives in `mission_model.py`. It is the per-row
 mission model (self-consistent floating potential, collection law, emission
 ceiling, envelope flags) and, as its φ ≪ V limit, the one-equation power law
-the paper's theory section states (§1 below, `--closed-form`). Two
-companions read it: `scale_analysis.py` (does feasibility depend on size or
-on shape; CubeSats, §6) and `altitude_hold.py` (the real, capability-capped
+the paper's theory section states (§1 below, `--closed-form`). One
+companion reads it: `altitude_hold.py` (the real, capability-capped
 thruster against free fall with none, §4b). Until
 2026-09-04 the two lived in separate files (`feasibility_model.py` for the
 one-equation law, `minimal_model.py` for the per-row model); they were merged
@@ -169,7 +168,7 @@ supply voltage unconstrained, no float gate (`results/MISSION_SUMMARY.md`,
 mean drag, for comparison.
 
 The mission body is the slender can (Ø10 × 30 mm, 3.1 g, axial), flown at
-400–700 km on three orbit families (near-equatorial 0.5°, ISS 51.6°,
+400–550 km on three orbit families (near-equatorial 0.5°, ISS 51.6°,
 sun-synchronous 10:30), near solar maximum (2024) and minimum (2019). Ranges
 span the three orbit families.
 
@@ -178,18 +177,12 @@ span the three orbit families.
 | 400 km | 272–292 / 242–258 / 769–793 / 1010–1495 | 231–269 | 349 / 537–863 | 44–47 % | 18–50 / 109–276 | 99–102 % |
 | 500 km | 46–48 / 37–38 / 151–165 / 235–316 | 37–43 | 161–168 / 294–472 | 0–2.5 % | 9–31 / 57–152 | 25–27 % |
 | 550 km | 20–21 / 15–16 / 74–81 / 120–169 | 16–18 | 114–124 / 217–364 | 0–1.1 % | 7–23 / 41–116 | 13–16 % |
-| 600 km | 9.6–9.9 / 6.9–7.2 / 37–41 / 61–96 | 7.7–8.8 | 100 / 168–281 | 0–0.4 % | 6–16 / 29–89 | 8–10 % |
-| 650 km | 4.8–5.0 / 3.4–3.6 / 18–22 / 33–53 | 4.1–4.7 | 100 / 130–217 | 0–0.2 % | 4–11 / 18–69 | 4–6 % |
-| 700 km | 2.5–2.7 / 1.8–1.9 / 9.3–11 / 18–30 | 2.3–2.6 | 100 / 100–168 | 0–0.09 % | 3–7 / 14–54 | 3–4 % |
 
 | altitude, 2019 | P mean / median / p99 / max (mW) | closed-form P at mean drag (mW) | V median / p99 (V) | rows V > 350 V | φ median / p99 (V) | duty @ 350 V |
 |---|---|---|---|---|---|---|
 | 400 km | 21 / 18–19 / 50–55 / 64–116 | 13–18 | 135–168 / 433–666 | 2.5–12 % | 12–53 / 139–217 | 16–22 % |
 | 500 km | 2.0–2.1 / 1.6–1.7 / 5.2–5.5 / 7–12 | 1.7–2.0 | 100 / 147–307 | 0–0.4 % | 3–13 / 47–98 | 3–5 % |
 | 550 km | 0.77–0.82 / 0.62–0.71 / 2.0–2.2 / 2.9–5.3 | 0.71–0.80 | 100 / 100–247 | 0–0.08 % | 2–7 / 29–79 | 1–3 % |
-| 600 km | 0.36–0.37 / 0.28–0.34 / 0.89–0.97 / 1.3–2.3 | 0.34–0.36 | 100 / 100–208 | 0–0.02 % | 1–4 / 17–68 | 1–2 % |
-| 650 km | 0.19–0.21 / 0.15–0.19 / 0.44–0.55 / 0.57–1.2 | 0.18–0.20 | 100 / 100–191 | 0–0.005 % | 1–3 / 13–63 | 1 % |
-| 700 km | 0.11–0.14 / 0.10–0.12 / 0.25–0.38 / 0.32–0.76 | 0.11–0.13 | 100 / 100–183 | 0–0.003 % | 0–2 / 11–59 | 0–1 % |
 
 Every row of both years closes at some voltage. Solar activity moves the
 demand 15–25×, inclination ~10 % (inclined circular orbits fly 10–15 km
@@ -201,7 +194,7 @@ row: the collection law below ~0.7× the PIC density (most night-side rows;
 the one off-density run found the law conservative), the gun laws above
 350 V, and the calibration on 800 ns floats.
 
-Demand is 2.5–48 mW at 500–700 km near solar maximum and 0.1–2 mW near
+Demand is 20–48 mW at 500–550 km near solar maximum and 0.8–2 mW near
 minimum. Where that power comes from is mission design, outside this model,
 like the cathode technology. For scale only: body-mounted solar cells on the
 slender can harvest about 37 mW orbit-averaged (30 % efficiency, a third of
@@ -212,7 +205,6 @@ orbit (and its lateral pose), is still swept for continuity:
 
 | altitude | P mean / median / p99 / max (mW) | closed-form P at mean drag (mW) | V median / p99 (V) | rows V > 350 V | φ median / p99 (V) | duty @ 350 V | no solution |
 |---|---|---|---|---|---|---|---|
-| 600 km | 8.3 / 6.0 / 34 / 55 | 6.8 | 100 / 191 | 0.02 % | 17.6 / 61 | 10 % | 0 % |
 | 550 km | 17.4 / 13.1 / 65 / 100 | 13.4 | 119 / 247 | 0.1 % | 23.1 / 81 | 15 % | 0 % |
 | 500 km | 39.0 / 31.6 / 128 / 190 | 31.3 | 161 / 349 | 0.8 % | 28.0 / 110 | 25 % | 0 % |
 | 400 km lateral | 139 / 123 / 361 / 611 | 116 | 269 / 514 | 11.1 % | 38.7 / 162 | 60 % | 0 % |
@@ -244,14 +236,11 @@ free-fall runs (`orbit_sims`, `mission.thruster: off`): the same orbits with
 no thruster, to re-entry or 5 years (`results/ALTITUDE_HOLD.md`,
 `results/altitude_hold.json`).
 
-| altitude | free fall 3 g, 2024 | free fall 3 g, 2019 | free fall 3U 4 kg, 2024 | max dip @ 350 V, 2024 | max dip @ 37 mW, 2024 |
-|---|---|---|---|---|---|
-| 400 km | 41–46 d | 171–241 d | 1.0–1.1 yr | not held | not held |
-| 500 km | 179–204 d | 3.3–3.5 yr | > 5 yr (−36 to −44 km) | 0–9 m | not held (needs 46–48 mW) |
-| 550 km | 300–329 d | 4.3–4.5 yr | > 5 yr (−15 to −18 km) | 0–4 m | 0.7–1.2 km |
-| 600 km | 1.8–2.2 yr | > 5 yr | > 5 yr (−7 to −8 km) | 0–2 m | 3–34 m |
-| 650 km | > 5 yr | > 5 yr | > 5 yr | ≤ 1 m | ≤ 1 m |
-| 700 km | > 5 yr | > 5 yr | > 5 yr | ≤ 1 m | ≤ 1 m |
+| altitude | free fall 3 g, 2024 | free fall 3 g, 2019 | max dip @ 350 V, 2024 | max dip @ 37 mW, 2024 |
+|---|---|---|---|---|
+| 400 km | 41–46 d | 171–241 d | not held | not held |
+| 500 km | 179–204 d | 3.3–3.5 yr | 0–9 m | not held (needs 46–48 mW) |
+| 550 km | 300–329 d | 4.3–4.5 yr | 0–4 m | 0.7–1.2 km |
 
 Near solar minimum every case, 400 km included, holds within 35 m on either
 cap. The deficit is a post-process on the held trajectory (no density
@@ -296,17 +285,6 @@ Model-specific:
 - supply power is beam power V·I; emitter heating and converter losses are
   system engineering, not modeled
 
-Scale invariance. Drag charges for the drag area S_ref (the ram face plus
-free-molecular friction on the walls parallel to the flow, +37 % on an
-end-on body at L/r = 6) and any body-mounted power supply pays from the
-skin, so vehicle size cancels. The feasibility condition depends on the
-shape ratio A_skin/S_ref and the altitude, not on how big the craft is: a 3U
-flown end-on shares the slender can's margins (1.1× / 2.2× / 4.2× against
-body-mounted cells at 500 / 550 / 600 km near solar maximum) and needs
-~4–5 / 2 / 1 W there. Mass never enters the demand, only the sink rate while
-thrust falls short. See `model/scale_analysis.py` and
-`model/results/SCALE_ANALYSIS.md`.
-
 ## 7. Usage
 
 ```bash
@@ -314,10 +292,8 @@ python model/mission_model.py --calibrate          # constants + residuals
 python model/mission_model.py --closed-form        # phi << V law + validation tables -> results/CLOSED_FORM.md
 python model/mission_model.py --all                # sweep every mission CSV -> results/
 python model/mission_model.py --all --vmax 350     # the same with a supply cap
-python model/scale_analysis.py                     # size vs shape, CubeSats -> results/SCALE_ANALYSIS.md
 python model/altitude_hold.py --jobs 8             # real thruster vs free fall -> results/ALTITUDE_HOLD.md
 ```
 
-`scale_analysis.py` imports `orbit_sims/spacecraft.py` for the wall-friction
-law; `altitude_hold.py` reads the orbit CSVs and runs for ~20 min on 15 cores.
+`altitude_hold.py` reads the orbit CSVs and runs for ~20 min on 15 cores.
 Requires only numpy. Outputs to `model/results/` by default (`--out DIR`).

@@ -1,0 +1,49 @@
+# ----------------------------------------------------------------------
+# pocketqube.fixed_bias_can -- slender can, +14 V, ions 25 me, midplane mirror,
+# EMPTY START, controlled e-e collisions (nu_ee ~ 3e5 s^-1), 8 ion crossings
+#
+# Collision test (README, "Collision test").  Trapped electrons build up
+# without levelling off in the collisionless runs, driven by PIC noise.  Here
+# pairwise e-e Coulomb collisions with a boosted Coulomb log set the
+# scattering rate on purpose.  If the trapped level and the current come out
+# the same at two rates, they are the weak-collision limit -- the state a
+# real plasma reaches over its ~1 ms collision time -- and do not depend on
+# the rate the PIC can afford.
+# ----------------------------------------------------------------------
+stage_id: pocketqube.fixed_bias_can
+scenario: coll_14V_m25_mirror_empty_8x_nu3e5
+
+body:                    # closed cylinder centred at z = 0
+  radius: 5.0e-3         # [m] slender PIC can outer radius
+  half_length: 15.25e-3  # [m] 30.5 mm long (L/r = 6.1)
+  bias: 14.0           # [V]
+
+plasma:                  # capstone "PLASMA_MAX" row (identical to every committed deck)
+  n0: 1.627e12           # [m^-3]
+  Te_K: 1318.8           # [K]
+  Ti_K: 936.2            # [K]
+  ion_mass_me: 25.0    # [-]
+
+geometry:
+  r_max: 80.0e-3             # [m]
+  z_half: 80.0e-3            # [m] full domain z in [-z_half, z_half]; mirror: [0, z_half]
+  cell: 0.5e-3           # [m] dr = dz
+  mirror: true
+
+numerics:
+  cfl: 0.32              # dt = cfl*cell/(bias infall + 4 vth_e), the collector rule
+  ion_crossings: 8.0      # run length in units of r_max / c_s (trapping test: long)
+  t_min: 6.0e-6          # [s] floor: electron transit + an averaging window
+  ppc: 16
+  random_seed: 42
+  initial_fill: empty    # no plasma at t = 0; it enters through the open faces only
+  ee_coulomb_log: 2430   # boosted lnL: thermal nu_ee ~ 3e5 s^-1 (physical lnL ~ 13: 1.6e3 s^-1)
+  ee_ndt: 20             # collide every 20 PIC steps
+
+diagnostics:
+  ledger_period: 200     # steps between boundary-buffer reads
+  n_field_frames: 40
+  steady_window_frac: 0.3
+
+compute:
+  gpu_arena_bytes: 1500000000

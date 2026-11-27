@@ -22,7 +22,7 @@ External data this needs, none of it vendored:
 | what | where | refresh |
 |---|---|---|
 | SPICE kernels | Tudat's bundled standard set | `spice.load_standard_kernels()`, automatic |
-| Space weather (F10.7/Ap) | `~/.tudat/resource/space_weather/sw19571001.txt` | shipped with Tudat; NRLMSISE-00 reads it |
+| Space weather (F10.7/Ap) | `space_weather/sw19571001_extended.txt` | CelesTrak file of 2026-11-27, monthly predictions made daily (see "Space weather" below); NRLMSISE-00 and the capped thruster read it |
 | IRI solar indices | `<iricore>/data/index/{apf107.dat, ig_rz.dat}` | `python -c "import iricore; iricore.update()"` (needs internet) |
 
 The run refuses to start if the IRI index does not cover the whole mission
@@ -45,6 +45,20 @@ Output lands in `validation_cases/<case>/results/`:
 
 `--days N` overrides the duration in both the live config and the raw dict,
 so `config_used.yaml` records what actually ran rather than what the file said.
+
+Stopping and resuming:
+- After every arc the run saves `results/checkpoint.pkl`: the orbit state,
+  the CSV size, the running statistics and the capped thruster's controller.
+- `--resume` cuts the CSV back to that size and goes on from the next arc.
+  A resumed run writes the same CSV, byte for byte, as an uninterrupted one
+  (tested on a capped case stopped mid-arc).
+- The checkpoint is removed when the run ends. Without `--resume`, a run
+  starts from the beginning.
+- `bash rerun_queue.sh [JOBS]` runs every case listed in `rerun_pending.txt`
+  with `--resume` (logs in `rerun_logs/`).
+- `bash stop_runs.sh` stops it, together with
+  `future_work/pocketqube_pic_stages/mission_cycle/run_cases.sh`. Starting
+  either queue again resumes each case.
 
 ### Free fall (`mission.thruster: off`)
 
@@ -69,10 +83,9 @@ maximum), `_2019` is the solar-minimum year.
 
 | family | body | orbits | years | altitudes |
 |---|---|---|---|---|
-| `*_station_keeping_slender*` (the mission body) | slender can, r 5 mm × h 30 mm, 3.1 g, axial | eq, `_iss` (51.6°), `_sso` (J2 sun-synchronous inclination, ascending node 10:30 local time at the start epoch) | 2024, 2019 | 400, 500, 550, 600, 650, 700 km |
-| `*_free_fall_slender*` | the same, thruster off | eq, iss, sso | 2024, 2019 | 400–700 km |
-| `*_free_fall_3u*` | the slender can ×10 (r 5 cm × h 30 cm, 4 kg), thruster off | eq, iss, sso | 2024, 2019 | 400–700 km |
-| `*_station_keeping_chipsat` / `*_lateral_*_chipsat` (earlier) | squat can, r = h = 5 mm, axial / broadside | eq | 2024 | 400–600 km |
+| `*_station_keeping_slender*` (the mission body) | slender can, r 5 mm × h 30 mm, 3.1 g, axial | eq, `_iss` (51.6°), `_sso` (J2 sun-synchronous inclination, ascending node 10:30 local time at the start epoch) | 2024, 2019 | 400, 500, 550 km |
+| `*_free_fall_slender*` | the same, thruster off | eq, iss, sso | 2024, 2019 | 400, 500, 550 km |
+| `*_station_keeping_chipsat` / `*_lateral_*_chipsat` (earlier) | squat can, r = h = 5 mm, axial / broadside | eq | 2024 | 400, 500, 550 km |
 
 On an inclined orbit the ellipsoidal altitude swings ±10–20 km with latitude
 (a circular radius over an oblate Earth) and averages 10–15 km above the
@@ -140,18 +153,24 @@ silently doing nothing.
 | `mission.arc_days` | 30.0 | propagation arc length (memory bound) |
 | `mission.output_step_s` | 300.0 | CSV cadence; must be an integer multiple of the integration step |
 | `mission.integration_step_s` | 60.0 | fixed RKF7(8) step |
-| `mission.thruster` | `cancel` | `cancel` holds altitude (drag = thrust demand); `off` flies the orbit with no thruster until re-entry, see below |
+| `mission.thruster` | `cancel` | `cancel` holds altitude (drag = thrust demand); `off` flies the orbit with no thruster until re-entry, see below; `capped` flies a power-limited thruster with altitude feedback (`thruster.py`, the `thruster` group: `power_W`, `target_altitude_km`, `capability` table/iri, `collecting`, `update_s`, `mean_tau_s`), written to `capped.csv` with a `thrust_N` column |
+| `spacecraft.drag_scale` | 1.0 | multiplies Cd in either drag model (uncertainty bands) |
 | `orbit.initial_altitude_km` | 400.0 | |
 | `orbit.inclination_deg` | 0.5 | near-equatorial |
 | `orbit.eccentricity` / `raan_deg` / `argp_deg` / `true_anomaly_deg` | 0.0 | |
 | `orbit.decay_floor_km` | 120.0 | terminate below this; also the IRI Te/Ti floor |
+| `orbit.space_weather_file` | `space_weather/sw19571001_extended.txt` | CSSI file for NRLMSISE-00 (relative to `orbit_sims/` or absolute); `null` = Tudat's bundled `sw19571001.txt` (the runs before 2026-11-27) |
 | `spacecraft.mass_kg` | 0.1 | |
 | `spacecraft.cylinder_radius_m` / `cylinder_height_m` | 0.005 / 0.005 | |
 | `spacecraft.cd` / `cr` | 2.2 / 1.2 | broadside drag, radiation-pressure coefficient |
 | `spacecraft.rotation` | `axial` | `axial` \| `lateral` \| `tumbling` — see below |
-| `spacecraft.sigma_t` | 0.9 | tangential momentum accommodation (held poses only) |
-| `spacecraft.exospheric_T_K` | 1000.0 | for the most-probable neutral speed in `Cd_side` |
-| `spacecraft.mean_mass_amu` | 16.0 | atomic oxygen dominates at 400–700 km |
+| `spacecraft.drag_model` | `dria_shape` | `dria_shape` (default since 2026-11-27, `gsi.py`) \| `legacy` (the folded constant area below; the runs before 2026-11-27) |
+| `spacecraft.dria_alpha` | 1.0 | energy accommodation, Koppenwallner convention (`dria_shape`) |
+| `spacecraft.dria_sigma_t` | 1.0 | side-wall tangential accommodation (`dria_shape`; DRIA is fully diffuse) |
+| `spacecraft.dria_wall_T_K` | 300.0 | wall temperature (`dria_shape`) |
+| `spacecraft.sigma_t` | 0.9 | tangential momentum accommodation (`legacy`, held poses only) |
+| `spacecraft.exospheric_T_K` | 1000.0 | FIXED neutral temperature for `Cd_side` (`legacy`) |
+| `spacecraft.mean_mass_amu` | 16.0 | FIXED neutral mass for `Cd_side` (`legacy`) |
 | `gravity.sh_degree` / `sh_order` | 8 / 8 | EGM96 |
 
 ### Rotation semantics
@@ -181,6 +200,106 @@ make the two poses an apples-to-oranges comparison (~10 % on this squat body).
 A point that surprises people: at r = h the cap disc πr² is larger than the
 side rectangle 2rh, so for the squat anchor body broadside is the low-drag
 pose. A slender body (h > 1.571·r) reverses it.
+
+### Drag model (`spacecraft.drag_model`)
+
+The section above describes the `legacy` model. Its form is right: the
+side-wall term is exactly Sentman's (1961, LMSC-448514) cylinder at zero angle
+of attack. Its inputs are not: a fixed 1000 K and 16 amu and the inertial
+speed. Near solar maximum that understates drag by about 10 %. At high
+altitude near solar minimum, where helium matters, it understates it more
+(`future_work/pocketqube_pic_stages/mission_rough/DRAG_GSI_LITERATURE.md`).
+
+`dria_shape` (`gsi.py`, the default) follows current practice:
+- DRIA, i.e. Sentman's flat-plate equations with an energy accommodation
+  coefficient (Koppenwallner convention, as in ADBSat).
+- At every step, the speed ratio is computed per species (He, O, N₂, O₂,
+  Ar, H, N, anomalous O) from the airspeed relative to the rotating
+  atmosphere and the local NRLMSISE-00 temperature and number densities.
+  The species are weighted by mass.
+  - Airspeed and temperature come from Tudat's flight conditions through
+    `custom_aerodynamic_force_coefficients`.
+  - The number densities come from `msis.py`, the same NRLMSISE-00 C library
+    called with Tudat's inputs at the vehicle's altitude, latitude, longitude
+    and time.
+  - Tudat's own number-density inputs are not used. In tudatpy 1.0
+    `getCurrentNumberDensity` caches the first step's values and never
+    refreshes them (`flightConditions.h`).
+  - Before 2026-11-27 they were used, so composition stayed at the first
+    step. Against live composition that understated drag at the 2030
+    minimum, for a run started in 2024: by 3 % at 500 km, 8 % at 600 km and
+    14 % at 700 km.
+- The result is carried over to the density model's convention, a sphere
+  with Cd ≈ 2.2:
+
+  ```
+  Cd_body = spacecraft.cd · C_body(DRIA) / C_sphere(DRIA)      on the ram area
+  ```
+
+  - `axial`: front cap + side wall + rear cap, on πr².
+  - `lateral`: Sentman's crossflow cylinder (Bessel closed form) + the two
+    caps, on 2rh.
+  - `tumbling` keeps the legacy Cauchy model.
+
+  Applying a physical Cd directly to NRLMSISE-00 would double-count, because
+  that model was built on Cd ≈ 2.2. The ratio barely depends on alpha.
+
+Checks:
+- `gsi.py` reproduces the Sentman check (3.187 for 500 km, 1300 K, O,
+  α = 1) and the literature's cylinder/sphere ratio (1.49–1.51).
+- On the 500 km slender case in January 2024, the drag-weighted drag is
+  ×1.081 the legacy value, against an annual literature estimate of ×1.10.
+  This was measured with the frozen composition; over a few days in January
+  that changes it by well under 1 %.
+- `msis.py`'s total mass density matches Tudat's flight-condition density to
+  5e-9 at every call along a propagation. Its inputs are the previous day's
+  observed F10.7, the observed 81-day centred F10.7, the daily Ap, and the
+  epoch in UTC.
+- The station-keeping thrust (`drag_cancel`) reads the live coefficient, so
+  altitude stays held.
+- `drag_model: legacy` reproduces the earlier CSVs bit for bit.
+- The legacy CSVs are archived locally in
+  `validation_cases_results_legacy_20261126.tar.gz` (ignored by git).
+
+The SRP area and the `S_ref` / ballistic coefficient printed in the run
+banner remain the legacy folded values.
+
+### Space weather (`orbit.space_weather_file`)
+
+CelesTrak's `sw19571001.txt` has three parts:
+- observed days (every field);
+- NOAA's 45-day forecast (every field);
+- monthly predictions to about 15 years ahead (F10.7 and sunspot number
+  only, the Kp/Ap fields blank).
+
+Tested with tudatpy 1.0 on 2026-11-27, Tudat's NRLMSISE-00:
+- reads that blank as **Ap = 0**, an unusually quiet geomagnetic field. At
+  500 km the density then comes out 26–37 % below the same day at Ap = 15
+  (2027–2030);
+- takes the nearest month's values between the monthly points, with a single
+  "Julian day out of bounds" warning.
+
+So any run that flies past the end of the daily data has too thin an
+atmosphere from then on. With Tudat's bundled file that date is 2025-08-14.
+
+`space_weather/extend_space_weather.py` turns the monthly predictions into
+daily lines:
+- F10.7 and sunspot number are interpolated linearly in time.
+- Kp, Ap, Cp and C9 are copied from the observed day 11 years earlier (one
+  solar cycle).
+
+The default `sw19571001_extended.txt` was made from CelesTrak's file of
+2026-11-27 (`sw19571001_celestrak_20261127.txt`): observed to 2026-11-26,
+forecast to 2027-01-10, predictions to 2041-10-01.
+
+Effect on the validation cases:
+- Observed data before 2025 are identical in the bundled and the new file.
+- CelesTrak revised 150 days of 2025.
+- So runs that end before 2025 do not change. They are the 2019 cases, the
+  one-year 2024 station-keeping cases, and the 2024 free falls that re-enter
+  in 2024.
+- The 2024 free falls that last into 2025 or beyond were re-run with the new
+  file (`rerun_pending.txt`).
 
 ## What was left out of the port
 

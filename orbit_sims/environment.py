@@ -37,6 +37,7 @@ except ImportError:  # pragma: no cover - legacy fallback
 
 import iricore
 
+import config as config_mod
 from constants import R_EARTH
 
 WGS84_A = R_EARTH
@@ -51,6 +52,47 @@ _IRI_JF = iricore.get_jf(IRI_JF_PRESET)
 # ---------------------------------------------------------------------------
 # bodies
 # ---------------------------------------------------------------------------
+def aerodynamic_settings(craft, space_weather_file=None, bodies_ref=None):
+    """Drag coefficient settings for the vehicle (spacecraft.drag_model).
+
+    legacy:     constant Cd on the folded S_ref.
+    dria_shape: gsi.py at every step on the ram area, from the airspeed and
+                temperature in Tudat's flight conditions, plus the species
+                number densities from msis.py at the vehicle's altitude,
+                geodetic latitude, longitude and time. Tudat's own
+                number-density inputs keep the first step's values (msis.py),
+                so they are not used.
+    bodies_ref: a dict that build_bodies fills with the SystemOfBodies, from
+                which the coefficient function reads latitude and longitude.
+    """
+    ac = environment_setup.aerodynamic_coefficients
+    scale = craft.dria.get("drag_scale", 1.0)
+    if craft.drag_model != "dria_shape":
+        return ac.constant(craft.reference_area_m2, [craft.cd * scale, 0.0, 0.0])
+    import gsi
+    cd_of = gsi.make_shape_factor_cd(
+        craft.rotation, craft.height_m / craft.radius_m, cd_ref=craft.cd * scale,
+        alpha=craft.dria["alpha"], sigma_t=craft.dria["sigma_t"],
+        wall_T_K=craft.dria["wall_T_K"])
+
+    import msis
+    comp = msis.Composition(space_weather_file or os.path.expanduser(
+        "~/.tudat/resource/space_weather/sw19571001.txt"))
+    ref = bodies_ref if bodies_ref is not None else {}
+
+    def coefficients(v):
+        V, T, h, t = v
+        fc = ref["bodies"].get("Vehicle").flight_conditions
+        n = comp.number_densities(h, fc.geodetic_latitude, fc.longitude, t)   # gsi.SPECIES_AMU order
+        return np.array([cd_of(V, T, *n), 0.0, 0.0])
+
+    coefficients.composition = comp
+    independent = [ac.velocity_dependent, ac.temperature_dependent,
+                   ac.altitude_dependent, ac.time_dependent]
+    return ac.custom_aerodynamic_force_coefficients(
+        coefficients, craft.aero_reference_area_m2, independent)
+
+
 def build_bodies(cfg, craft):
     """Earth/Sun/Moon plus the vehicle, with its rotation-derived reference area.
 
@@ -62,21 +104,25 @@ def build_bodies(cfg, craft):
     body_settings = environment_setup.get_default_body_settings(
         ["Earth", "Sun", "Moon"], "Earth", "J2000")
 
-    body_settings.get("Earth").atmosphere_settings = \
-        environment_setup.atmosphere.nrlmsise00()
+    sw = cfg.orbit.space_weather_file
+    sw_path = str(config_mod.resolve_path(sw)) if sw else None
+    body_settings.get("Earth").atmosphere_settings = (
+        environment_setup.atmosphere.nrlmsise00(sw_path) if sw_path
+        else environment_setup.atmosphere.nrlmsise00())
     # explicit WGS-84 oblate shape -> geodetic latitude and ellipsoidal altitude
     body_settings.get("Earth").shape_settings = \
         environment_setup.shape.oblate_spherical(WGS84_A, WGS84_F)
 
     body_settings.add_empty_settings("Vehicle")
+    bodies_ref = {}
     body_settings.get("Vehicle").aerodynamic_coefficient_settings = \
-        environment_setup.aerodynamic_coefficients.constant(
-            craft.reference_area_m2, [craft.cd, 0.0, 0.0])
+        aerodynamic_settings(craft, sw_path, bodies_ref)
     body_settings.get("Vehicle").radiation_pressure_target_settings = \
         environment_setup.radiation_pressure.cannonball_radiation_target(
             craft.reference_area_m2, craft.cr, {"Sun": ["Earth"]})
 
     bodies = environment_setup.create_system_of_bodies(body_settings)
+    bodies_ref["bodies"] = bodies
     bodies.get("Vehicle").mass = craft.mass_kg
     return bodies
 

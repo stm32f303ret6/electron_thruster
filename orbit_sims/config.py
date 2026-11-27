@@ -19,12 +19,14 @@ CSV.
 Depends on: yamlcfg, spacecraft.
 """
 
+import os
+from pathlib import Path
 from types import SimpleNamespace
 
 import yamlcfg
 from spacecraft import VALID_ROTATIONS
 
-THRUSTER_MODES = ("cancel", "off")
+THRUSTER_MODES = ("cancel", "off", "capped")
 
 DEFAULTS = {
     "mission": {
@@ -42,6 +44,9 @@ DEFAULTS = {
         #           the end of the mission, written to free_fall.csv without
         #           IRI (a lifetime needs no plasma, and multi-year runs outrun
         #           IRI's solar index).
+        # "capped": a thruster limited by its power supply, with altitude
+        #           feedback (thruster.py and the "thruster" group below);
+        #           written to capped.csv with the thrust column.
         "thruster": "cancel",
     },
     "orbit": {
@@ -55,6 +60,12 @@ DEFAULTS = {
         # IRI electron/ion TEMPERATURE validity range, so it guards the CSV's
         # Te/Ti columns as well as the dynamics.
         "decay_floor_km": 120.0,
+        # CSSI space-weather file driving NRLMSISE-00 (F10.7, Ap), relative to
+        # orbit_sims/ or absolute; None = Tudat's bundled sw19571001.txt.
+        # Tudat reads the blank Ap of the file's MONTHLY_PREDICTED lines as
+        # Ap = 0 (density 26-37 % low at 500 km), so runs past the daily
+        # predictions need the extended file (space_weather/extend_space_weather.py).
+        "space_weather_file": "space_weather/sw19571001_extended.txt",
     },
     "spacecraft": {
         "mass_kg": 0.1,
@@ -69,12 +80,42 @@ DEFAULTS = {
         # See spacecraft.py for why the two held poses both carry a grazing
         # friction term, and why broadside is the LOW-drag pose at r = h.
         "rotation": "axial",
-        "sigma_t": 0.9,               # tangential momentum accommodation, held poses
-                                      # only. Flight-derived range is 0.5-0.9 and it
-                                      # FALLS with altitude; 1.0 is outside the
-                                      # literature.
-        "exospheric_T_K": 1000.0,     # for the most-probable thermal speed in Cd_side
-        "mean_mass_amu": 16.0,        # atomic oxygen dominates at 400-700 km
+        # --- drag model (gsi.py; future_work/pocketqube_pic_stages/mission_rough/
+        # DRAG_GSI_LITERATURE.md) -------------------------------------------
+        # "dria_shape": Sentman/DRIA per species from the local NRLMSISE-00 T and
+        #   composition and the air-relative speed at every step, carried over to
+        #   the density model's 2.2 sphere convention as cd * C_body/C_sphere, on
+        #   the ram area (held poses; tumbling keeps the legacy Cauchy model).
+        # "legacy": constant cd on the folded S_ref below (the committed runs
+        #   before 2026-11-27).
+        "drag_model": "dria_shape",
+        "dria_alpha": 1.0,            # energy accommodation (Koppenwallner convention);
+                                      # the shape factor barely depends on it
+        "dria_sigma_t": 1.0,          # side-wall tangential accommodation in dria_shape
+                                      # (DRIA is fully diffuse; 1.0 is the mainstream value)
+        "dria_wall_T_K": 300.0,
+        "drag_scale": 1.0,            # multiplies Cd in either model (uncertainty bands)
+        # --- legacy model only ----------------------------------------------
+        "sigma_t": 0.9,               # tangential momentum accommodation, held poses.
+                                      # The mainstream value is 1.0 (fully diffuse);
+                                      # one study gives 0.5-0.9 near 500 km. 0.9 is a
+                                      # middle value (DRAG_GSI_LITERATURE.md, Q3).
+        "exospheric_T_K": 1000.0,     # FIXED T for the speed ratio of Cd_side (legacy)
+        "mean_mass_amu": 16.0,        # FIXED mass for the same (legacy)
+    },
+    "thruster": {                     # mission.thruster "capped" only (thruster.py)
+        "power_W": 1.0,               # orbit-average electrical power for the thruster
+        "target_altitude_km": None,   # None: orbit.initial_altitude_km
+        "capability": "table",        # "table": fit vs F10.7_81, any date | "iri": per update, needs IRI coverage
+        "collecting": "pq",           # table key prefix: "pq" whole skin collects, "pq23" cells on 1/3
+        "table_file": "../future_work/gmat_verification/thruster/capability_table.json",
+        "space_weather_file": None,   # F10.7_81 source; None: orbit.space_weather_file
+        "collection": {               # "iri" capability: settled law vs radius/Debye length
+            "anchors": [[2.545, 0.704, 0.7985], [9.513, 0.499, 0.7743]],
+            "area_fraction": 1.0,
+        },
+        "update_s": 300.0,            # control and capability update cadence (simulated time)
+        "mean_tau_s": 5700.0,         # running-mean altitude time constant (~ one orbit)
     },
     "gravity": {
         "sh_degree": 8,               # EGM96 spherical harmonics
@@ -105,9 +146,14 @@ class Config:
             raise SystemExit("spacecraft.mass_kg must be positive")
         if not (0.0 < s.sigma_t <= 1.0):
             raise SystemExit("spacecraft.sigma_t must be in (0, 1]")
-        if s.rotation != "tumbling" and s.sigma_t > 0.9:
-            print(f"[warn] sigma_t = {s.sigma_t} is above the flight-derived range "
-                  f"(0.5-0.9). Grazing drag will be overstated.", flush=True)
+        if s.drag_model not in ("legacy", "dria_shape"):
+            raise SystemExit(f"spacecraft.drag_model must be 'legacy' or 'dria_shape', "
+                             f"got {s.drag_model!r}")
+        if not (0.0 <= s.dria_alpha <= 1.0) or not (0.0 < s.dria_sigma_t <= 1.0):
+            raise SystemExit("spacecraft.dria_alpha must be in [0, 1] and dria_sigma_t in (0, 1]")
+        if s.rotation != "tumbling" and min(s.sigma_t, s.dria_sigma_t) < 0.5:
+            print(f"[warn] a tangential accommodation below 0.5 is below the reported "
+                  f"range (0.5-1.0, DRAG_GSI_LITERATURE.md Q3).", flush=True)
         if self.mission.output_step_s % self.mission.integration_step_s != 0:
             raise SystemExit(
                 "mission.output_step_s must be an integer multiple of "
@@ -117,8 +163,19 @@ class Config:
         if self.mission.thruster not in THRUSTER_MODES:
             raise SystemExit(
                 f"mission.thruster must be one of {THRUSTER_MODES}, got {self.mission.thruster!r}")
+        if self.mission.thruster == "capped":
+            t = self.thruster
+            if t.power_W <= 0.0 or t.update_s <= 0.0 or t.mean_tau_s <= 0.0:
+                raise SystemExit("thruster.power_W, update_s and mean_tau_s must be positive")
+            if t.capability not in ("table", "iri"):
+                raise SystemExit(f"thruster.capability must be 'table' or 'iri', got {t.capability!r}")
+        if s.drag_scale <= 0.0:
+            raise SystemExit("spacecraft.drag_scale must be positive")
         if self.mission.arc_days <= 0.0:
             raise SystemExit("mission.arc_days must be positive")
+        for sw in (self.orbit.space_weather_file, self.thruster.space_weather_file):
+            if sw is not None and not resolve_path(sw).is_file():
+                raise SystemExit(f"space-weather file not found: {resolve_path(sw)}")
         if self.orbit.decay_floor_km < 120.0:
             print(f"[warn] orbit.decay_floor_km = {self.orbit.decay_floor_km} is below "
                   f"120 km, where IRI electron/ion temperatures stop being valid. "
@@ -126,6 +183,12 @@ class Config:
 
     def dump(self, path):
         yamlcfg.dump(self.raw, path)
+
+
+def resolve_path(p):
+    """A config path: absolute, or relative to orbit_sims/."""
+    p = Path(os.path.expanduser(str(p)))
+    return p if p.is_absolute() else Path(__file__).resolve().parent / p
 
 
 def load(path):

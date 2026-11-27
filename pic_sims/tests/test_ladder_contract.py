@@ -417,3 +417,114 @@ def test_joint_analysis_dir_for_cohort(tmp_path):
     analysis = lc.begin_analysis([la, lb], pol,
                                  results_root=tmp_path / "results")
     assert "joint_" in analysis.dir.parent.name
+
+
+# ----------------------------------------------------------------------
+# pause/resume epoch chains
+# ----------------------------------------------------------------------
+
+def _epoch(tmp_path, k, parent, first, end, *, chain="chain_x", sealed_by="schedule",
+           observed=None, ck_content=b"ck"):
+    chain_rec = dict(chain_id=chain, epoch_index=k,
+                     parent_run_id=(parent.run_id if parent else None),
+                     parent_checkpoint_sha256=(
+                         lc.read_json_strict(parent.manifest_path)["chain"]["checkpoint_sha256"]
+                         if parent else None),
+                     first_iteration=first, epoch_seed=lc.epoch_seed(42, k))
+    run = _begin(tmp_path, expected_final_iteration=end, chain=chain_rec)
+    ck = run.diags_dir / "chk" / f"chk{end:06d}"
+    _touch(ck / "Header", ck_content)
+    _touch(run.diags_dir / "ledger.csv")
+    lc.complete_run(run, expected_artifacts=["ledger.csv"],
+                    observed_final_iteration=(end if observed is None else observed),
+                    seal={"sealed_by": sealed_by, "checkpoint_sha256": lc.tree_sha256(ck)})
+    return run
+
+
+def test_epoch_seed_differs_per_epoch_and_is_deterministic():
+    seeds = [lc.epoch_seed(42, k) for k in range(5)]
+    assert len(set(seeds)) == 5
+    assert seeds == [lc.epoch_seed(42, k) for k in range(5)]
+    assert all(1 <= s < 2**31 - 1 for s in seeds)
+
+
+def test_chain_id_ignores_epoch_count_but_not_epoch_length():
+    assert lc.chain_id("abc", 42, 1000) == lc.chain_id("abc", 42, 1000)
+    assert lc.chain_id("abc", 42, 1000) != lc.chain_id("abc", 42, 2000)
+    assert lc.chain_id("abc", 42, 1000) != lc.chain_id("abd", 42, 1000)
+
+
+def test_tree_sha256_changes_with_content(tmp_path):
+    _touch(tmp_path / "a" / "x", b"1")
+    h1 = lc.tree_sha256(tmp_path / "a")
+    _touch(tmp_path / "a" / "x", b"2")
+    assert lc.tree_sha256(tmp_path / "a") != h1
+
+
+def test_chain_of_three_epochs_loads_in_order(tmp_path):
+    e0 = _epoch(tmp_path, 0, None, 0, 100)
+    e1 = _epoch(tmp_path, 1, e0, 100, 200)
+    e2 = _epoch(tmp_path, 2, e1, 200, 300)
+    chain = lc.load_chain(tmp_path / "outputs", "chain_x")
+    assert [r.run_id for r in chain] == [e0.run_id, e1.run_id, e2.run_id]
+
+
+def test_pause_seal_shortens_the_epoch(tmp_path):
+    e0 = _epoch(tmp_path, 0, None, 0, 100, sealed_by="pause", observed=37)
+    m = lc.read_json_strict(e0.manifest_path)
+    assert m["status"] == lc.COMPLETE
+    assert m["expected_final_iteration"] == 37
+    assert m["chain"]["planned_final_iteration"] == 100
+    assert m["chain"]["sealed_by"] == "pause"
+    e1 = _epoch(tmp_path, 1, e0, 37, 200)
+    assert len(lc.load_chain(tmp_path / "outputs", "chain_x")) == 2
+    assert e1.run_id
+
+
+def test_pause_seal_outside_the_epoch_is_invalid(tmp_path):
+    with pytest.raises(lc.RunInvalid):
+        _epoch(tmp_path, 0, None, 0, 100, sealed_by="pause", observed=100)
+
+
+def test_chain_refuses_gap_overlap_and_hash_mismatch(tmp_path):
+    e0 = _epoch(tmp_path, 0, None, 0, 100)
+    _epoch(tmp_path, 1, e0, 90, 200)                     # overlap: starts at 90
+    with pytest.raises(lc.ContractError, match="gap or overlap"):
+        lc.load_chain(tmp_path / "outputs", "chain_x")
+    t2 = tmp_path / "b"
+    f0 = _epoch(t2, 0, None, 0, 100, chain="chain_y")
+    _epoch(t2, 2, f0, 100, 200, chain="chain_y")        # index gap
+    with pytest.raises(lc.ContractError, match="gap"):
+        lc.load_chain(t2 / "outputs", "chain_y")
+    t3 = tmp_path / "c"
+    g0 = _epoch(t3, 0, None, 0, 100, chain="chain_z")
+    m = lc.read_json_strict(g0.manifest_path)
+    m["chain"]["checkpoint_sha256"] = "0" * 64          # parent's seal tampered
+    lc.write_json_atomic(g0.manifest_path, m)
+    rec = dict(chain_id="chain_z", epoch_index=1, parent_run_id=g0.run_id,
+               parent_checkpoint_sha256="f" * 64, first_iteration=100,
+               epoch_seed=lc.epoch_seed(42, 1))
+    run = _begin(t3, expected_final_iteration=200, chain=rec)
+    _touch(run.diags_dir / "chk" / "chk000200" / "Header")
+    lc.complete_run(run, observed_final_iteration=200,
+                    seal={"sealed_by": "schedule",
+                          "checkpoint_sha256": lc.tree_sha256(run.diags_dir / "chk" / "chk000200")})
+    with pytest.raises(lc.ContractError, match="checkpoint hash"):
+        lc.load_chain(t3 / "outputs", "chain_z")
+
+
+def test_failed_epoch_is_not_part_of_the_chain(tmp_path):
+    e0 = _epoch(tmp_path, 0, None, 0, 100)
+    rec = dict(chain_id="chain_x", epoch_index=1, parent_run_id=e0.run_id,
+               parent_checkpoint_sha256=lc.read_json_strict(e0.manifest_path)["chain"]["checkpoint_sha256"],
+               first_iteration=100, epoch_seed=lc.epoch_seed(42, 1))
+    dead = _begin(tmp_path, expected_final_iteration=200, chain=rec)
+    lc.fail_run(dead, "killed -9")
+    assert [r.run_id for r in lc.load_chain(tmp_path / "outputs", "chain_x")] == [e0.run_id]
+    e1 = _epoch(tmp_path, 1, e0, 100, 200)               # rerun from the parent
+    assert lc.load_chain(tmp_path / "outputs", "chain_x")[-1].run_id == e1.run_id
+
+
+def test_runs_without_chain_are_unchanged(tmp_path):
+    run = _begin(tmp_path)
+    assert "chain" not in lc.read_json_strict(run.manifest_path)

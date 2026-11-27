@@ -1,0 +1,54 @@
+# orbit_sims re-run of the validation cases with drag_model dria_shape (default since 2026-11-27).
+# 2026-11-27 ~02:40 local: everything re-queued. The earlier dria_shape results had the species
+# composition frozen at the first step (a tudatpy 1.0 bug; msis.py now supplies it live), and the
+# 2024 cases that fly past mid-2025 had Ap = 0 from the bundled space-weather file. Runs resume
+# from results/checkpoint.pkl after a stop (rerun_queue.sh passes --resume).
+# 2026-11-27 03:50: the author dropped 600 km and above (most spacecraft there need no propulsion);
+# those 62 cases are not re-run, and their results/ still hold the legacy-drag runs.
+# 2026-11-27 ~11:30: the author removed every 1U/3U CubeSat case (48 directories, all altitudes);
+# 2026-11-27 ~12:00: the author deleted the remaining 38 cases at 600 km and above; the case set is now
+# 400-550 km only (42 cases).
+# Done in this pass:
+#   400km_station_keeping_slender
+#   400km_station_keeping_chipsat
+#   400km_station_keeping_slender_2019
+#   400km_lateral_station_keeping_chipsat
+#   400km_station_keeping_slender_iss
+#   400km_station_keeping_slender_sso
+#   400km_station_keeping_slender_iss_2019
+#   400km_station_keeping_slender_sso_2019
+# Queued (one per line):
+500km_lateral_station_keeping_chipsat
+500km_station_keeping_chipsat
+500km_station_keeping_slender
+500km_station_keeping_slender_2019
+500km_station_keeping_slender_iss
+500km_station_keeping_slender_iss_2019
+500km_station_keeping_slender_sso
+500km_station_keeping_slender_sso_2019
+550km_lateral_station_keeping_chipsat
+550km_station_keeping_chipsat
+550km_station_keeping_slender
+550km_station_keeping_slender_2019
+550km_station_keeping_slender_iss
+550km_station_keeping_slender_iss_2019
+550km_station_keeping_slender_sso
+550km_station_keeping_slender_sso_2019
+400km_free_fall_slender_2019
+400km_free_fall_slender_iss_2019
+400km_free_fall_slender_sso_2019
+500km_free_fall_slender_2019
+500km_free_fall_slender_iss_2019
+500km_free_fall_slender_sso_2019
+550km_free_fall_slender
+550km_free_fall_slender_2019
+550km_free_fall_slender_iss
+550km_free_fall_slender_iss_2019
+550km_free_fall_slender_sso
+550km_free_fall_slender_sso_2019
+400km_free_fall_slender
+400km_free_fall_slender_iss
+400km_free_fall_slender_sso
+500km_free_fall_slender
+500km_free_fall_slender_iss
+500km_free_fall_slender_sso

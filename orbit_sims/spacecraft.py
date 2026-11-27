@@ -48,6 +48,7 @@ from constants import KB, MU_EARTH, R_EARTH, cauchy_mean_area, orbital_speed
 AMU = 1.66053906892e-27
 
 VALID_ROTATIONS = ("axial", "lateral", "tumbling")
+VALID_DRAG_MODELS = ("legacy", "dria_shape")
 
 
 @dataclass(frozen=True)
@@ -66,6 +67,12 @@ class Spacecraft:
     ram_area_m2: float             # the silhouette that meets the flow head-on
     cd_side: float                 # grazing friction coefficient (0 when tumbling)
     meta: dict
+    # --- drag model (gsi.py). "legacy": constant cd on reference_area_m2 (the
+    # folded area above). "dria_shape": cd_ref * C_body/C_sphere from the local
+    # atmosphere at every step, on aero_reference_area_m2 (the ram area).
+    drag_model: str = "legacy"
+    aero_reference_area_m2: float = 0.0
+    dria: dict = None
 
     @property
     def ballistic_coefficient(self):
@@ -82,6 +89,16 @@ class Spacecraft:
                         else self.cap_area_m2)
             s += (f" (ram {self.ram_area_m2*1e4:.2f} cm^2 + parallel "
                   f"{parallel*1e4:.2f} cm^2 at Cd_side = {self.cd_side:.4f})")
+        if self.drag_model == "dria_shape":
+            s += (f"; DRAG: dria_shape (gsi.py) on the ram area {self.aero_reference_area_m2*1e4:.2f}"
+                  f" cm^2, Cd = {self.cd:g} x C_body/C_sphere from local NRLMSISE-00 T and"
+                  f" composition, alpha {self.dria['alpha']:g}, sigma_t {self.dria['sigma_t']:g},"
+                  f" Tw {self.dria['wall_T_K']:g} K (the S_ref/BC above are the legacy values, used"
+                  f" for SRP only)")
+        else:
+            s += "; DRAG: legacy (constant Cd on S_ref)"
+        if self.dria and self.dria.get("drag_scale", 1.0) != 1.0:
+            s += f"; drag_scale {self.dria['drag_scale']:g}"
         return s
 
 
@@ -108,10 +125,19 @@ def grazing_cd(sigma_t, T_K, mass_amu, altitude_km):
 
 
 def from_dims(*, radius_m, height_m, mass_kg, cd, cr, rotation, altitude_km,
-              sigma_t=0.9, exospheric_T_K=1000.0, mean_mass_amu=16.0):
-    """Build a Spacecraft from primitives."""
+              sigma_t=0.9, exospheric_T_K=1000.0, mean_mass_amu=16.0,
+              drag_model="legacy", dria_alpha=1.0, dria_sigma_t=1.0, dria_wall_T_K=300.0,
+              drag_scale=1.0):
+    """Build a Spacecraft from primitives.
+
+    drag_model "dria_shape" (gsi.py) applies to the held poses; a tumbling body
+    keeps the legacy Cauchy-area model (no orientation-averaged DRIA here)."""
     if rotation not in VALID_ROTATIONS:
         raise ValueError(f"rotation must be one of {VALID_ROTATIONS}, got {rotation!r}")
+    if drag_model not in VALID_DRAG_MODELS:
+        raise ValueError(f"drag_model must be one of {VALID_DRAG_MODELS}, got {drag_model!r}")
+    if drag_model == "dria_shape" and rotation == "tumbling":
+        drag_model = "legacy"
     if radius_m <= 0.0 or height_m <= 0.0:
         raise ValueError("cylinder radius and height must both be positive")
     if mass_kg <= 0.0:
@@ -140,12 +166,19 @@ def from_dims(*, radius_m, height_m, mass_kg, cd, cr, rotation, altitude_km,
         meta.update(sigma_t=sigma_t, cd_side=cd_side,
                     exospheric_T_K=exospheric_T_K, mean_mass_amu=mean_mass_amu)
 
+    meta["drag_model"] = drag_model
+    dria = dict(alpha=dria_alpha, sigma_t=dria_sigma_t, wall_T_K=dria_wall_T_K,
+                drag_scale=drag_scale)
+    meta["drag_scale"] = drag_scale
+    if drag_model == "dria_shape":
+        meta.update({f"dria_{k}": v for k, v in dria.items()})
     return Spacecraft(
         mass_kg=mass_kg, cd=cd, cr=cr, rotation=rotation,
         radius_m=radius_m, height_m=height_m,
         external_area_m2=external, reference_area_m2=s_ref, cauchy_area_m2=cauchy,
         lateral_area_m2=lateral, cap_area_m2=caps, ram_area_m2=ram,
-        cd_side=cd_side, meta=meta)
+        cd_side=cd_side, meta=meta, drag_model=drag_model,
+        aero_reference_area_m2=(ram if drag_model == "dria_shape" else s_ref), dria=dria)
 
 
 def build(cfg):
@@ -155,7 +188,9 @@ def build(cfg):
         radius_m=s.cylinder_radius_m, height_m=s.cylinder_height_m,
         mass_kg=s.mass_kg, cd=s.cd, cr=s.cr, rotation=s.rotation,
         altitude_km=cfg.orbit.initial_altitude_km, sigma_t=s.sigma_t,
-        exospheric_T_K=s.exospheric_T_K, mean_mass_amu=s.mean_mass_amu)
+        exospheric_T_K=s.exospheric_T_K, mean_mass_amu=s.mean_mass_amu,
+        drag_model=s.drag_model, dria_alpha=s.dria_alpha, dria_sigma_t=s.dria_sigma_t,
+        dria_wall_T_K=s.dria_wall_T_K, drag_scale=s.drag_scale)
 
 
 def orbital_period_s(cfg, mu=MU_EARTH):

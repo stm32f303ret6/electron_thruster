@@ -3,3 +3,15 @@ __pycache__/
 # The year-long CSV is ~10 MB of regenerable output; the run that produced it is
 # reproducible from results/config_used.yaml, which stays tracked on purpose.
 validation_cases/*/results/*.csv
+
+# Local archive of the legacy-drag results (2026-11-26), kept for comparison only.
+validation_cases_results_legacy_*.tar.gz
+
+# Logs of rerun_queue.sh.
+rerun_logs/
+rerun_queue.out
+
+# Per-arc checkpoint of a running case (removed when the run ends).
+validation_cases/*/results/checkpoint.pkl
+validation_cases/*/results/checkpoint.tmp
+widen_rerun_after_cycle.out

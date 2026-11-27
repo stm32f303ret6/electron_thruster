@@ -1,0 +1,6 @@
+skip
+# 2026-11-23 08:55 UTC, 14 V cohort read (results/joint_d0306b04/20261123T084942Z_69423f9e).
+# Rule 1: 25 vs 400 me settled current -0.48 % (threshold 0.75 %) -> no hint.
+# Rule 2: bound fraction mean t >= 17 us 0.1460 vs 0.1433, 0.27 pt (threshold 1 pt) -> no hint.
+# Rule 3 (40 V 25 me ions_boltzmann gate) is checked by queue_cmass_swap.sh.
+# 2026-11-24 00:50 UTC: deferred, not skipped. The box test (README, "Box test") runs first; its near-probe onset decides whether 40V100 runs on the 128 mm box.

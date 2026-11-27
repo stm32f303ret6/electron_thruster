@@ -1,7 +1,7 @@
 % =============================================================================
 % Electron thruster for LEO station keeping - short concept paper
 % Build: pdflatex main.tex  (twice for refs)
-% The long version (full ladder, characterization, CubeSat scaling, comparison
+% The long version (full ladder, characterization, comparison
 % with flown micropropulsion) is in git history at commit 6af0807; its content
 % lives on in README.md, paper/SCALING_LAWS.md and model/README.md. Every number
 % is a committed measurement or model output unless labelled an estimate.
@@ -176,41 +176,39 @@ $10\times5.5$\,mm & 200 & 0.342 & 17.0 & 13.65 & 68.4 & 98.4 & 0.73 \\
 
 The station-keeping calculations use the slender body, with its collection prefactor fitted to the 200 and 350\,V slender PIC cases. The mission geometry approximates the 30.5\,mm simulated body as a 10\,mm diameter, 30\,mm long cylinder of mass 3.1\,g, flown with its axis along the velocity so that the thrust axis and low-drag pose coincide.
 
-\begin{table*}[t]\centering\small
-\caption{Modeled orbital decay and station keeping on a sun-synchronous orbit (10:30 ascending node), for a year near solar maximum (2024, dense upper atmosphere) and a year near solar minimum (2019, thin upper atmosphere). Lifetime is how long the orbit takes to decay from the listed altitude to 120\,km with the thruster off; $>5$\,yr means it had not decayed that far within the five-year propagation. Drag is the year-mean drag force, which is the thrust the thruster must supply to hold the listed altitude; power is the year-mean beam-supply power that delivers it. The 1U drag follows from the assumed drag-area ratio ($\times103$); its power is estimated using the same scaling. $^\dagger$47\,\% of the points require extrapolation above the highest simulated supply voltage, 350\,V.}
+\begin{table}[!htb]\centering\small
+\caption{Modeled orbital decay and station keeping on a sun-synchronous orbit (10:30 ascending node), for a year near solar maximum (2024, dense upper atmosphere) and a year near solar minimum (2019, thin upper atmosphere). Lifetime is how long the orbit takes to decay from the listed altitude to 120\,km with the thruster off; $>5$\,yr means it had not decayed that far within the five-year propagation. Drag is the year-mean drag force, which is the thrust the thruster must supply to hold the listed altitude; power is the year-mean beam-supply power that delivers it. $^\dagger$47\,\% of the points require extrapolation above the highest simulated supply voltage, 350\,V.}
 \label{tab:mission}
-\begin{tabular}{@{}lrrrrrr@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-& \multicolumn{3}{c}{3\,g slender can ($10\times30$\,mm)} & \multicolumn{3}{c}{1U CubeSat (1.33\,kg), estimate} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-altitude & \shortstack{lifetime,\\thruster off} & drag [nN] & \shortstack{power to\\hold [mW]} & \shortstack{lifetime,\\thruster off} & drag [\textmu N] & \shortstack{power to\\hold [W]} \\
+& \multicolumn{3}{c}{3\,g slender can ($10\times30$\,mm)} \\
+\cmidrule(lr){2-4}
+altitude & \shortstack{lifetime,\\thruster off} & drag [nN] & \shortstack{power to\\hold [mW]} \\
 \midrule
-\multicolumn{7}{@{}l}{\emph{2024, near solar maximum}} \\
-400\,km & 46\,d & 38 & 278$^\dagger$ & 167\,d & 3.9 & 29$^\dagger$ \\
-500\,km & 204\,d & 8.6 & 46 & 2.1\,yr & 0.89 & 4.8 \\
-550\,km & 329\,d & 4.3 & 20 & $>5$\,yr & 0.45 & 2.1 \\
-600\,km & 2.2\,yr & 2.3 & 9.6 & $>5$\,yr & 0.23 & 0.98 \\
-650\,km & $>5$\,yr & 1.2 & 4.8 & $>5$\,yr & 0.12 & 0.49 \\
-700\,km & $>5$\,yr & 0.66 & 2.5 & $>5$\,yr & 0.068 & 0.26 \\
+\multicolumn{4}{@{}l}{\emph{2024, near solar maximum}} \\
+400\,km & 46\,d & 38 & 278$^\dagger$ \\
+500\,km & 204\,d & 8.6 & 46 \\
+550\,km & 329\,d & 4.3 & 20 \\
+600\,km & 2.2\,yr & 2.3 & 9.6 \\
+650\,km & $>5$\,yr & 1.2 & 4.8 \\
+700\,km & $>5$\,yr & 0.66 & 2.5 \\
 \addlinespace
-\multicolumn{7}{@{}l}{\emph{2019, near solar minimum}} \\
-400\,km & 241\,d & 3.8 & 21 & 2.4\,yr & 0.39 & 2.2 \\
-500\,km & 3.5\,yr & 0.49 & 2.0 & $>5$\,yr & 0.050 & 0.20 \\
-550\,km & 4.5\,yr & 0.21 & 0.78 & $>5$\,yr & 0.021 & 0.080 \\
-600\,km & $>5$\,yr & 0.10 & 0.37 & $>5$\,yr & 0.010 & 0.039 \\
-650\,km & $>5$\,yr & 0.057 & 0.21 & $>5$\,yr & 0.006 & 0.022 \\
-700\,km & $>5$\,yr & 0.037 & 0.14 & $>5$\,yr & 0.004 & 0.014 \\
+\multicolumn{4}{@{}l}{\emph{2019, near solar minimum}} \\
+400\,km & 241\,d & 3.8 & 21 \\
+500\,km & 3.5\,yr & 0.49 & 2.0 \\
+550\,km & 4.5\,yr & 0.21 & 0.78 \\
+600\,km & $>5$\,yr & 0.10 & 0.37 \\
+650\,km & $>5$\,yr & 0.057 & 0.21 \\
+700\,km & $>5$\,yr & 0.037 & 0.14 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 Drag and the plasma along the orbit come from a year-long TudatPy propagation \cite{tudat} with NRLMSISE-00 density \cite{msis} driven by measured solar and geomagnetic indices and IRI-2020 plasma \cite{iri} along the orbit, near solar maximum (2024) and minimum (2019). With the thruster on, ideal drag cancellation defines the thrust demand at each 5-minute point; the supply voltage follows it at the least beam power, with the floating potential estimated from the local plasma using the simulation-calibrated collection model. With the thruster off, the orbit decays freely. These estimates extend the calibration to voltages and plasma conditions beyond the PIC samples; 350\,V marks the highest tested voltage, not a physical limit of the concept.
 
 Table~\ref{tab:mission} gives the model results. Without the thruster the 3\,g body re-enters from 400\,km in 46 days and from 550\,km in 11 months near solar maximum. At 500-700\,km, the mean thrust demand is 0.7-9\,nN, with mean beam-supply demand of 2.5-46\,mW near maximum and at most 2\,mW near minimum. At 400\,km near maximum the 38\,nN mean is below the 43\,nN simulated at 350\,V, but the thin night-side plasma pushes nearly half the points above the tested voltage range; near minimum the mean demand is 21\,mW. The ISS and equatorial orbits differ from the sun-synchronous one by about 10\,\%.
 
 Over each orbit the demand changes by $1.6$-$2.0\times$ between the sunlit and eclipsed halves at 500-700\,km, and on the geomagnetic-storm days of 11 May, 12 August, 7-8 and 10-11 October 2024 the daily mean reaches $2.2$-$3.5\times$ the annual mean, the larger factors at the higher altitudes. A separate altitude-hold calculation caps the drive at 350\,V to test operation within the sampled voltage range. Temporary thrust deficits produce altitude dips of less than 10\,m at 500-700\,km over the modeled year.
-
-For comparable exhaust energy and collection performance, the required current and beam power scale with the drag area. The modeled 1U CubeSat has 103 times the can's drag area and therefore needs 103 times its thrust. Applying the same factor to power gives a first-order estimate of about 1\,W at 600\,km near solar maximum and tens of milliwatts near minimum. Collection at this larger scale requires separate validation. The 1U lives longer in free fall because of its larger mass-to-drag-area ratio: 167 days from 400\,km near solar maximum, against 46 for the can.
 
 \section{Conclusion}
 A cathode, a high-voltage supply and the spacecraft's conducting skin form an electron propulsion system that replenishes emitted charge from the ionosphere. The simulated geometries produce 3.4-43\,nN at beam-supply powers of 12-278\,mW. The compact-to-slender comparison shows how collecting area can increase around an unchanged acceleration region. Mission calculations for the slender body indicate station keeping for a 3\,g spacecraft at 500-700\,km with milliwatt mean beam-supply demand. The contribution is a compact propulsion architecture in which the spacecraft structure closes the current loop. Cathode-potential emission, long-time settling and collection at larger spacecraft scales remain the principal simulation questions for extending the quantitative results.

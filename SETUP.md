@@ -291,7 +291,6 @@ python3 run_station_keeping.py --list          # every case; the CSVs are gitign
 conda activate warpx-cpu-mpich-dev
 python model/mission_model.py --calibrate --closed-form   # constants, residuals, phi<<V law
 python model/mission_model.py --all                       # -> model/results/
-python model/scale_analysis.py                            # CubeSat scaling -> results/SCALE_ANALYSIS.md
 python model/altitude_hold.py --jobs 8                    # real thruster vs free fall (needs the
                                                           # free-fall CSVs) -> results/ALTITUDE_HOLD.md
 
@@ -367,7 +366,13 @@ citable.
 1. A run is evidence only if its `manifest.json` says `status: COMPLETE` and
    `observed_final_iteration == expected_final_iteration`.
 2. An interrupted run is FAILED evidence and is never resumed. Kill it,
-   record why, rerun from the top. There is no checkpoint path on purpose.
+   record why, rerun it. For a stage that opts into pause/resume, the run is
+   one epoch of a chain: the interrupted epoch is FAILED and reruns from its
+   parent's checkpoint, and sealed epochs stay valid
+   (`pic_sims/ARCHITECTURE.md`, "Pause and resume: epoch chains"). That path
+   is implemented in `ladder_contract.py` and used by the
+   `pocketqube.fixed_bias_can` deck (`run_chain.py`). Every committed deck
+   still reruns from the top.
 3. Committed stage configs and acceptance policies are immutable. Changing a
    tolerance requires a new `policy_id`; every verdict records the policy's
    SHA-256 and the config's `case_sha256`.

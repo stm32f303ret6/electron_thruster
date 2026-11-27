@@ -4,6 +4,7 @@ mission:
   arc_days: 30.0
   output_step_s: 300.0
   integration_step_s: 60.0
+  thruster: cancel
 orbit:
   initial_altitude_km: 550.0
   inclination_deg: 0.5
@@ -12,6 +13,7 @@ orbit:
   argp_deg: 0.0
   true_anomaly_deg: 0.0
   decay_floor_km: 120.0
+  space_weather_file: space_weather/sw19571001_extended.txt
 spacecraft:
   mass_kg: 0.1
   cylinder_radius_m: 0.005
@@ -19,9 +21,32 @@ spacecraft:
   cd: 2.2
   cr: 1.2
   rotation: axial
+  drag_model: dria_shape
+  dria_alpha: 1.0
+  dria_sigma_t: 1.0
+  dria_wall_T_K: 300.0
+  drag_scale: 1.0
   sigma_t: 0.9
   exospheric_T_K: 1000.0
   mean_mass_amu: 16.0
+thruster:
+  power_W: 1.0
+  target_altitude_km: null
+  capability: table
+  collecting: pq
+  table_file: ../future_work/gmat_verification/thruster/capability_table.json
+  space_weather_file: null
+  collection:
+    anchors:
+    - - 2.545
+      - 0.704
+      - 0.7985
+    - - 9.513
+      - 0.499
+      - 0.7743
+    area_fraction: 1.0
+  update_s: 300.0
+  mean_tau_s: 5700.0
 gravity:
   sh_degree: 8
   sh_order: 8

@@ -25,7 +25,11 @@ Depends on: tudatpy, numpy, environment.
 
 import csv
 import datetime as _dt
+import hashlib
+import json
 import math
+import os
+import pickle
 import time as _wall
 
 import numpy as np
@@ -62,10 +66,16 @@ FREE_FALL_COLUMNS = [
     "drag_N",                    # instantaneous drag; nothing cancels it
 ]
 
+CAPPED_COLUMNS = FREE_FALL_COLUMNS + [
+    "thrust_N",                  # the power-capped thruster (thruster.py), 0 when off
+]
+
+
+CAPPED_THRUSTER = None      # the capped mode's controller; its state goes into the checkpoint
+
 
 def build_accelerations(cfg, bodies, craft):
     acc = propagation_setup.acceleration
-    s_ref, cd = craft.reference_area_m2, craft.cd
 
     def drag_cancel(time):
         """Continuous thrust that exactly opposes the instantaneous drag.
@@ -81,7 +91,11 @@ def build_accelerations(cfg, bodies, craft):
         speed = np.linalg.norm(v_air)
         if speed == 0.0:
             return np.zeros(3)
-        drag_mag = 0.5 * fc.density * fc.airspeed**2 * cd * s_ref / veh.mass
+        # the live drag coefficient and its reference area (constant for the
+        # legacy model, gsi.py's per-step value for dria_shape)
+        aci = fc.aerodynamic_coefficient_interface
+        drag_mag = (0.5 * fc.density * fc.airspeed**2 * aci.current_force_coefficients[0]
+                    * aci.reference_area / veh.mass)
         return drag_mag * v_air / speed
 
     accs = {
@@ -93,6 +107,11 @@ def build_accelerations(cfg, bodies, craft):
     }
     if cfg.mission.thruster == "cancel":
         accs["Vehicle"] = [acc.custom_acceleration(drag_cancel)]
+    elif cfg.mission.thruster == "capped":
+        import thruster as thr_mod
+        global CAPPED_THRUSTER
+        CAPPED_THRUSTER = thr_mod.CappedThruster(cfg, bodies, craft)
+        accs["Vehicle"] = [acc.custom_acceleration(CAPPED_THRUSTER.acceleration)]
     return propagation_setup.create_acceleration_models(
         bodies, {"Vehicle": accs}, ["Vehicle"], ["Earth"])
 
@@ -123,16 +142,20 @@ def initial_state(cfg, mu):
     return cart
 
 
-def dependent_variables():
+def dependent_variables(capped=False):
     dv = propagation_setup.dependent_variable
     acc = propagation_setup.acceleration
-    return [
+    out = [
         dv.geodetic_latitude("Vehicle", "Earth"),                  # rad
         dv.longitude("Vehicle", "Earth"),                          # rad, ECEF east
         dv.altitude("Vehicle", "Earth"),                           # m, ellipsoidal
         dv.single_acceleration_norm(acc.aerodynamic_type,
                                     "Vehicle", "Earth"),           # m/s^2, |a_drag|
     ]
+    if capped:
+        out.append(dv.single_acceleration_norm(acc.custom_acceleration_type,
+                                               "Vehicle", "Vehicle"))   # m/s^2, |a_thrust|
+    return out
 
 
 def propagate_arc(cfg, bodies, acceleration_models, state0, t_start, t_end, dep_vars):
@@ -177,17 +200,18 @@ def _append_csv(path, row_dts, block, write_header):
 
 def _append_free_fall_csv(path, row_dts, block, write_header):
     mode = "w" if write_header else "a"
+    capped = block.shape[1] == 5
     with open(path, mode, newline="") as fh:
         w = csv.writer(fh)
         if write_header:
-            w.writerow(FREE_FALL_COLUMNS)
+            w.writerow(CAPPED_COLUMNS if capped else FREE_FALL_COLUMNS)
         for dt, row in zip(row_dts, block):
             w.writerow([
                 dt.replace(tzinfo=_dt.timezone.utc).isoformat(),
                 f"{row[0]:.4f}",                       # altitude_km
                 f"{row[1]:.6f}", f"{row[2]:.6f}",      # lat, lon
                 f"{row[3]:.6e}",                       # drag_N
-            ])
+            ] + ([f"{row[4]:.6e}"] if capped else []))  # thrust_N
 
 
 class RunningStats:
@@ -227,13 +251,33 @@ class RunningStats:
         return (self.alt_last or 0.0) - (self.alt_first or 0.0)
 
 
-def run(cfg, craft, bodies, acceleration_models, mu, start_epoch, csv_path):
+def _fingerprint(cfg, start_epoch):
+    return hashlib.sha256(json.dumps([cfg.raw, start_epoch], sort_keys=True, default=str)
+                          .encode()).hexdigest()
+
+
+def _save_checkpoint(path, data):
+    tmp = path.with_suffix(".tmp")
+    with open(tmp, "wb") as fh:
+        pickle.dump(data, fh)
+    os.replace(tmp, path)
+
+
+def run(cfg, craft, bodies, acceleration_models, mu, start_epoch, csv_path,
+        checkpoint_path=None, resume=False):
     """Propagate the whole mission, writing the CSV arc by arc.
+
+    With checkpoint_path, the state after every arc (orbit state, CSV size,
+    running statistics, the capped thruster's controller) is saved there and
+    removed when the run ends. resume=True continues from it: the CSV is cut
+    back to the saved size and the next arc starts from the saved state, so a
+    resumed run writes the same rows as an uninterrupted one.
 
     Returns (n_rows, stats, wall_time_s).
     """
     m = cfg.mission
-    dep_vars = dependent_variables()
+    capped = m.thruster == "capped"
+    dep_vars = dependent_variables(capped)
     state0 = initial_state(cfg, mu)
 
     total_seconds = m.duration_days * 86400.0
@@ -243,12 +287,34 @@ def run(cfg, craft, bodies, acceleration_models, mu, start_epoch, csv_path):
     n_rows = 0
     last_epoch_written = -np.inf
     stats = RunningStats()
+    stats.thrust_on = stats.thrust_rows = 0
+    stats.thrust_sum = 0.0
     wrote_header = False
     t0_wall = _wall.time()
 
     n_arcs = int(math.ceil(total_seconds / arc_seconds))
     arc_start = start_epoch
-    for arc_i in range(n_arcs):
+    first_arc = 0
+    fp = _fingerprint(cfg, start_epoch)
+    if checkpoint_path is not None and checkpoint_path.exists():
+        if not resume:
+            checkpoint_path.unlink()
+        else:
+            with open(checkpoint_path, "rb") as fh:
+                ck = pickle.load(fh)
+            if ck["fingerprint"] != fp:
+                raise SystemExit(f"{checkpoint_path} was written by a different config or start; "
+                                 f"delete it, or run without --resume")
+            with open(csv_path, "r+b") as fh:
+                fh.truncate(ck["csv_bytes"])
+            first_arc, arc_start, state0 = ck["arc_i"] + 1, ck["arc_start"], ck["state0"]
+            n_rows, last_epoch_written, stats, wrote_header = (
+                ck["n_rows"], ck["last_epoch_written"], ck["stats"], ck["wrote_header"])
+            if CAPPED_THRUSTER is not None:
+                CAPPED_THRUSTER.restore_state(ck["thruster"])
+            print(f"  resuming after arc {first_arc}/{n_arcs} "
+                  f"(t = {(arc_start - start_epoch) / 86400.0:.1f} d, {n_rows} rows kept)", flush=True)
+    for arc_i in range(first_arc, n_arcs):
         arc_end = min(start_epoch + total_seconds, arc_start + arc_seconds)
         # snap the arc end onto the CSV grid so arcs join without a ragged seam
         arc_end = start_epoch + round((arc_end - start_epoch) / m.output_step_s) * m.output_step_s
@@ -281,9 +347,18 @@ def run(cfg, craft, bodies, acceleration_models, mu, start_epoch, csv_path):
                       f" | Te {te.min():.0f}-{te.max():.0f} K")
         else:
             ne = te = ti = None
-            block = np.column_stack([alt_km, lat_deg, lon_deg, drag_N])
-            _append_free_fall_csv(csv_path, row_dts, block, write_header=not wrote_header)
+            cols = [alt_km, lat_deg, lon_deg, drag_N]
             plasma = ""
+            if capped:
+                thrust_N = craft.mass_kg * deps[idx, 5]
+                cols.append(thrust_N)
+                stats.thrust_rows += len(idx)
+                stats.thrust_on += int((thrust_N > 0.0).sum())
+                stats.thrust_sum += float(thrust_N.sum())
+                plasma = (f" | thrust on {100 * (thrust_N > 0).mean():.0f} %, "
+                          f"max {thrust_N.max() * 1e9:.1f} nN")
+            block = np.column_stack(cols)
+            _append_free_fall_csv(csv_path, row_dts, block, write_header=not wrote_header)
         wrote_header = True
         n_rows += len(idx)
         last_epoch_written = float(epochs[-1])
@@ -302,5 +377,13 @@ def run(cfg, craft, bodies, acceleration_models, mu, start_epoch, csv_path):
             stats.last_epoch = float(arc_final_epoch)
             break
         arc_start = arc_final_epoch
+        if checkpoint_path is not None and arc_i < n_arcs - 1:
+            _save_checkpoint(checkpoint_path, dict(
+                fingerprint=fp, arc_i=arc_i, arc_start=arc_start, state0=np.array(state0),
+                n_rows=n_rows, last_epoch_written=last_epoch_written, stats=stats,
+                wrote_header=wrote_header, csv_bytes=os.path.getsize(csv_path),
+                thruster=CAPPED_THRUSTER.checkpoint_state() if CAPPED_THRUSTER is not None else None))
 
+    if checkpoint_path is not None and checkpoint_path.exists():
+        checkpoint_path.unlink()
     return n_rows, stats, _wall.time() - t0_wall

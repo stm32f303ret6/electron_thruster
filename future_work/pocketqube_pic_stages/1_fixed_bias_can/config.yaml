@@ -1,0 +1,45 @@
+# ----------------------------------------------------------------------
+# pocketqube.fixed_bias_can -- slender can, +14 V, ions 400 me (reference)
+#
+# Step 1 of the revised POCKETQUBE_CAN_PLAN.md: the ion-mass test.
+# Slender closed can (the outer skin of the slender PIC can, no hole, no
+# gun) at a fixed bias, in a domain sized for electron SUPPLY: r_max = z_half
+# chosen so the 800 ns law current is ~half of what the open faces inject
+# (S_law ~ 0.5; size_domains.py).  Runs last 2.0 ion crossings of
+# r_max (t_cross = r_max / c_s), so every mass reaches the same scaled time.
+# Only plasma.ion_mass_me differs across the cohort.
+# ----------------------------------------------------------------------
+stage_id: pocketqube.fixed_bias_can
+scenario: mass_14V_m400
+
+body:                    # closed cylinder centred at z = 0
+  radius: 5.0e-3         # [m] slender PIC can outer radius
+  half_length: 15.25e-3  # [m] 30.5 mm long (L/r = 6.1)
+  bias: 14.0           # [V]
+
+plasma:                  # capstone "PLASMA_MAX" row (identical to every committed deck)
+  n0: 1.627e12           # [m^-3]
+  Te_K: 1318.8           # [K]
+  Ti_K: 936.2            # [K]
+  ion_mass_me: 400.0    # [-] the knob under test
+
+geometry:
+  r_max: 80.0e-3             # [m]
+  z_half: 80.0e-3            # [m] full domain z in [-z_half, z_half]; mirror: [0, z_half]
+  cell: 0.5e-3           # [m] dr = dz
+  mirror: false
+
+numerics:
+  cfl: 0.32              # dt = cfl*cell/(bias infall + 4 vth_e), the collector rule
+  ion_crossings: 2.0      # run length in units of r_max / c_s
+  t_min: 6.0e-6          # [s] floor: electron transit + an averaging window
+  ppc: 16
+  random_seed: 42
+
+diagnostics:
+  ledger_period: 200     # steps between boundary-buffer reads
+  n_field_frames: 40
+  steady_window_frac: 0.3
+
+compute:
+  gpu_arena_bytes: 1500000000
