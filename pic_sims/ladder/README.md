@@ -2,109 +2,72 @@
 
 [![Chipsat thruster dashboard](capstone/2_chipsat_thruster/viz/20260806T011847Z_5670e54c_dashboard.gif)](capstone/2_chipsat_thruster/viz/20260806T011847Z_5670e54c_dashboard.mp4)
 
-*The top step in motion: the chipsat electron thruster capstone ([`capstone/2_chipsat_thruster`](capstone/2_chipsat_thruster/README.md)). Click for the full video.*
+*The RZ capstone in motion: the chipsat electron thruster ([`capstone/2_chipsat_thruster`](capstone/2_chipsat_thruster/README.md)). Click for the full video.*
 
-See `LADDER_SUMMARY.md` for every step's test, measured numbers, and theory comparison on one page.
+See [`LADDER_SUMMARY.md`](LADDER_SUMMARY.md) for every step's test, measured numbers, and theory comparison on one page.
 
 ## What this is
 
-A series of PIC simulations in order of increasing physics, each gated against closed-form theory. The ladder validates two things:
+A series of self-contained PIC simulations in order of increasing physics, each gated against closed-form theory or a disclosed anchor. The ladder validates two things:
 
-1. The code: WarpX RZ electrostatics, embedded boundaries, flux emission, scraping.
-2. The configuration: grid resolution, plasma parameters, ppc, emitted current, aperture geometry. By the top step every numerical choice has already passed a gate at a cheaper step.
+1. The code: WarpX RZ and 3D electrostatics, embedded boundaries, flux emission, scraping, charge pump, and Boris magnetic pushing.
+2. The configuration: grid resolution, plasma parameters, ppc, emitted current, aperture geometry. By the capstone every numerical choice has already passed a gate at a cheaper step.
 
-## Steps
+Every distinct physics mechanism lives here inside `ladder/`. Parameter-only sweeps off the RZ capstone (varying voltage, body length, plasma density, or axial $B_z$ without changing code) live in [`../characterization/`](../characterization/README.md).
 
-Order: emitter side (prescribed-current beams), then collector side (ambient plasma), then the capstone (the thruster).
+## RZ concept-validation ladder (`group="ladder"`)
 
-| Step | Stage ID | What it tests | Cost |
-|---|---|---|---|
-| [`electron_gun/1_negative_cathode`](electron_gun/1_negative_cathode/README.md) | `emitter.negative_cathode` | plane diode, no EB | ~3 min |
-| [`electron_gun/2_electron_gun`](electron_gun/2_electron_gun/README.md) | `emitter.holed_anode` | + holed-anode plate | ~10 min |
-| [`current_collection/1_thermal`](current_collection/1_thermal/README.md) | `collector.thermal` | sphere at 0 V, exact theory | ~16 min |
-| [`current_collection/2_biased_3v`](current_collection/2_biased_3v/README.md) | `collector.biased_3v` | OML ceiling, χ = 26.4 | ~1 h |
-| [`current_collection/3_biased_10v`](current_collection/3_biased_10v/README.md) | `collector.biased_10v` | sheath growth, χ = 88 | ~2 h |
-| [`current_collection/4_floating`](current_collection/4_floating/README.md) | `collector.floating` | charge pump → floating potential | ~35 min |
-| [`capstone/1_two_node_laplace`](capstone/1_two_node_laplace/README.md) | `capstone.two_node_laplace` | two-node EB in vacuum | seconds |
-| [`capstone/2_chipsat_thruster`](capstone/2_chipsat_thruster/README.md) | `capstone.floating_body` | float200 regression — **the anchor, ladder terminus** | ~6 h |
+| Step | Folder | Stage ID | What it tests | Cost |
+|---|---|---|---|---|
+| 1 | [`electron_gun/1_negative_cathode`](electron_gun/1_negative_cathode/README.md) | `emitter.negative_cathode` | plane diode, no EB | ~3 min |
+| 2 | [`electron_gun/2_electron_gun`](electron_gun/2_electron_gun/README.md) | `emitter.holed_anode` | + holed-anode plate (3 scenarios) | ~10 min |
+| 3 | [`electron_gun/3_voltage_bracket`](electron_gun/3_voltage_bracket/README.md) | `emitter.voltage_bracket` | voltage independence 200–300 V & 92.4 V over-scale check | ~15 min |
+| 4 | [`current_collection/1_thermal`](current_collection/1_thermal/README.md) | `collector.thermal` | sphere at 0 V, exact theory | ~16 min |
+| 5 | [`current_collection/2_biased_3v`](current_collection/2_biased_3v/README.md) | `collector.biased_3v` | OML ceiling, χ = 26.4 | ~1 h |
+| 6 | [`current_collection/3_biased_10v`](current_collection/3_biased_10v/README.md) | `collector.biased_10v` | sheath growth, χ = 88 | ~2 h |
+| 7 | [`current_collection/4_floating`](current_collection/4_floating/README.md) | `collector.floating` | charge pump → floating potential | ~35 min |
+| 8 | [`capstone/1_two_node_laplace`](capstone/1_two_node_laplace/README.md) | `capstone.two_node_laplace` | two-node EB in vacuum | seconds |
+| 9 | [`capstone/2_chipsat_thruster`](capstone/2_chipsat_thruster/README.md) | `capstone.floating_body` | **RZ thruster concept demonstration (200 V anchor)** | ~6 h |
 
-The ladder ends at the anchor. Everything varied off the anchor (the 300 V /
-100 V voltage points, the slender geometry, thin plasma, magnetized runs)
-lives in [`../characterization/`](../characterization/README.md)
-as hub-and-spoke stages that each depend only on `capstone.floating_body`.
+## Magnetized 3D branch (`group="ladder_3d"`)
 
-### Gap closures
+Transverse geomagnetic fields ($B \perp \hat{z}$, the near-equatorial flight geometry) break RZ axisymmetry and introduce genuinely new 3D physics (Cartesian 3D solver, solid single-node EB, prescribed lid exhaust, GPU Lorentz-force momentum ledger), so they live here in `ladder/magnetized_3d/`:
 
-1. `collector.floating` and `capstone.two_node_laplace` close validation gaps G1/G2 (the charge pump and two-node EB had no analytic anchors beneath the capstone).
-2. `capstone.high_thrust` (300 V, 30.13 nN) and `capstone.low_power` (100 V, 3.42 nN), now filed under `../characterization/`, complete the three-point P-F frontier across the full hardware voltage range, bracketing the validated 200 V anchor.
+| Step | Folder | Stage ID | What it tests | Cost |
+|---|---|---|---|---|
+| 10 | [`magnetized_3d/1_boris_numerics`](magnetized_3d/1_boris_numerics/README.md) | `characterization.transverse_b_numerics` | 3D single-electron gyration & E×B drift vs closed forms | minutes |
+| 11 | [`magnetized_3d/2_transverse_thruster`](magnetized_3d/2_transverse_thruster/README.md) | `characterization.magnetized_transverse` | 3D floating body at $B_x = 0, 30, 300\ \mu\text{T}$ (incl. settled 6 µs pair) | 0.7–20 h / scenario |
+
+*(Frozen stage IDs from committed manifests are preserved unchanged.)*
 
 ## Architecture
 
-See `../ARCHITECTURE.md` for details. Two decisions:
+See [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for the full contract. In brief:
 
-1. Each stage is a self-contained folder with its own simulation, config, helpers, analysis, animation, and tests. Physics duplication is deliberate: a reviewer reads one folder and sees the whole model.
-2. Shared plumbing (run IDs, manifests, immutable directories, gate evaluation) lives in `../ladder_contract.py`, one level up, used by the ladder and the characterization spokes alike. No physics, no pywarpx, no plotting.
-
-### Stage folder layout
-
-```
-<stage>/
-  config.yaml        # physics/numerics (frozen + hashed per run)
-  acceptance.yaml    # gates + tolerances
-  simulation.py      # the PIC deck + run lifecycle
-  helpers.py         # typed config + analytic references
-  analyze.py         # reads evidence -> metrics.json + verdict.json
-  animate.py         # presentation (optional)
-  README.md
-  tests/             # config + analysis unit tests (no WarpX)
-  outputs/<run-id>/  # generated, immutable, git-ignored
-  results/<run-id>/<analysis-id>/   # generated, immutable, git-ignored
-  reference_results/ # curated, committed
-```
-
-### Root files (one level up, in `pic_sims/`)
-
-```
-ladder_contract.py   # shared plumbing (unit-tested in tests/)
-stages.py            # literal stage registry (ids, paths, deps, group)
-run_ladder.py        # subprocess orchestration + suite verdict
-cross_stage.py       # cross-stage checks (trends, orderings, shared params)
-tests/               # contract + repository-level tests
-suite_results/       # generated suite verdicts (git-ignored)
-```
-
-## Run / analysis lifecycle
-
-1. Every `simulation.py` run creates a fresh immutable `outputs/<run-id>/`, marked COMPLETE only after verification. Reruns never mix with old output.
-2. Every `analyze.py` run creates a fresh immutable `results/<run-id>/<analysis-id>/`. Analysis reads the frozen `config_used.yaml`, never the live `config.yaml`.
-3. Gates are fail-closed: missing, non-finite, duplicate, or skipped required gates are ERROR (exit 2), never silent PASS. Empty policy = ERROR.
-4. Exit codes: `0` all pass, `1` gate failed, `2` analysis error.
-5. JSON is strict (`allow_nan=False`).
+- Each ladder rung is a self-contained folder (`config.yaml`, `acceptance.yaml`, `simulation.py`, `helpers.py`, `analyze.py`, `tests/`, `reference_results/`).
+- Every RZ characterization spoke under `../characterization/` carries only `config.yaml`, `acceptance.yaml`, `README.md`, and `reference_results/`, and executes `capstone/2_chipsat_thruster/{simulation,analyze}.py` directly.
+- Shared run/analysis lifecycle and fail-closed gate evaluation live in `../ladder_contract.py`.
 
 ## Commands
 
 ```bash
 conda activate warpx-cpu-mpich-dev
 
-# one stage
-cd electron_gun/1_negative_cathode
-python simulation.py                                       # -> outputs/<run-id>/
-python analyze.py --run outputs/<run-id> --policy acceptance.yaml
+# contract + topology check across all 22 stages
+python ../run_ladder.py --check --group all
 
-# the whole ladder
-python run_ladder.py --check                               # contract + topology only
-python run_ladder.py                                       # run + analyze every stage
-python run_ladder.py --stages emitter.negative_cathode emitter.holed_anode
-python run_ladder.py --analyze-only --stages collector.thermal
+# run + analyze the 9-stage RZ ladder (default)
+python ../run_ladder.py
 
-# tests (no WarpX)
-PYTHONNOUSERSITE=1 python -m pytest tests/ -q
+# run + analyze the 3D magnetized branch
+python ../run_ladder.py --group ladder_3d
+
+# run + analyze the settled current-collection calibration (../collection_model/)
+python ../run_ladder.py --group collection
+
+# run a single parameter-only characterization spoke
+python ../run_ladder.py --stages characterization.slender_body
+
+# unit tests (no WarpX required)
+PYTHONPATH="" PYTHONNOUSERSITE=1 python -m pytest ../tests/ -q
 ```
-
-Run one WarpX case at a time. Deleting any `outputs/<run-id>/` or `results/` subtree is always safe.
-
-## Status
-
-Milestone A (Phases 0–4): done. All 10 stages run and PASS. All carry verified `reference_results/`; numbers are in `LADDER_SUMMARY.md`.
-
-Milestone B (Phase 5): not done. Stationarity gates, consistent ensembles, corrected Child-Langmuir narratives, convergence sweeps. See `../ARCHITECTURE.md` (open items).

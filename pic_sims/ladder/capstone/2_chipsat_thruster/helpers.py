@@ -597,10 +597,16 @@ class Config:
             raise ConfigError("reservoir shell has no room inside rmax")
 
 
-def load_config(path: Path | str, scenario: str | None = None) -> Config:
-    """Parse, coerce, and validate a config.yaml (or a frozen config_used.yaml)."""
+def load_config(path: Path | str, scenario: str | None = None,
+                expected_stage_id: str | None = STAGE_ID) -> Config:
+    """Parse, coerce, and validate a config.yaml (or a frozen config_used.yaml).
+
+    Pass ``expected_stage_id=None`` to validate a parameter-only
+    characterization spoke config that executes this capstone code under its
+    own frozen ``stage_id``.
+    """
     if scenario is not None:
-        raise ConfigError("capstone.floating_body has no scenarios")
+        raise ConfigError(f"{expected_stage_id or 'capstone'} has no scenarios")
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     if not isinstance(raw, Mapping):
         raise ConfigError(f"config {path} is not a mapping")
@@ -608,9 +614,11 @@ def load_config(path: Path | str, scenario: str | None = None) -> Config:
     ele, bea, geo = raw["electrical"], raw["beam"], raw["geometry"]
     pla, res, dom = raw["plasma"], raw["reservoir"], raw["domain"]
     num, run, com = raw["numerics"], raw["run"], raw["compute"]
-    stage_id = str(raw.get("stage_id", ""))
-    if stage_id != STAGE_ID:
-        raise ConfigError(f"stage_id {stage_id!r} != expected {STAGE_ID!r}")
+    stage_id = str(raw.get("stage_id", "")).strip()
+    if not stage_id:
+        raise ConfigError(f"config {path} missing non-empty stage_id")
+    if expected_stage_id is not None and stage_id != expected_stage_id:
+        raise ConfigError(f"stage_id {stage_id!r} != expected {expected_stage_id!r}")
     dt_raw = num.get("dt")
     phi_ceiling_raw = run.get("phi_ceiling")
     cfg = Config(

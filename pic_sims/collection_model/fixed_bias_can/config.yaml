@@ -1,0 +1,46 @@
+# ----------------------------------------------------------------------
+# collection.fixed_bias_can -- closed slender cylinder, +14 V, 25 me
+#
+# Settled RZ electrostatic closed-cylinder collector in the capstone
+# plasma row.  Empty initial fill, midplane mirror symmetry, supply-sized
+# open domain (S_law <= 0.5), energy-corrected weak e-e Coulomb collisions
+# (nu_ee ~ 1e6 s^-1) so bound sheath electrons saturate within ~23 us.
+# ----------------------------------------------------------------------
+stage_id: collection.fixed_bias_can
+scenario: slender_14V_m25
+
+body:                    # closed cylinder centred at z = 0
+  radius: 5.0e-3         # [m] slender PIC can outer radius (D = 10 mm)
+  half_length: 15.25e-3  # [m] 30.5 mm long (L/r = 6.1)
+  bias: 14.0             # [V]
+
+plasma:                  # capstone "PLASMA_MAX" row (identical to every committed deck)
+  n0: 1.627e12           # [m^-3]
+  Te_K: 1318.8           # [K]
+  Ti_K: 936.2            # [K]
+  ion_mass_me: 25.0      # [-] validated mass-independent to 0.48 % (ion_mass_equivalence)
+
+geometry:
+  r_max: 80.0e-3         # [m]
+  z_half: 80.0e-3        # [m] mirror domain z in [0, z_half]
+  cell: 0.5e-3           # [m] dr = dz (lambda_De / cell = 3.93)
+  mirror: true
+
+numerics:
+  cfl: 0.32              # dt = cfl*cell/(bias infall + 4 vth_e)
+  ion_crossings: 8.0     # run length in units of r_max / c_s (~23 us)
+  t_min: 6.0e-6          # [s] floor
+  ppc: 16
+  random_seed: 42
+  initial_fill: empty    # no plasma at t = 0; enters through open faces only
+  ee_coulomb_log: 8090   # boosted lnL -> thermal nu_ee ~ 1e6 s^-1
+  ee_ndt: 20             # collide every 20 PIC steps
+  ee_correct_energy: true  # per-cell energy/momentum correction (unequal RZ weights)
+
+diagnostics:
+  ledger_period: 200     # steps between boundary-buffer reads
+  n_field_frames: 40
+  steady_window_frac: 0.3
+
+compute:
+  gpu_arena_bytes: 1500000000

@@ -7,94 +7,22 @@ Supply voltage: unconstrained; per-row operating point = minimum beam power V*I 
 
 | mission | drag mean / max (nN) | P mean / median / p99 / max (mW) | P mean, measured-density rows (mW) | closed-form P at mean drag (mW) | V median / p99 / max (V) | rows V > 350 V | phi median / p99 / max (V) | rows phi > 100 V | rows outside density band | duty @ 350 V | no solution |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 400km_lateral_station_keeping_chipsat | 21.6 / 60.7 | 138.6 / 123.1 / 361 / 611 | 149.2 | 115.9 | 269 / 514 / 2133 | 11.1 % | 38.7 / 162 / 712 | 9.5 % | 52.0 % | 60 % | 0.0 % |
-| 400km_station_keeping_chipsat | 32.9 / 92.4 | 239.1 / 212.1 / 622 / 1079 | 255.8 | 195.7 | 334 / 695 / 2884 | 40.0 % | 55.7 / 219 / 961 | 20.7 % | 52.0 % | 91 % | 0.0 % |
-| 400km_station_keeping_slender | 42.4 / 118.8 | 292.1 / 258.4 / 772 / 1012 | 325.7 | 268.8 | 349 / 537 / 1577 | 44.1 % | 18.1 / 109 / 493 | 1.5 % | 52.0 % | 102 % | 0.0 % |
-| 400km_station_keeping_slender_2019 | 4.8 / 12.9 | 21.2 / 18.3 / 50 / 64 | nan | 17.5 | 135 / 433 / 982 | 2.5 % | 12.0 / 139 / 324 | 3.9 % | 100.0 % | 16 % | 0.0 % |
-| 400km_station_keeping_slender_iss | 37.9 / 121.6 | 271.8 / 241.7 / 793 / 1131 | 349.3 | 233.1 | 349 / 726 / 3426 | 45.3 % | 40.9 / 231 / 1095 | 13.7 % | 80.2 % | 99 % | 0.0 % |
-| 400km_station_keeping_slender_iss_2019 | 4.0 / 13.5 | 21.2 / 18.5 / 55 / 116 | 48.6 | 14.1 | 161 / 514 / 1447 | 4.4 % | 47.9 / 162 / 479 | 7.2 % | 100.0 % | 21 % | 0.0 % |
-| 400km_station_keeping_slender_sso | 37.6 / 127.8 | 277.6 / 244.5 / 769 / 1495 | 359.5 | 231.1 | 349 / 863 / 3143 | 47.3 % | 50.4 / 276 / 1042 | 23.3 % | 82.3 % | 100 % | 0.0 % |
-| 400km_station_keeping_slender_sso_2019 | 3.8 / 10.3 | 20.9 / 19.1 / 54 / 105 | nan | 13.0 | 168 / 666 / 1647 | 11.9 % | 52.9 / 217 / 545 | 15.9 % | 100.0 % | 22 % | 0.0 % |
-| 500km_lateral_station_keeping_chipsat | 5.0 / 18.7 | 22.6 / 18.2 / 75 / 110 | 35.4 | 18.5 | 130 / 258 / 585 | 0.1 % | 18.8 / 81 / 186 | 0.2 % | 70.5 % | 16 % | 0.0 % |
-| 500km_station_keeping_chipsat | 7.6 / 28.4 | 39.0 / 31.6 / 128 / 190 | 60.6 | 31.3 | 161 / 349 / 791 | 0.8 % | 28.0 / 110 / 251 | 1.7 % | 70.5 % | 25 % | 0.0 % |
-| 500km_station_keeping_slender | 9.8 / 36.6 | 47.9 / 37.8 / 165 / 235 | 78.4 | 43.1 | 161 / 294 / 415 | 0.0 % | 9.0 / 57 / 134 | 0.0 % | 70.6 % | 25 % | 0.0 % |
-| 500km_station_keeping_slender_2019 | 0.6 / 2.0 | 2.1 / 1.6 / 5 / 7 | nan | 2.0 | 100 / 147 / 307 | 0.0 % | 3.2 / 47 / 101 | 0.0 % | 100.0 % | 3 % | 0.0 % |
-| 500km_station_keeping_slender_iss | 8.8 / 34.6 | 45.7 / 36.6 / 151 / 273 | 83.9 | 37.5 | 168 / 380 / 2762 | 1.3 % | 24.2 / 124 / 889 | 2.1 % | 94.0 % | 26 % | 0.0 % |
-| 500km_station_keeping_slender_iss_2019 | 0.5 / 2.1 | 2.0 / 1.6 / 5 / 9 | nan | 1.8 | 100 / 199 / 561 | 0.0 % | 11.0 / 65 / 180 | 0.1 % | 100.0 % | 4 % | 0.0 % |
-| 500km_station_keeping_slender_sso | 8.6 / 34.4 | 46.2 / 38.0 / 159 / 316 | 87.7 | 36.5 | 168 / 472 / 1957 | 2.5 % | 30.6 / 152 / 619 | 3.7 % | 95.9 % | 27 % | 0.0 % |
-| 500km_station_keeping_slender_sso_2019 | 0.5 / 1.6 | 2.0 / 1.7 / 5 / 12 | nan | 1.7 | 100 / 307 / 758 | 0.4 % | 13.4 / 98 / 254 | 0.9 % | 100.0 % | 5 % | 0.0 % |
-| 550km_lateral_station_keeping_chipsat | 2.5 / 10.7 | 10.2 / 7.9 / 38 / 57 | 19.8 | 8.6 | 100 / 183 / 493 | 0.0 % | 14.8 / 60 / 153 | 0.0 % | 91.8 % | 10 % | 0.0 % |
-| 550km_station_keeping_chipsat | 3.8 / 16.3 | 17.4 / 13.1 / 65 / 100 | 33.7 | 13.4 | 119 / 247 / 666 | 0.1 % | 23.1 / 81 / 206 | 0.3 % | 91.8 % | 15 % | 0.0 % |
-| 550km_station_keeping_slender | 5.0 / 21.1 | 21.1 / 15.4 / 81 / 120 | 43.7 | 18.4 | 114 / 217 / 349 | 0.0 % | 7.5 / 41 / 110 | 0.0 % | 91.8 % | 13 % | 0.0 % |
-| 550km_station_keeping_slender_2019 | 0.2 / 0.8 | 0.8 / 0.6 / 2 / 3 | nan | 0.8 | 100 / 100 / 199 | 0.0 % | 1.6 / 29 / 63 | 0.0 % | 100.0 % | 1 % | 0.0 % |
-| 550km_station_keeping_slender_iss | 4.5 / 18.7 | 20.3 / 14.9 / 73 / 148 | 45.0 | 16.1 | 119 / 294 / 2227 | 0.5 % | 18.3 / 94 / 741 | 0.8 % | 98.9 % | 15 % | 0.0 % |
-| 550km_station_keeping_slender_iss_2019 | 0.2 / 0.9 | 0.8 / 0.6 / 2 / 3 | nan | 0.7 | 100 / 141 / 611 | 0.0 % | 5.7 / 45 / 196 | 0.0 % | 100.0 % | 2 % | 0.0 % |
-| 550km_station_keeping_slender_sso | 4.3 / 18.0 | 20.4 / 15.9 / 76 / 169 | 53.2 | 15.5 | 124 / 364 / 1647 | 1.1 % | 23.1 / 116 / 520 | 1.6 % | 99.5 % | 16 % | 0.0 % |
-| 550km_station_keeping_slender_sso_2019 | 0.2 / 0.6 | 0.8 / 0.7 / 2 / 5 | nan | 0.7 | 100 / 247 / 638 | 0.1 % | 6.8 / 79 / 207 | 0.3 % | 100.0 % | 3 % | 0.0 % |
-| 600km_lateral_station_keeping_chipsat | 1.3 / 6.3 | 5.0 / 3.7 / 20 / 31 | 11.3 | 4.5 | 100 / 141 / 415 | 0.0 % | 10.6 / 44 / 127 | 0.0 % | 99.1 % | 7 % | 0.0 % |
-| 600km_station_keeping_chipsat | 2.0 / 9.6 | 8.3 / 6.0 / 34 / 55 | 18.8 | 6.8 | 100 / 191 / 561 | 0.0 % | 17.6 / 61 / 172 | 0.0 % | 99.1 % | 10 % | 0.0 % |
-| 600km_station_keeping_slender | 2.6 / 12.3 | 9.9 / 7.1 / 41 / 61 | 24.6 | 8.8 | 100 / 168 / 294 | 0.0 % | 5.9 / 29 / 92 | 0.0 % | 99.1 % | 8 % | 0.0 % |
-| 600km_station_keeping_slender_2019 | 0.1 / 0.4 | 0.4 / 0.3 / 1 / 1 | nan | 0.4 | 100 / 100 / 147 | 0.0 % | 0.9 / 17 / 48 | 0.0 % | 100.0 % | 1 % | 0.0 % |
-| 600km_station_keeping_slender_iss | 2.3 / 10.7 | 9.6 / 6.8 / 40 / 81 | 18.5 | 8.0 | 100 / 217 / 1117 | 0.2 % | 13.0 / 71 / 369 | 0.3 % | 99.9 % | 9 % | 0.0 % |
-| 600km_station_keeping_slender_iss_2019 | 0.1 / 0.4 | 0.4 / 0.3 / 1 / 1 | nan | 0.3 | 100 / 114 / 294 | 0.0 % | 3.4 / 36 / 94 | 0.0 % | 100.0 % | 2 % | 0.0 % |
-| 600km_station_keeping_slender_sso | 2.3 / 10.5 | 9.6 / 7.2 / 37 / 96 | nan | 7.7 | 100 / 281 / 1386 | 0.4 % | 15.9 / 89 / 443 | 0.7 % | 100.0 % | 10 % | 0.0 % |
-| 600km_station_keeping_slender_sso_2019 | 0.1 / 0.3 | 0.4 / 0.3 / 1 / 2 | nan | 0.3 | 100 / 208 / 472 | 0.0 % | 4.0 / 68 / 151 | 0.1 % | 100.0 % | 2 % | 0.0 % |
-| 650km_station_keeping_slender | 1.4 / 7.3 | 5.0 / 3.5 / 21 / 33 | 9.8 | 4.7 | 100 / 130 / 217 | 0.0 % | 4.2 / 18 / 72 | 0.0 % | 100.0 % | 4 % | 0.0 % |
-| 650km_station_keeping_slender_2019 | 0.1 / 0.2 | 0.2 / 0.2 / 0 / 1 | nan | 0.2 | 100 / 100 / 130 | 0.0 % | 0.5 / 13 / 40 | 0.0 % | 100.0 % | 1 % | 0.0 % |
-| 650km_station_keeping_slender_iss | 1.3 / 6.5 | 4.8 / 3.4 / 22 / 45 | nan | 4.3 | 100 / 168 / 901 | 0.1 % | 8.9 / 55 / 279 | 0.1 % | 100.0 % | 6 % | 0.0 % |
-| 650km_station_keeping_slender_iss_2019 | 0.1 / 0.2 | 0.2 / 0.2 / 0 / 1 | nan | 0.2 | 100 / 100 / 294 | 0.0 % | 2.3 / 33 / 95 | 0.0 % | 100.0 % | 1 % | 0.0 % |
-| 650km_station_keeping_slender_sso | 1.2 / 6.3 | 4.8 / 3.6 / 18 / 53 | nan | 4.1 | 100 / 217 / 1117 | 0.2 % | 10.6 / 69 / 369 | 0.3 % | 100.0 % | 6 % | 0.0 % |
-| 650km_station_keeping_slender_sso_2019 | 0.1 / 0.2 | 0.2 / 0.2 / 1 / 1 | nan | 0.2 | 100 / 191 / 415 | 0.0 % | 2.6 / 63 / 138 | 0.0 % | 100.0 % | 1 % | 0.0 % |
-| 700km_station_keeping_slender | 0.8 / 4.4 | 2.7 / 1.8 / 11 / 18 | nan | 2.6 | 100 / 100 / 161 | 0.0 % | 2.9 / 14 / 53 | 0.0 % | 100.0 % | 3 % | 0.0 % |
-| 700km_station_keeping_slender_2019 | 0.0 / 0.1 | 0.1 / 0.1 / 0 / 0 | nan | 0.1 | 100 / 100 / 100 | 0.0 % | 0.3 / 11 / 33 | 0.0 % | 100.0 % | 0 % | 0.0 % |
-| 700km_station_keeping_slender_iss | 0.7 / 4.4 | 2.6 / 1.8 / 11 / 25 | nan | 2.4 | 100 / 130 / 585 | 0.0 % | 6.0 / 43 / 189 | 0.0 % | 100.0 % | 4 % | 0.0 % |
-| 700km_station_keeping_slender_iss_2019 | 0.0 / 0.1 | 0.1 / 0.1 / 0 / 0 | nan | 0.1 | 100 / 100 / 269 | 0.0 % | 1.7 / 29 / 86 | 0.0 % | 100.0 % | 1 % | 0.0 % |
-| 700km_station_keeping_slender_sso | 0.7 / 4.0 | 2.5 / 1.8 / 9 / 30 | nan | 2.3 | 100 / 168 / 940 | 0.1 % | 7.2 / 54 / 313 | 0.2 % | 100.0 % | 4 % | 0.0 % |
-| 700km_station_keeping_slender_sso_2019 | 0.0 / 0.1 | 0.1 / 0.1 / 0 / 1 | nan | 0.1 | 100 / 183 / 380 | 0.0 % | 1.8 / 59 / 117 | 0.0 % | 100.0 % | 1 % | 0.0 % |
+| slender_can/400km_station_keeping_2019 | 4.8 / 12.9 | 26.3 / 24.0 / 57 / 105 | nan | 17.5 | 161 / 1328 / 3577 | 19.4 % | 38.8 / 395 / 998 | 20.2 % | 100.0 % | 28 % | 0.0 % |
+| slender_can/400km_station_keeping_2024 | 42.4 / 119.0 | 333.0 / 293.9 / 872 / 1789 | 350.1 | 268.9 | 397 / 982 / 5504 | 65.5 % | 61.5 / 292 / 1582 | 27.4 % | 52.0 % | 119 % | 0.0 % |
+| slender_can/450km_station_keeping_2019 | 1.6 / 5.0 | 6.8 / 6.0 / 16 / 26 | nan | 5.5 | 100 / 695 / 1874 | 7.3 % | 17.8 / 206 / 556 | 7.8 % | 100.0 % | 13 % | 0.0 % |
+| slender_can/450km_station_keeping_2024 | 20.0 / 64.8 | 127.2 / 109.6 / 370 / 597 | 151.0 | 104.9 | 269 / 666 / 1511 | 14.7 % | 33.6 / 190 / 442 | 10.8 % | 55.7 % | 60 % | 0.0 % |
+| slender_can/500km_station_keeping_2019 | 0.6 / 2.0 | 2.2 / 1.8 / 6 / 7 | nan | 2.0 | 100 / 380 / 901 | 1.4 % | 6.9 / 113 / 273 | 1.7 % | 100.0 % | 7 % | 0.0 % |
+| slender_can/500km_station_keeping_2024 | 9.8 / 36.6 | 52.7 / 42.9 / 174 / 260 | 81.7 | 43.1 | 183 / 452 / 1167 | 2.7 % | 24.9 / 132 / 326 | 3.2 % | 70.6 % | 33 % | 0.0 % |
+| slender_can/550km_station_keeping_2019 | 0.2 / 0.8 | 0.8 / 0.7 / 2 / 3 | nan | 0.8 | 100 / 237 / 537 | 0.1 % | 2.9 / 70 / 165 | 0.1 % | 100.0 % | 4 % | 0.0 % |
+| slender_can/550km_station_keeping_2024 | 5.0 / 21.1 | 23.1 / 17.5 / 88 / 136 | 45.2 | 18.4 | 130 / 307 / 940 | 0.5 % | 19.7 / 91 / 283 | 0.6 % | 91.8 % | 20 % | 0.0 % |
 
 Per-row output files:
 
-- `model/results/400km_lateral_station_keeping_chipsat_model.csv`
-- `model/results/400km_station_keeping_chipsat_model.csv`
-- `model/results/400km_station_keeping_slender_model.csv`
-- `model/results/400km_station_keeping_slender_2019_model.csv`
-- `model/results/400km_station_keeping_slender_iss_model.csv`
-- `model/results/400km_station_keeping_slender_iss_2019_model.csv`
-- `model/results/400km_station_keeping_slender_sso_model.csv`
-- `model/results/400km_station_keeping_slender_sso_2019_model.csv`
-- `model/results/500km_lateral_station_keeping_chipsat_model.csv`
-- `model/results/500km_station_keeping_chipsat_model.csv`
-- `model/results/500km_station_keeping_slender_model.csv`
-- `model/results/500km_station_keeping_slender_2019_model.csv`
-- `model/results/500km_station_keeping_slender_iss_model.csv`
-- `model/results/500km_station_keeping_slender_iss_2019_model.csv`
-- `model/results/500km_station_keeping_slender_sso_model.csv`
-- `model/results/500km_station_keeping_slender_sso_2019_model.csv`
-- `model/results/550km_lateral_station_keeping_chipsat_model.csv`
-- `model/results/550km_station_keeping_chipsat_model.csv`
-- `model/results/550km_station_keeping_slender_model.csv`
-- `model/results/550km_station_keeping_slender_2019_model.csv`
-- `model/results/550km_station_keeping_slender_iss_model.csv`
-- `model/results/550km_station_keeping_slender_iss_2019_model.csv`
-- `model/results/550km_station_keeping_slender_sso_model.csv`
-- `model/results/550km_station_keeping_slender_sso_2019_model.csv`
-- `model/results/600km_lateral_station_keeping_chipsat_model.csv`
-- `model/results/600km_station_keeping_chipsat_model.csv`
-- `model/results/600km_station_keeping_slender_model.csv`
-- `model/results/600km_station_keeping_slender_2019_model.csv`
-- `model/results/600km_station_keeping_slender_iss_model.csv`
-- `model/results/600km_station_keeping_slender_iss_2019_model.csv`
-- `model/results/600km_station_keeping_slender_sso_model.csv`
-- `model/results/600km_station_keeping_slender_sso_2019_model.csv`
-- `model/results/650km_station_keeping_slender_model.csv`
-- `model/results/650km_station_keeping_slender_2019_model.csv`
-- `model/results/650km_station_keeping_slender_iss_model.csv`
-- `model/results/650km_station_keeping_slender_iss_2019_model.csv`
-- `model/results/650km_station_keeping_slender_sso_model.csv`
-- `model/results/650km_station_keeping_slender_sso_2019_model.csv`
-- `model/results/700km_station_keeping_slender_model.csv`
-- `model/results/700km_station_keeping_slender_2019_model.csv`
-- `model/results/700km_station_keeping_slender_iss_model.csv`
-- `model/results/700km_station_keeping_slender_iss_2019_model.csv`
-- `model/results/700km_station_keeping_slender_sso_model.csv`
-- `model/results/700km_station_keeping_slender_sso_2019_model.csv`
+- `model/results/slender_can__400km_station_keeping_2019_model.csv`
+- `model/results/slender_can__400km_station_keeping_2024_model.csv`
+- `model/results/slender_can__450km_station_keeping_2019_model.csv`
+- `model/results/slender_can__450km_station_keeping_2024_model.csv`
+- `model/results/slender_can__500km_station_keeping_2019_model.csv`
+- `model/results/slender_can__500km_station_keeping_2024_model.csv`
+- `model/results/slender_can__550km_station_keeping_2019_model.csv`
+- `model/results/slender_can__550km_station_keeping_2024_model.csv`

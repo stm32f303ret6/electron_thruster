@@ -127,8 +127,11 @@ conductor geometry differs from `350V_400km`.
 ## Commands
 
 ```bash
-python simulation.py                    # ~8.5-9 h on the campaign GPU
-python analyze.py --run outputs/<run-id> --policy acceptance.yaml
+# Via the root runner (executes ladder capstone code with this spoke's config):
+python ../../run_ladder.py --stages characterization.350V_400km_slender
+# Or invoke the capstone code directly:
+python ../../ladder/capstone/2_chipsat_thruster/simulation.py --config config.yaml --outputs-dir outputs                    # ~8.5-9 h on the campaign GPU
+python ../../ladder/capstone/2_chipsat_thruster/analyze.py --run outputs/<run-id> --policy acceptance.yaml --results-dir results
 ```
 
 ## Limitations

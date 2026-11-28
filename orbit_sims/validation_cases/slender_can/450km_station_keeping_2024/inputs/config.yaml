@@ -1,0 +1,17 @@
+# 450 km station keeping — slender can (r = 5 mm, h = 30 mm, 10 g), axial,
+# near-equatorial (0.5 deg), 2024 (near solar-cycle-25 maximum).
+
+mission:
+  start_utc: "2024-01-01T12:00:00"
+  duration_days: 365.0
+
+orbit:
+  initial_altitude_km: 450.0
+  inclination_deg: 0.5
+
+spacecraft:
+  mass_kg: 0.010
+  cylinder_radius_m: 0.005
+  cylinder_height_m: 0.030
+  cd: 2.2
+  sigma_t: 0.9

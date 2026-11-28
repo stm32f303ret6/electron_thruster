@@ -1,0 +1,49 @@
+# ----------------------------------------------------------------------
+# Acceptance policy for collection.ion_mass_equivalence.
+#
+# PASS means: settled electron current at +14 V is independent of ion mass
+# across 25 / 100 / 400 me (within 3 %), and every member is settled and
+# supply-safe, justifying 25 me for the collection-curve sweep.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: collection.ion_mass_equivalence.v1
+stage_id: collection.ion_mass_equivalence
+evidence_kind: numerical_equivalence
+
+gates:
+  - id: mass_independence
+    required: true
+    metric: mass_dev_max
+    comparison: at_most
+    maximum: 0.03
+
+  - id: members_settled
+    required: true
+    metric: members_drift_max
+    comparison: at_most
+    maximum: 0.03
+
+  - id: members_supply_safe
+    required: true
+    metric: members_supply_S_max
+    comparison: at_most
+    maximum: 0.5
+
+  # ---- reported ----
+  - id: mirror_equivalence
+    required: false
+    metric: mirror_dev_max
+    comparison: at_most
+    maximum: 0.03
+
+  - id: ions_boltzmann_all_masses
+    required: false
+    metric: members_boltzmann_maxdev
+    comparison: at_most
+    maximum: 0.15
+
+  - id: trapping_independent_of_mass
+    required: false
+    metric: bound_sheath_spread
+    comparison: at_most
+    maximum: 0.02

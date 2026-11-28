@@ -8,21 +8,17 @@ reconstructing a command line.
 
 DEFAULTS below IS the schema: nothing outside it can be set.
 
-Renames vs the predecessor (`steps/step0_orbit/core/config.py`):
-    orbit.altitude_km            -> orbit.initial_altitude_km
-    spacecraft.cylinder_r_m/h_m  -> spacecraft.cylinder_radius_m/height_m
-    spacecraft.attitude          -> spacecraft.rotation  (and 'endon' -> 'axial',
-                                    plus the new 'lateral' broadside pose)
-Dropped blocks: propulsion, solar, expect — this half of the repo stops at the
-CSV.
+Every spacecraft is an axially flown cylinder: drag always faces the end cap
+(ram area pi*r^2) while the parallel lateral wall pays free-molecular grazing
+friction (see spacecraft.py). Broadside (`lateral`) and `tumbling` modes are
+not part of this schema.
 
-Depends on: yamlcfg, spacecraft.
+Depends on: yamlcfg.
 """
 
 from types import SimpleNamespace
 
 import yamlcfg
-from spacecraft import VALID_ROTATIONS
 
 THRUSTER_MODES = ("cancel", "off")
 
@@ -57,24 +53,16 @@ DEFAULTS = {
         "decay_floor_km": 120.0,
     },
     "spacecraft": {
-        "mass_kg": 0.1,
+        "mass_kg": 0.010,
         "cylinder_radius_m": 0.005,
-        "cylinder_height_m": 0.005,
-        "cd": 2.2,                    # free-molecular drag coefficient, broadside
+        "cylinder_height_m": 0.030,
+        "cd": 2.2,                    # free-molecular drag coefficient, end-cap ram
         "cr": 1.2,                    # radiation-pressure coefficient
-        # --- rotation ------------------------------------------------------
-        # "axial":    axis along the velocity vector; drag hits the END CAPS.
-        # "lateral":  broadside; drag hits the SIDE WALL.
-        # "tumbling": uncontrolled; reference area = Cauchy mean A_ext/4.
-        # See spacecraft.py for why the two held poses both carry a grazing
-        # friction term, and why broadside is the LOW-drag pose at r = h.
-        "rotation": "axial",
-        "sigma_t": 0.9,               # tangential momentum accommodation, held poses
-                                      # only. Flight-derived range is 0.5-0.9 and it
-                                      # FALLS with altitude; 1.0 is outside the
-                                      # literature.
+        "sigma_t": 0.9,               # tangential momentum accommodation for parallel
+                                      # wall grazing shear. Flight-derived range is
+                                      # 0.5-0.9 (falls with altitude); >0.9 warns.
         "exospheric_T_K": 1000.0,     # for the most-probable thermal speed in Cd_side
-        "mean_mass_amu": 16.0,        # atomic oxygen dominates at 400-700 km
+        "mean_mass_amu": 16.0,        # atomic oxygen dominates at 400-550 km
     },
     "gravity": {
         "sh_degree": 8,               # EGM96 spherical harmonics
@@ -95,9 +83,6 @@ class Config:
 
     def _validate(self):
         s = self.spacecraft
-        if s.rotation not in VALID_ROTATIONS:
-            raise SystemExit(
-                f"spacecraft.rotation must be one of {VALID_ROTATIONS}, got {s.rotation!r}")
         if s.cylinder_radius_m <= 0.0 or s.cylinder_height_m <= 0.0:
             raise SystemExit(
                 "spacecraft.cylinder_radius_m and cylinder_height_m must both be positive")
@@ -105,7 +90,7 @@ class Config:
             raise SystemExit("spacecraft.mass_kg must be positive")
         if not (0.0 < s.sigma_t <= 1.0):
             raise SystemExit("spacecraft.sigma_t must be in (0, 1]")
-        if s.rotation != "tumbling" and s.sigma_t > 0.9:
+        if s.sigma_t > 0.9:
             print(f"[warn] sigma_t = {s.sigma_t} is above the flight-derived range "
                   f"(0.5-0.9). Grazing drag will be overstated.", flush=True)
         if self.mission.output_step_s % self.mission.integration_step_s != 0:

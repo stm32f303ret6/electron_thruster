@@ -1,23 +1,32 @@
 #!/usr/bin/env python3
 """The literal stage registry: a visible, hand-maintained stage list.
 
-Two groups share one contract and one runner:
+Four groups share one contract and one runner:
 
-- ``ladder``: the concept-validation ladder -- rungs that must pass in
-  dependency order, from the bare cathode up to the chipsat anchor
-  (``capstone.floating_body``).  ``run_ladder.py`` runs this group by default.
-- ``characterization``: thruster-characterization spokes off the anchor
-  (voltage, geometry, density, magnetic field).  Each depends only on the
-  anchor, never on another spoke, and runs only when named via ``--stages``.
+- ``ladder``: the RZ concept-validation ladder -- self-contained rungs that
+  validate each physics mechanism against theory in dependency order, up to the
+  chipsat thruster concept demonstration (``capstone.floating_body``).
+  ``run_ladder.py`` runs this group by default.
+- ``ladder_3d``: the 3D Cartesian transverse-field branch inside ``ladder/``
+  (``1_boris_numerics`` -> ``2_transverse_thruster``).  Contains genuinely new
+  3D physics (transverse B-field, prescribed lid beam, GPU Lorentz-force
+  ledger), so it lives inside ``ladder/`` rather than ``characterization/``.
+- ``characterization``: parameter-only thruster-characterization spokes off the
+  RZ capstone (voltage, geometry, plasma density, axial Bz).  Every spoke sets
+  ``code_stage="capstone.floating_body"`` and carries NO private simulation or
+  analysis code -- only ``config.yaml``, ``acceptance.yaml``, ``README.md``,
+  and curated ``reference_results/``.
+- ``collection``: settled closed-cylinder current-collection calibration
+  (``collection_model/``): ``fixed_bias_can`` owns the RZ closed-cylinder deck,
+  and ``ion_mass_equivalence`` and ``slender_curve`` are parameter-only studies
+  executing it verbatim via ``code_stage="collection.fixed_bias_can"``.
 
 Keeping membership explicit (rather than globbing directories) means drift
 becomes an error the tests catch, not a silent surprise.  ``run_ladder.py`` and
 the repository tests read STAGES; nothing here imports a stage's WarpX code.
 
 Stage ids are frozen once evidence is committed: every manifest and verdict
-embeds them, so folders may move but ids never change.  That is why the two
-voltage spokes moved to ``characterization/`` keep their historical
-``capstone.*`` ids.
+embeds them, so folders may move but ids never change.
 """
 
 from __future__ import annotations
@@ -36,8 +45,9 @@ class Stage:
     id: str
     directory: Path
     requires: tuple[str, ...] = ()
-    scenarios: tuple[str, ...] = ()   # empty means single-run stage
-    group: str = "ladder"             # "ladder" | "characterization"
+    scenarios: tuple[str, ...] = ()     # empty means single-run stage
+    group: str = "ladder"               # "ladder" | "ladder_3d" | "characterization"
+    code_stage: str | None = None       # if set, executes that ladder stage's PIC/analysis code
 
     @property
     def path(self) -> Path:
@@ -45,6 +55,7 @@ class Stage:
 
 
 STAGES: tuple[Stage, ...] = (
+    # ---- RZ concept-validation ladder ----------------------------------
     Stage("emitter.negative_cathode",
           Path("ladder/electron_gun/1_negative_cathode")),
     Stage("emitter.holed_anode",
@@ -53,13 +64,6 @@ STAGES: tuple[Stage, ...] = (
           scenarios=("A_low_current_small_hole",
                      "B_high_current_small_hole",
                      "C_high_current_big_hole")),
-    # The gun along the voltage axis: closes the emitter branch's voltage gap
-    # (beam formation was validated only at 100 V while the capstones drive
-    # 200-300 V -- VALIDATION_GAPS.md G3).  Its scenario C measured that the
-    # planar-I_CL scale is conservative here (0.9999 transmission at 133.5%
-    # of the scale; the v1 limiting expectation is a recorded refutation),
-    # locating the fixed-thrust throttle stages' escape tax inside the can
-    # (future_work/UCURVE_PLAN.md).
     Stage("emitter.voltage_bracket",
           Path("ladder/electron_gun/3_voltage_bracket"),
           requires=("emitter.holed_anode",),
@@ -84,82 +88,102 @@ STAGES: tuple[Stage, ...] = (
           requires=("emitter.holed_anode", "collector.biased_10v",
                     "collector.floating", "capstone.two_node_laplace")),
 
-    # ---- thruster-characterization spokes (hub-and-spoke off the anchor) ----
-    # capstone.high_thrust / capstone.low_power keep their pre-move ids: the
-    # committed manifests embed them.
+    # ---- 3D Cartesian transverse-field branch inside ladder/ -----------
+    # New 3D physics (Cartesian grid, transverse Bx, prescribed lid exhaust,
+    # GPU Lorentz-force ledger) lives inside ladder/, never characterization/.
+    # Frozen stage ids are retained for committed manifest provenance.
+    Stage("characterization.transverse_b_numerics",
+          Path("ladder/magnetized_3d/1_boris_numerics"),
+          requires=("capstone.floating_body",),
+          scenarios=("gyro_1x", "gyro_10x", "exb_10x"),
+          group="ladder_3d"),
+    Stage("characterization.magnetized_transverse",
+          Path("ladder/magnetized_3d/2_transverse_thruster"),
+          requires=("capstone.floating_body",
+                    "characterization.transverse_b_numerics"),
+          scenarios=("b0_control", "transverse_1x", "transverse_10x"),
+          group="ladder_3d"),
+
+    # ---- parameter-only RZ characterization spokes ---------------------
+    # Every spoke executes ladder/capstone/2_chipsat_thruster's exact code
+    # with only config.yaml and acceptance.yaml changed (zero new physics).
     Stage("capstone.high_thrust",
           Path("characterization/high_thrust"),
           requires=("capstone.floating_body",),
-          group="characterization"),
+          group="characterization",
+          code_stage="capstone.floating_body"),
     Stage("capstone.low_power",
           Path("characterization/low_power"),
           requires=("capstone.floating_body",),
-          group="characterization"),
-    # The four axis spokes below were first run as variant decks through the
-    # anchor stage under the exploratory policy capstone.exploratory_axes.v1
-    # (their migrated evidence keeps stage_id capstone.floating_body); these
-    # registry entries gate FUTURE runs under the ids below.
+          group="characterization",
+          code_stage="capstone.floating_body"),
     Stage("characterization.slender_body",
           Path("characterization/slender_body"),
           requires=("capstone.floating_body",),
-          group="characterization"),
+          group="characterization",
+          code_stage="capstone.floating_body"),
     Stage("characterization.thin_plasma",
           Path("characterization/thin_plasma"),
           requires=("capstone.floating_body",),
-          group="characterization"),
+          group="characterization",
+          code_stage="capstone.floating_body"),
     Stage("characterization.magnetized_1x",
           Path("characterization/magnetized_1x"),
           requires=("capstone.floating_body",),
-          group="characterization"),
+          group="characterization",
+          code_stage="capstone.floating_body"),
     Stage("characterization.magnetized_10x",
           Path("characterization/magnetized_10x"),
           requires=("capstone.floating_body",),
-          group="characterization"),
-    # 350 V envelope extension toward the 400 km demand (V_min = 304 V);
-    # pre-registered 2026-08-17, no committed run yet.
+          group="characterization",
+          code_stage="capstone.floating_body"),
     Stage("characterization.350V_400km",
           Path("characterization/350V_400km"),
           requires=("capstone.floating_body",),
-          group="characterization"),
-    # The slender body at the same 350 V operating point -- the fourth
-    # corner of the 2x2 voltage-x-geometry factorial (deliberately two
-    # axes off the anchor; both single-axis legs are measured -- see the
-    # spoke README).  Pre-registered 2026-08-17, no committed run yet.
+          group="characterization",
+          code_stage="capstone.floating_body"),
     Stage("characterization.350V_400km_slender",
           Path("characterization/350V_400km_slender"),
           requires=("capstone.floating_body",),
-          group="characterization"),
-    # Tier M2 of the magnetized axis (B perpendicular to the thrust axis, the
-    # flight geometry) -- a Cartesian 3D deck with the anchor body resolved.
-    # Pre-registered 2026-09-01.  transverse_b_numerics is the validation
-    # mini-ladder the measurement rides on (single test electrons on the
-    # measurement grid vs closed forms); run it first.  Both depend only on
-    # the anchor per the spoke rule; the numerics->measurement order is a
-    # documented convention (magnetized_transverse/README.md).
-    Stage("characterization.transverse_b_numerics",
-          Path("characterization/transverse_b_numerics"),
-          requires=("capstone.floating_body",),
-          scenarios=("gyro_1x", "gyro_10x", "exb_10x"),
-          group="characterization"),
-    Stage("characterization.magnetized_transverse",
-          Path("characterization/magnetized_transverse"),
-          requires=("capstone.floating_body",),
-          scenarios=("b0_control", "transverse_1x", "transverse_10x"),
-          group="characterization"),
-    # The fixed-thrust throttle stages (geometry-specific controller work)
-    # were moved out of the concept-feasibility ladder to
-    # future_work/ucurve_pic_stages/ -- power consumption in the concept
-    # argument is now the analytical model (model/mission_model.py --closed-form).
+          group="characterization",
+          code_stage="capstone.floating_body"),
+
+    # ---- settled current-collection calibration (collection_model/) ----
+    # Dedicated closed-cylinder deck (fixed_bias_can) + two parameter-only
+    # studies (ion_mass_equivalence, slender_curve) executing it verbatim.
+    Stage("collection.fixed_bias_can",
+          Path("collection_model/fixed_bias_can"),
+          requires=("collector.biased_10v",),
+          group="collection"),
+    Stage("collection.ion_mass_equivalence",
+          Path("collection_model/ion_mass_equivalence"),
+          requires=("collection.fixed_bias_can",),
+          scenarios=("m25", "m100", "m400"),
+          group="collection",
+          code_stage="collection.fixed_bias_can"),
+    Stage("collection.slender_curve",
+          Path("collection_model/slender_curve"),
+          requires=("collection.fixed_bias_can",
+                    "collection.ion_mass_equivalence"),
+          scenarios=("4p4V", "14V", "40V"),
+          group="collection",
+          code_stage="collection.fixed_bias_can"),
 )
 
 # Fast lookups used by the runner and the tests.
 STAGE_BY_ID: dict[str, Stage] = {s.id: s for s in STAGES}
 LADDER_STAGE_IDS: tuple[str, ...] = tuple(
     s.id for s in STAGES if s.group == "ladder")
+LADDER_3D_STAGE_IDS: tuple[str, ...] = tuple(
+    s.id for s in STAGES if s.group == "ladder_3d")
+CHARACTERIZATION_STAGE_IDS: tuple[str, ...] = tuple(
+    s.id for s in STAGES if s.group == "characterization")
+COLLECTION_STAGE_IDS: tuple[str, ...] = tuple(
+    s.id for s in STAGES if s.group == "collection")
 
 
 def topological_order(stage_ids: list[str] | None = None) -> list[Stage]:
-    """Return the requested stages (default: the ladder group) in dependency
+    """Return the requested stages (default: the RZ ladder group) in dependency
     order.
 
     Raises ValueError on an unknown id, a missing dependency, or a cycle.

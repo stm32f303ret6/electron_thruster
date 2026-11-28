@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "run_id": "20261125T080206Z_curve_4p4V_m25_mirror_nu1e6_c6268458",
+  "stage_id": "pocketqube.fixed_bias_can",
+  "scenario": "curve_4p4V_m25_mirror_nu1e6",
+  "status": "COMPLETE",
+  "created_at_utc": "2026-11-25T08:02:06Z",
+  "completed_at_utc": "2026-11-25T09:47:55Z",
+  "case_sha256": "c62684582d0e4a1414e5f8cbb041b0d0cd181b75990bc13c39088b2fc56ed518",
+  "study_sha256": "0124f2357f674561ba80aade9b7d182e1d38fd22df9b26b78849374694b81f0c",
+  "git_commit": "e268c17369d20d23276e2df95d453be9c85cfcf0",
+  "git_dirty": true,
+  "python_version": "3.12.13",
+  "warpx_version": "26.5",
+  "mpi_ranks": 1,
+  "omp_threads": null,
+  "random_seed": 42,
+  "expected_final_iteration": 264000,
+  "observed_final_iteration": 264000,
+  "artifacts": [
+    {
+      "path": "diags/fields/*.h5",
+      "bytes": 16878880,
+      "files": 41
+    },
+    {
+      "path": "diags/fields_avg/*.h5",
+      "bytes": 16878880,
+      "files": 41
+    },
+    {
+      "path": "diags/ledger.csv",
+      "bytes": 190949,
+      "files": 1
+    },
+    {
+      "path": "diags/census.csv",
+      "bytes": 4990,
+      "files": 1
+    },
+    {
+      "path": "diags/reducedfiles/*.txt",
+      "bytes": 203037,
+      "files": 1
+    }
+  ],
+  "error": null
+}

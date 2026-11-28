@@ -1,45 +1,71 @@
 # pic_sims architecture: the stage contract
 
 Distilled from the executed refactor spec (`ARCHITECTURE_REFACTOR_PLAN.md`,
-817 lines, preserved in git history). The spec holds the full rationale, the
-C1–C12 critical-bug register the implementation closed, and the migration
-phases. This file states what applies now.
+817 lines, preserved in git history) and updated by the parameter-only
+characterization restructure. This file states what applies now.
 
-## The two decisions
+## Core architectural rules
 
-1. Each stage is a self-contained folder with its own complete PIC
-   simulation script, configuration, physics helpers, analysis, animation,
-   and tests. Physics duplication between stages is deliberate: a reviewer
-   must be able to read one folder and see the whole model.
-2. Zero shared physics. The only shared code is `ladder_contract.py`:
-   run IDs, immutable run/analysis directories, manifests, canonical config
-   hashing, gate evaluation. No physics, no pywarpx, no plotting.
+1. **Ladder rungs are self-contained (`ladder/`).** Every rung that introduces
+   or validates a distinct piece of physics (electron gun, current collection,
+   two-node Laplace, RZ floating-body capstone, 3D Cartesian magnetized branch)
+   is a self-contained folder with its own `simulation.py`, `helpers.py`,
+   `analyze.py`, `config.yaml`, `acceptance.yaml`, `tests/`, and curated
+   `reference_results/`. Physics duplication across distinct ladder rungs is
+   deliberate so a reviewer can read one rung folder and see its whole model.
+2. **Characterization is parameter-only (`characterization/`).** Every
+   characterization spoke uses the **exact ladder capstone PIC code**
+   (`ladder/capstone/2_chipsat_thruster/{simulation,helpers,analyze}.py`) with
+   only `config.yaml` and `acceptance.yaml` changed. Spokes are forbidden from
+   defining private `simulation.py`, `helpers.py`, or `analyze.py` — enforced
+   by `run_ladder.py --check` and `pic_sims/tests/test_characterization.py`.
+   If a study requires new physics (like the Cartesian 3D transverse-B deck),
+   it belongs inside `ladder/`, not `characterization/`.
+3. **Settled current-collection calibration (`collection_model/`).** Dedicated
+   closed-cylinder fixed-bias calibration kept separate from both concept
+   validation (`ladder/`) and thruster spokes (`characterization/`):
+   `fixed_bias_can/` owns the RZ closed-cylinder deck (`simulation.py`,
+   `helpers.py`, `analyze.py`, `compare_mass.py`, `tests/`), while
+   `ion_mass_equivalence/` and `slender_curve/` are parameter-only studies
+   executing it verbatim (`code_stage="collection.fixed_bias_can"`).
+4. **Shared plumbing lives in `ladder_contract.py`.** Run IDs, immutable
+   run/analysis directories, pause/resume epoch chains, manifests, canonical
+   config hashing, and gate evaluation live in one unit-tested module with zero
+   physics, zero pywarpx, and zero plotting.
 
 ## Layout
 
 ```text
 pic_sims/
-|-- ladder_contract.py         # the one shared module; unit-tested once
-|-- stages.py                  # literal stage registry (ids, paths, deps, group)
-|-- run_ladder.py              # subprocess orchestration + cross-stage checks
-|-- cross_stage.py             # config-consistency checks between stages
-|-- tests/                     # contract + registry tests
-|-- ladder/                    # validation rungs, ending at the 200 V anchor
-|   |-- electron_gun/  current_collection/  capstone/
-`-- characterization/ # spokes off the anchor; no spoke depends on a spoke
+|-- ladder_contract.py             # shared plumbing (unit-tested once)
+|-- stages.py                      # literal stage registry (ids, paths, deps, group, code_stage)
+|-- run_ladder.py                  # subprocess orchestration + cross-stage checks
+|-- cross_stage.py                 # config-consistency checks between stages
+|-- tests/                         # contract, registry, characterization & collection tests
+|-- ladder/                        # self-contained validation rungs & new-physics branches
+|   |-- electron_gun/              # 1_negative_cathode, 2_electron_gun, 3_voltage_bracket
+|   |-- current_collection/        # 1_thermal, 2_biased_3v, 3_biased_10v, 4_floating
+|   |-- capstone/                  # 1_two_node_laplace, 2_chipsat_thruster (200 V RZ anchor)
+|   `-- magnetized_3d/             # 1_boris_numerics, 2_transverse_thruster (3D Cartesian)
+|-- characterization/              # 8 parameter-only RZ spokes off capstone.floating_body
+|   |-- low_power/  high_thrust/  350V_400km/
+|   |-- slender_body/  350V_400km_slender/
+|   `-- thin_plasma/  magnetized_1x/  magnetized_10x/
+`-- collection_model/              # settled closed-cylinder collection calibration (3 stages)
+    |-- fixed_bias_can/            # RZ closed-cylinder deck (+14 V anchor)
+    |-- ion_mass_equivalence/      # parameter-only: 25 / 100 / 400 me proof
+    `-- slender_curve/             # parameter-only: 4.4 / 14 / 40 V curve for model/
 ```
 
-1. The ladder is a DAG that terminates at `capstone.floating_body` (the anchor).
-2. Characterization spokes each require only the anchor.
-3. `run_ladder.py` runs the ladder group by default; spokes run via `--stages`.
-4. Stage ids embedded in committed manifests are frozen. Folders may move, ids never change.
+1. The RZ ladder (`group="ladder"`) is a DAG terminating at `capstone.floating_body`.
+2. The 3D transverse-B branch (`group="ladder_3d"`) lives inside `ladder/magnetized_3d/` with an explicit DAG edge `1_boris_numerics` → `2_transverse_thruster`.
+3. Characterization spokes (`group="characterization"`) each depend only on `capstone.floating_body` and set `code_stage="capstone.floating_body"`.
+4. Collection-model studies (`group="collection"`) live under `collection_model/`: `fixed_bias_can` owns the code; `ion_mass_equivalence` and `slender_curve` set `code_stage="collection.fixed_bias_can"`.
+5. `run_ladder.py` runs `ladder` by default; pass `--group ladder_3d`, `--group characterization`, `--group collection`, `--group all`, or `--stages ...`.
+6. Stage ids embedded in committed manifests are frozen. Folders may move, ids never change.
 
-Every stage folder holds: `README.md`, `config.yaml` (stage root, no inputs/ dir),
-`acceptance.yaml`, `simulation.py`, `helpers.py`, `analyze.py`, optional
-`animate.py`/`viz/`, `tests/`, generated `outputs/` and `results/` (both
-git-ignored at the repo root), and committed curated `reference_results/`.
-Stages import `ladder_contract` (found by walking up to `pic_sims/`) and
-nothing else outside their folder.
+- **Ladder folders** hold: `README.md`, `config.yaml`, `acceptance.yaml`, `simulation.py`, `helpers.py`, `analyze.py`, optional `viz/`, `tests/`, git-ignored `outputs/` and `results/`, and committed `reference_results/`.
+- **Characterization folders** hold: `README.md`, `config.yaml`, `acceptance.yaml`, optional `viz/`, git-ignored `outputs/` and `results/`, and committed `reference_results/`. No private physics scripts.
 
 ## Immutable run lifecycle
 
@@ -48,14 +74,17 @@ nothing else outside their folder.
 2. States: `NEW -> RUNNING -> COMPLETE | FAILED | INVALID`. COMPLETE is
    written atomically only after artifact and final-iteration checks. A
    COMPLETE run is immutable; rerunning always creates a new run id; never
-   write into an existing run directory. There is no checkpoint/restart by
-   design: an interrupted run is FAILED and rerun.
+   write into an existing run directory. An interrupted run is FAILED and
+   rerun. A stage that opts into pause/resume (`collection.fixed_bias_can` via
+   `run_chain.py`) splits long runs into sealed epochs (`chain_id`,
+   `epoch_seed`, `tree_sha256` checkpoint hash, `load_chain`), so an
+   interruption loses at most one epoch.
 3. Manifest (`manifest.json`, strict JSON, never NaN/Inf): run/stage ids,
    status, timestamps, `case_sha256`, `git_commit` + `git_dirty`, versions,
    seed, expected/observed final iteration, artifact paths+sizes.
-   `begin_run` copies `simulation.py`/`helpers.py` into `sources_used/` so any
-   run is reconstructible regardless of git state. An ignored `LATEST` file is
-   interactive convenience only; code must verify the manifest it names.
+   `begin_run` copies `simulation.py`/`helpers.py` (from the canonical capstone
+   folder for characterization spokes) into `sources_used/` so every run is
+   reconstructible regardless of git state.
 4. Analyses are immutable too. Each gets its own id and directory
    (`results/<run>/<analysis>/` with `analysis_manifest.json`,
    `acceptance_used.yaml`, `metrics.json`, `verdict.json`, figures).
@@ -84,20 +113,22 @@ Policy discipline is enforced by git and by the author, not by machinery:
 
 ## Status and open items
 
-Milestone A (structural integrity): done. All stages self-contained,
-immutable lifecycle enforced, fail-open paths closed (plan items C1–C5, C7,
-C11 have regression tests in `tests/` and the per-stage suites).
+Milestone A (structural integrity): done. All ladder rungs are self-contained,
+all characterization spokes are strictly parameter-only on the capstone code,
+immutable lifecycle is enforced, and fail-open paths are closed.
 
 Milestone B (scientific remediation): open. Kept visible on purpose:
 
-- stationarity (C6): steady means are windowed averages with reported
-  slopes, no formal stationarity gate
-- Child–Langmuir scope (C8): planar C-L is a rough scale for the holed
-  gun, not a located reflection threshold
+- stationarity (C6): steady means are windowed averages with reported slopes,
+  no formal stationarity gate (the 6 µs 3D settled pair adds a formal slope gate)
+- Child–Langmuir scope (C8): planar C-L is a rough scale for the holed gun
 - consistent energy ensembles (C9) in the electron-gun comparisons
 - maximum-principle wording (C10) in the negative-cathode docs
-- convergence (C12): quantitative claims come from one grid / ppc / domain
-  / seed unless a stage says otherwise
+- convergence (C12): quantitative claims come from one grid / ppc / domain / seed
+  unless a stage says otherwise
 
-Non-goals, restated so nobody "fixes" them: no checkpoint/restart, no shared
-simulation framework. The duplication is what lets a reviewer read one folder.
+Non-goal: no cross-rung simulation framework. Duplication between distinct
+code-owning decks is deliberate; parameter-only sweeps (`characterization/`,
+`collection_model/{ion_mass_equivalence,slender_curve}/`) execute their
+declared `code_stage` directly so parameter sweeps cannot drift or introduce
+hidden physics.

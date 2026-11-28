@@ -42,6 +42,19 @@ def test_characterization_spokes_depend_only_on_the_anchor():
     for stage in STAGES:
         if stage.group == "characterization":
             assert stage.requires == ("capstone.floating_body",), stage.id
+            assert stage.code_stage == "capstone.floating_body", stage.id
+
+
+def test_ladder_3d_branch_is_self_contained_inside_ladder():
+    l3d = [s for s in STAGES if s.group == "ladder_3d"]
+    assert [s.id for s in l3d] == [
+        "characterization.transverse_b_numerics",
+        "characterization.magnetized_transverse",
+    ]
+    for s in l3d:
+        assert s.code_stage is None
+        assert s.directory.parts[0] == "ladder"
+    assert "characterization.transverse_b_numerics" in l3d[1].requires
 
 
 def test_topology_detects_cycle(monkeypatch):
@@ -55,11 +68,12 @@ def test_topology_detects_cycle(monkeypatch):
 
 
 def test_declared_scenarios_match_stage_configs():
-    # The holed gun's ladder scenarios must equal its config.yaml scenarios.
-    stage = STAGE_BY_ID["emitter.holed_anode"]
-    raw = yaml.safe_load((stage.path / "config.yaml").read_text())
-    names = tuple(str(s["name"]) for s in raw["scenarios"])
-    assert stage.scenarios == names
+    for sid in ("emitter.holed_anode", "collection.ion_mass_equivalence",
+                "collection.slender_curve"):
+        stage = STAGE_BY_ID[sid]
+        raw = yaml.safe_load((stage.path / "config.yaml").read_text())
+        names = tuple(str(s["name"]) for s in raw["scenarios"])
+        assert stage.scenarios == names, sid
 
 
 # ----------------------------------------------------------------------

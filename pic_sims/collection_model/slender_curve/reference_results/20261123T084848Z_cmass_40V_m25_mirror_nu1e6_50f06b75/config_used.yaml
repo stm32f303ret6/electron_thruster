@@ -1,0 +1,42 @@
+stage_id: pocketqube.fixed_bias_can
+scenario: cmass_40V_m25_mirror_nu1e6
+body:
+  radius: 0.005
+  half_length: 0.01525
+  bias: 40.0
+plasma:
+  n0: 1627000000000.0
+  Te_K: 1318.8
+  Ti_K: 936.2
+  ion_mass_me: 25.0
+geometry:
+  r_max: 0.128
+  z_half: 0.128
+  cell: 0.0005
+  mirror: true
+numerics:
+  cfl: 0.32
+  ion_crossings: 2.0
+  t_min: 2.3e-05
+  ppc: 16
+  random_seed: 42
+  initial_fill: empty
+  ee_coulomb_log: 8090.0
+  ee_ndt: 20
+  ee_correct_energy: true
+diagnostics:
+  ledger_period: 200
+  n_field_frames: 40
+  steady_window_frac: 0.3
+compute:
+  gpu_arena_bytes: 1500000000
+derived:
+  n_r: 256
+  n_z: 256
+  z_lo: 0.0
+  dt: 3.7066271819969084e-11
+  max_steps: 624000
+  field_period: 15600
+  t_end: 2.3129353615660708e-05
+  nu_ee_thermal: 999772.8122713396
+  ee_mean_free_path: 0.14141168268450752

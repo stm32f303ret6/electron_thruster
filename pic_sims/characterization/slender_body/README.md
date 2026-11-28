@@ -288,6 +288,9 @@ build required (`../../../SETUP.md`).
 ## Commands
 
 ```bash
-python simulation.py
-python analyze.py --run outputs/<run-id> --policy acceptance.yaml
+# Via the root runner (executes ladder capstone code with this spoke's config):
+python ../../run_ladder.py --stages characterization.slender_body
+# Or invoke the capstone code directly:
+python ../../ladder/capstone/2_chipsat_thruster/simulation.py --config config.yaml --outputs-dir outputs
+python ../../ladder/capstone/2_chipsat_thruster/analyze.py --run outputs/<run-id> --policy acceptance.yaml --results-dir results
 ```

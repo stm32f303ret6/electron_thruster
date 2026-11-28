@@ -665,7 +665,7 @@ def observed_final_iteration(run: lc.Run) -> int | None:
 
 def banner(cfg: Config, geom: Geometry, run: lc.Run) -> None:
     print("=" * 78)
-    print(f"CHIPSAT CAPSTONE [{run.run_id}] {STAGE_ID}  (RZ, ES, floating body)")
+    print(f"CHIPSAT CAPSTONE [{run.run_id}] {cfg.stage_id}  (RZ, ES, floating body)")
     print(f"  plasma: ne={cfg.n0:.3e} m^-3  kTe={cfg.kTe_eV*1e3:.1f} meV  "
           f"mi={cfg.ion_mass_me:.0f} me  lambda_D={cfg.lamD*1e3:.3f} mm  "
           f"wpe*dt={cfg.wpe*cfg.dt:.2e}")
@@ -689,6 +689,8 @@ def banner(cfg: Config, geom: Geometry, run: lc.Run) -> None:
 def parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="chipsat capstone PIC run")
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    ap.add_argument("--outputs-dir", type=Path, default=OUTPUTS_ROOT,
+                    help="directory under which outputs/<run-id>/ is created")
     ap.add_argument("--scenario", default=None,
                     help="unused (single-run stage); rejected if given")
     return ap.parse_args(argv)
@@ -696,11 +698,13 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 def main(argv=None) -> int:
     args = parse_args(argv)
-    cfg = load_config(args.config, scenario=args.scenario)
+    cfg = load_config(args.config, scenario=args.scenario,
+                      expected_stage_id=None)
     geom = cfg.geometry()
 
     run = lc.begin_run(
-        run_root=OUTPUTS_ROOT, stage_id=STAGE_ID, config=cfg.effective_config(),
+        run_root=args.outputs_dir, stage_id=cfg.stage_id,
+        config=cfg.effective_config(),
         random_seed=RANDOM_SEED, expected_final_iteration=cfg.max_steps,
         source_files=[CASE_DIR / "simulation.py", CASE_DIR / "helpers.py"],
         provenance={"warpx_version": _warpx_version()})

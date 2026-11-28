@@ -1,0 +1,52 @@
+# ----------------------------------------------------------------------
+# Cohort policy for the ion-mass test (step 1 of the revised
+# POCKETQUBE_CAN_PLAN.md), pre-registered 2026-11-21 before any production
+# run.
+#
+# PASS means: the settled collected current does not depend on the ion
+# mass (within 3 %), every member is settled and supply-safe, so the
+# production runs may use the lightest passing mass.  The mirror gate is
+# reported: it decides separately whether the midplane mirror is allowed.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: pocketqube.fixed_bias_can.mass.v1
+stage_id: pocketqube.fixed_bias_can
+evidence_kind: numerical_equivalence
+
+gates:
+  - id: mass_independence
+    required: true
+    metric: mass_dev_max
+    comparison: at_most
+    maximum: 0.03
+
+  - id: members_settled
+    required: true
+    metric: members_drift_max
+    comparison: at_most
+    maximum: 0.03
+
+  - id: members_supply_safe
+    required: true
+    metric: members_supply_S_max
+    comparison: at_most
+    maximum: 0.5
+
+  # ---- reported ----
+  - id: mirror_equivalence
+    required: false
+    metric: mirror_dev_max
+    comparison: at_most
+    maximum: 0.03
+
+  - id: ions_boltzmann_all_masses
+    required: false
+    metric: members_boltzmann_maxdev
+    comparison: at_most
+    maximum: 0.15
+
+  - id: trapping_independent_of_mass
+    required: false
+    metric: bound_sheath_spread
+    comparison: at_most
+    maximum: 0.02

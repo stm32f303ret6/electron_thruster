@@ -48,8 +48,11 @@ Mission coverage (f_beam ≥ 28.4 nN for 500 km): PASS.
 ## Commands
 
 ```bash
-python simulation.py                    # ~8 h
-python analyze.py --run outputs/<run-id> --policy acceptance.yaml
+# Via the root runner (executes ladder capstone code with this spoke's config):
+python ../../run_ladder.py --stages capstone.high_thrust
+# Or invoke the capstone code directly:
+python ../../ladder/capstone/2_chipsat_thruster/simulation.py --config config.yaml --outputs-dir outputs                    # ~8 h
+python ../../ladder/capstone/2_chipsat_thruster/analyze.py --run outputs/<run-id> --policy acceptance.yaml --results-dir results
 ```
 
 ## Limitations

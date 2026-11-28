@@ -1,0 +1,4 @@
+scenario,ion_mass_me,mirror,I_e_mA,dI_e_mA,I_over_law800,drift_per_crossing,supply_S,boltzmann_maxdev,bound_in_sheath,t_end_us,t_cross_us
+coll_14V_m25_mirror_empty_8x_nu1e6_ec,25,True,0.385204,0.000605,0.44926,-0.00142,0.21718,0.0611,0.13895,22.983,2.829
+cmass_14V_m100_mirror_nu1e6,100,True,0.385381,0.000432,0.44947,-0.00755,0.21728,0.0295,0.15882,22.983,5.659
+cmass_14V_m400_mirror_nu1e6,400,True,0.387048,0.000524,0.45141,+0.00632,0.21822,0.0408,0.15240,22.983,11.317

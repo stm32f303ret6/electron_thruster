@@ -1,0 +1,56 @@
+# ----------------------------------------------------------------------
+# collection.ion_mass_equivalence -- parameter-only cohort on fixed_bias_can
+#
+# Proves that reducing the ion mass (400 -> 100 -> 25 me) leaves the
+# settled electron collection current unchanged (< 0.5 % measured at +14 V),
+# because repelled ions reach mass-independent Boltzmann equilibrium
+# n_i = n0 * exp(-e*phi/kTi).  Runs fixed_bias_can/simulation.py verbatim.
+# ----------------------------------------------------------------------
+stage_id: collection.ion_mass_equivalence
+
+body:
+  radius: 5.0e-3         # [m] slender can outer radius (D = 10 mm)
+  half_length: 15.25e-3  # [m] 30.5 mm long (L/r = 6.1)
+  bias: 14.0             # [V]
+
+plasma:                  # capstone "PLASMA_MAX" row
+  n0: 1.627e12           # [m^-3]
+  Te_K: 1318.8           # [K]
+  Ti_K: 936.2            # [K]
+  ion_mass_me: 25.0      # [-] overridden per scenario below
+
+geometry:
+  r_max: 80.0e-3         # [m]
+  z_half: 80.0e-3        # [m]
+  cell: 0.5e-3           # [m]
+  mirror: true
+
+numerics:
+  cfl: 0.32
+  ion_crossings: 2.0
+  t_min: 22.9e-6         # [s] ~3 trapping times at nu_ee ~ 1e6 s^-1 (400k steps)
+  ppc: 16
+  random_seed: 42
+  initial_fill: empty
+  ee_coulomb_log: 8090
+  ee_ndt: 20
+  ee_correct_energy: true
+
+diagnostics:
+  ledger_period: 200
+  n_field_frames: 40
+  steady_window_frac: 0.3
+
+compute:
+  gpu_arena_bytes: 1500000000
+
+scenarios:
+  - name: m25
+    plasma: {ion_mass_me: 25.0}
+    numerics: {ion_crossings: 8.0, t_min: 6.0e-6}
+  - name: m100
+    plasma: {ion_mass_me: 100.0}
+    numerics: {ion_crossings: 2.0, t_min: 22.9e-6}
+  - name: m400
+    plasma: {ion_mass_me: 400.0}
+    numerics: {ion_crossings: 2.0, t_min: 22.9e-6}

@@ -7,11 +7,16 @@ verifies every emitted run and analysis against its manifest on disk, advances
 only when dependencies passed, applies the cross-stage checks, and writes one
 auditable suite verdict.
 
-    python run_ladder.py --check                 # validate contract + topology only
-    python run_ladder.py                         # run + analyze the ladder group
-    python run_ladder.py --stages characterization.slender_body   # a spoke
-    python run_ladder.py --stages emitter.negative_cathode emitter.holed_anode
-    python run_ladder.py --analyze-only          # re-analyze existing LATEST runs
+    python run_ladder.py --check                                  # contract + topology only
+    python run_ladder.py                                          # run + analyze RZ ladder
+    python run_ladder.py --group ladder_3d                        # 3D transverse-B ladder branch
+    python run_ladder.py --stages characterization.slender_body   # parameter-only spoke
+    python run_ladder.py --analyze-only                           # re-analyze existing LATEST runs
+
+Parameter-only characterization stages declare ``code_stage`` in ``stages.py``
+and carry no private ``simulation.py`` / ``helpers.py`` / ``analyze.py``; this
+runner executes the referenced ladder stage's scripts against the spoke's own
+``config.yaml``, ``acceptance.yaml``, ``outputs/``, and ``results/``.
 
 A stage is complete only when its verdict says so; there is no marker-file or
 snapshot-as-completion path.
@@ -28,14 +33,21 @@ VALIDATION_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(VALIDATION_ROOT))
 
 import ladder_contract as lc  # noqa: E402
-from stages import STAGE_BY_ID, STAGES, Stage, topological_order  # noqa: E402
+from stages import (  # noqa: E402
+    CHARACTERIZATION_STAGE_IDS, COLLECTION_STAGE_IDS, LADDER_3D_STAGE_IDS,
+    LADDER_STAGE_IDS, STAGE_BY_ID, STAGES, Stage, topological_order,
+)
 import cross_stage  # noqa: E402
 
 SUITE_ROOT = VALIDATION_ROOT / "suite_results"
 
-# Files every stage folder must contain (the directory contract, section 5.2).
-_REQUIRED_FILES = ("config.yaml", "acceptance.yaml", "simulation.py",
-                   "helpers.py", "analyze.py", "README.md")
+# Self-contained ladder rungs own their physics + analysis code and tests.
+_LADDER_REQUIRED_FILES = ("config.yaml", "acceptance.yaml", "simulation.py",
+                          "helpers.py", "analyze.py", "README.md")
+# Parameter-only characterization spokes own ONLY config + acceptance + docs,
+# and are forbidden from duplicating or introducing physics code.
+_PARAM_REQUIRED_FILES = ("config.yaml", "acceptance.yaml", "README.md")
+_PARAM_FORBIDDEN_FILES = ("simulation.py", "helpers.py", "analyze.py")
 
 
 # ======================================================================
@@ -47,11 +59,27 @@ def check_folder_contract(stage: Stage) -> list[str]:
     problems = []
     if not stage.path.is_dir():
         return [f"{stage.id}: directory {stage.directory} is missing"]
-    for name in _REQUIRED_FILES:
-        if not (stage.path / name).is_file():
-            problems.append(f"{stage.id}: missing {name}")
-    if not (stage.path / "tests").is_dir():
-        problems.append(f"{stage.id}: missing tests/ directory")
+    if stage.code_stage is None:
+        for name in _LADDER_REQUIRED_FILES:
+            if not (stage.path / name).is_file():
+                problems.append(f"{stage.id}: missing {name}")
+        if not (stage.path / "tests").is_dir():
+            problems.append(f"{stage.id}: missing tests/ directory")
+    else:
+        if stage.code_stage not in STAGE_BY_ID:
+            problems.append(
+                f"{stage.id}: unknown code_stage {stage.code_stage!r}")
+        elif STAGE_BY_ID[stage.code_stage].code_stage is not None:
+            problems.append(
+                f"{stage.id}: code_stage {stage.code_stage!r} must be a code-owning stage")
+        for name in _PARAM_REQUIRED_FILES:
+            if not (stage.path / name).is_file():
+                problems.append(f"{stage.id}: missing {name}")
+        for name in _PARAM_FORBIDDEN_FILES:
+            if (stage.path / name).exists():
+                problems.append(
+                    f"{stage.id}: parameter-only stage must not define {name} "
+                    f"(uses {stage.code_stage})")
     return problems
 
 
@@ -89,6 +117,11 @@ def _find_prefixed(lines: list[str], prefix: str) -> str | None:
     return None
 
 
+def _code_dir(stage: Stage) -> Path:
+    return (stage.path if stage.code_stage is None
+            else STAGE_BY_ID[stage.code_stage].path)
+
+
 # ======================================================================
 # per-stage run + analyze
 # ======================================================================
@@ -100,12 +133,20 @@ def run_stage_sims(stage: Stage, logfh) -> list[Path]:
     the manifest via ladder_contract.load_run.
     """
     scenarios = stage.scenarios or (None,)
+    code_dir = _code_dir(stage)
     run_dirs: list[Path] = []
     for scn in scenarios:
-        cmd = [sys.executable, "simulation.py"]
+        if stage.code_stage is None:
+            cmd = [sys.executable, "simulation.py"]
+        else:
+            cmd = [
+                sys.executable, str(code_dir / "simulation.py"),
+                "--config", str(stage.path / "config.yaml"),
+                "--outputs-dir", str(stage.path / "outputs"),
+            ]
         if scn is not None:
             cmd += ["--scenario", scn]
-        rc, lines = _run(cmd, stage.path, logfh)
+        rc, lines = _run(cmd, code_dir, logfh)
         run_id = _find_prefixed(lines, "RUN_ID=")
         if rc != 0 or run_id is None:
             raise RuntimeError(
@@ -119,14 +160,28 @@ def run_stage_sims(stage: Stage, logfh) -> list[Path]:
 
 def analyze_stage(stage: Stage, run_dirs: list[Path], logfh) -> dict:
     """Launch analyze.py and verify the emitted analysis + strict verdict JSON."""
-    rel = [str(p.relative_to(stage.path)) for p in run_dirs]
-    if stage.scenarios:
-        cmd = [sys.executable, "analyze.py", "--runs", *rel,
-               "--policy", "acceptance.yaml"]
+    code_dir = _code_dir(stage)
+    if stage.code_stage is None:
+        rel = [str(p.relative_to(stage.path)) for p in run_dirs]
+        if stage.scenarios:
+            cmd = [sys.executable, "analyze.py", "--runs", *rel,
+                   "--policy", "acceptance.yaml"]
+        else:
+            cmd = [sys.executable, "analyze.py", "--run", rel[0],
+                   "--policy", "acceptance.yaml"]
     else:
-        cmd = [sys.executable, "analyze.py", "--run", rel[0],
-               "--policy", "acceptance.yaml"]
-    rc, lines = _run(cmd, stage.path, logfh)
+        abs_runs = [str(p.resolve()) for p in run_dirs]
+        if stage.scenarios:
+            cmd = [sys.executable, str(code_dir / "analyze.py"),
+                   "--runs", *abs_runs,
+                   "--policy", str(stage.path / "acceptance.yaml"),
+                   "--results-dir", str(stage.path / "results")]
+        else:
+            cmd = [sys.executable, str(code_dir / "analyze.py"),
+                   "--run", abs_runs[0],
+                   "--policy", str(stage.path / "acceptance.yaml"),
+                   "--results-dir", str(stage.path / "results")]
+    rc, lines = _run(cmd, code_dir, logfh)
     analysis_id = _find_prefixed(lines, "ANALYSIS_ID=")
     if analysis_id is None:
         raise RuntimeError(f"{stage.id}: analyze.py emitted no ANALYSIS_ID")
@@ -280,20 +335,41 @@ def _print_disk_usage() -> None:
           f"(deleting any outputs/<run-id>/ is safe; no auto-GC)")
 
 
+def _resolve_requested_stages(args) -> list[str] | None:
+    if args.stages is not None:
+        return args.stages
+    if args.group is None or args.group == "ladder":
+        return None
+    if args.group == "ladder_3d":
+        return list(LADDER_3D_STAGE_IDS)
+    if args.group == "characterization":
+        return list(CHARACTERIZATION_STAGE_IDS)
+    if args.group == "collection":
+        return list(COLLECTION_STAGE_IDS)
+    if args.group == "all":
+        return [s.id for s in STAGES]
+    raise SystemExit(f"unknown group: {args.group!r}")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="validation ladder orchestrator")
     ap.add_argument("--check", action="store_true",
                     help="validate the folder contract + topology, run nothing")
+    ap.add_argument("--group", choices=("ladder", "ladder_3d", "characterization",
+                                        "collection", "all"),
+                    default=None,
+                    help="stage group to run (default: ladder)")
     ap.add_argument("--stages", nargs="+", default=None,
-                    help="stage IDs to run (default: all)")
+                    help="explicit stage IDs to run (overrides --group)")
     ap.add_argument("--analyze-only", action="store_true",
                     help="re-analyze the newest COMPLETE runs, do not simulate")
     args = ap.parse_args(argv)
 
+    stage_ids = _resolve_requested_stages(args)
     if args.check:
         problems = check_all_contracts()
         try:
-            topological_order(args.stages)
+            topological_order(stage_ids)
         except ValueError as exc:
             problems.append(f"topology: {exc}")
         if problems:
@@ -304,7 +380,7 @@ def main(argv=None) -> int:
               f"ladder is acyclic with all dependencies present.")
         return lc.EXIT_PASS
 
-    return run_suite(args.stages, analyze_only=args.analyze_only)
+    return run_suite(stage_ids, analyze_only=args.analyze_only)
 
 
 if __name__ == "__main__":

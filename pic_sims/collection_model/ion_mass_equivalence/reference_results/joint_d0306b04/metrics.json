@@ -1,0 +1,85 @@
+{
+  "analysis_id": "20261123T084942Z_69423f9e",
+  "metrics": [
+    {
+      "id": "mass_dev_max",
+      "status": "OK",
+      "value": 0.004766466772007538,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "coll_14V_m25_mirror_empty_8x_nu1e6_ec vs cmass_14V_m400_mirror_nu1e6: -0.0048 (2.3 sigma); cmass_14V_m100_mirror_nu1e6 vs cmass_14V_m400_mirror_nu1e6: -0.0043 (2.5 sigma)"
+    },
+    {
+      "id": "mass_dev_sigma_max",
+      "status": "OK",
+      "value": 2.455419143130916,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "|dI| / combined block error"
+    },
+    {
+      "id": "mirror_dev_max",
+      "status": "ERROR",
+      "value": null,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "no same-mass mirror/full pair"
+    },
+    {
+      "id": "members_drift_max",
+      "status": "OK",
+      "value": 0.007548591681878927,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "worst member |late drift per ion crossing|"
+    },
+    {
+      "id": "members_supply_S_max",
+      "status": "OK",
+      "value": 0.21821749031522814,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "worst member supply margin"
+    },
+    {
+      "id": "members_boltzmann_maxdev",
+      "status": "OK",
+      "value": 0.0610578316275614,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "worst member max |n_i/(n0 exp(-e phi/kTi)) - 1|"
+    },
+    {
+      "id": "members_bound_sheath_max",
+      "status": "OK",
+      "value": 0.15882230553059043,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "worst member bound fraction inside the sheath"
+    },
+    {
+      "id": "bound_sheath_spread",
+      "status": "OK",
+      "value": 0.019869991632968653,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "max - min bound-in-sheath fraction across masses (trapping vs mass)"
+    }
+  ]
+}

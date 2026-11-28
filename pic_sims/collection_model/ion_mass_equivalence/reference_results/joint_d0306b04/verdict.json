@@ -1,0 +1,64 @@
+{
+  "stage_id": "pocketqube.fixed_bias_can",
+  "policy_id": "pocketqube.fixed_bias_can.mass.v1",
+  "status": "PASS",
+  "exit_code": 0,
+  "detail": "all 3 required gate(s) passed",
+  "gates": [
+    {
+      "id": "mass_independence",
+      "status": "PASS",
+      "required": true,
+      "metric": "mass_dev_max",
+      "comparison": "at_most",
+      "value": 0.004766466772007538,
+      "detail": "0.00476647 <= 0.03"
+    },
+    {
+      "id": "members_settled",
+      "status": "PASS",
+      "required": true,
+      "metric": "members_drift_max",
+      "comparison": "at_most",
+      "value": 0.007548591681878927,
+      "detail": "0.00754859 <= 0.03"
+    },
+    {
+      "id": "members_supply_safe",
+      "status": "PASS",
+      "required": true,
+      "metric": "members_supply_S_max",
+      "comparison": "at_most",
+      "value": 0.21821749031522814,
+      "detail": "0.218217 <= 0.5"
+    },
+    {
+      "id": "mirror_equivalence",
+      "status": "SKIP",
+      "required": false,
+      "metric": "mirror_dev_max",
+      "comparison": "at_most",
+      "value": null,
+      "detail": "metric ERROR for 'mirror_dev_max' (<= 0.03)"
+    },
+    {
+      "id": "ions_boltzmann_all_masses",
+      "status": "PASS",
+      "required": false,
+      "metric": "members_boltzmann_maxdev",
+      "comparison": "at_most",
+      "value": 0.0610578316275614,
+      "detail": "0.0610578 <= 0.15"
+    },
+    {
+      "id": "trapping_independent_of_mass",
+      "status": "PASS",
+      "required": false,
+      "metric": "bound_sheath_spread",
+      "comparison": "at_most",
+      "value": 0.019869991632968653,
+      "detail": "0.01987 <= 0.02"
+    }
+  ],
+  "analysis_id": "20261123T084942Z_69423f9e"
+}

@@ -187,81 +187,38 @@ containment, and the ledger-vs-dump consistency checks.
 | exhaust KE | −φ(injection plane) = 148.1 eV | **147.5 eV** |
 | ledger vs dumps (ambient-e / beam-escape) | identical | **3·10⁻⁹ / 5·10⁻⁹** |
 
-### 10. `capstone.high_thrust`: the 300 V ceiling (PASS, promoted)
+## Magnetized 3D branch (`ladder/magnetized_3d/`)
 
-The test: the same deck driven at the 300 V hardware ceiling with
-i_beam = 0.63 mA (the same measured I/I_CL = 1.46 emission ratio). Scaling
-the float200 measurement predicted ~30 nN, enough to cover the 500 km
-worst-case drag row (28.4 nN, `orbit_sims` 2024 sweep).
+Transverse geomagnetic fields ($B \perp \hat{z}$, the near-equatorial flight geometry) break RZ axisymmetry and introduce genuinely new 3D physics (Cartesian 3D grid, solid single-node EB, prescribed lid exhaust, GPU Lorentz-force momentum ledger), so this branch lives inside `ladder/` rather than `characterization/`.
 
-`reference_results/20260804T154756Z_b854dcbe/`: 192,680 steps, all 7
-required gates PASS.
+### 10. `characterization.transverse_b_numerics` (`magnetized_3d/1_boris_numerics`)
 
-| measured | prediction | value |
-|---|---|---|
-| F_beam | ~30 nN | **30.13 nN** (covers the 28.4 nN bar) |
-| escape fraction | ≥ 95 % | **98.99 %** |
-| φ_body | 36 V (α = 0.82) | **36.30 V** |
-| exhaust KE | 211.4 eV | **210.11 eV** |
-| current balance / momentum / edge φ | bounds 0.05 / 1 / 1 V | 0.0353 / 0.0100 / 0.108 V |
+Single test electrons on the exact 3D measurement grid (1.0 mm cells, 36.7 ps) vs closed-form gyration ($1\times$ and $10\times$ LEO) and $\mathbf{E}\times\mathbf{B}$ drift ($10\times$). All 8 required gates PASS (`reference_results/joint_18b7e00e/`): $\omega/\omega_c = 0.99968$ (to $3\times 10^{-4}$), $r_g$ exact to $10^{-6}$, $v_d/(E/B) = 1.000000$.
 
-This run carries the collection-law discrimination. The pre-registered
-linear (α = 1 → 31 V) and square-root (α = 0.5 → 90 V) laws are refuted;
-α = 0.82 survives. Late slope +26.8 mV/ns at run end, so the settled float
-extrapolates to ~42–48 V (see `paper/SCALING_LAWS.md` §4 VERDICT).
+### 11. `characterization.magnetized_transverse` (`magnetized_3d/2_transverse_thruster`)
 
-### 11. `capstone.low_power`: the 100 V floor (PASS, promoted)
-
-The test: the same deck at the 100 V hardware floor, i_beam = 0.121 mA
-(same I/I_CL = 1.46). At fixed thrust, supply power grows as ~√V, so this
-is the power-optimal end of the throttle curve.
-
-`reference_results/20260804T230218Z_0adb478f/`: 115,480 steps, all 7
-required gates PASS. F_beam 3.42 nN, escape 96.12 %, φ_body 5.40 V
-(prediction ~6 V), exhaust KE 77.19 eV (predicted 77.10). At low χ the
-candidate collection laws converge, so this point confirms the anchor rather
-than discriminating.
-
-With steps 8 and 9 it completes the three-point measured P–F frontier and
-confirms F/P ∝ 1/√V: 0.283 / 0.200 / 0.159 µN/W at 100 / 200 / 300 V.
-
-### 12. Slender body: the geometry axis (PASS, promoted)
-
-The test: the capstone deck with the can lengthened to Ø10 × 30.5 mm
-(L/r = 6, skin 3.48×) at the anchor's identical drive, current, plasma row,
-grid and seed. The only change is where the return current is collected.
-Required a code change first (`geometry.cathode_standoff`, commit `a7f4106`)
-so the can grows without stretching the gun gap.
-
-`../characterization/slender_body/reference_results/20260806T011847Z_5670e54c/`: 159,160
-steps, all 6 required gates PASS under `capstone.exploratory_axes.v1`.
-
-Pre-registered hypotheses (`../characterization/slender_body/README.md`, plan section):
-
-1. A, area-only scaling: predicted φ ≈ 4–5 V.
-2. B, cylinder-limit lateral: predicted tens of volts.
-
-Measured φ = 4.38 V. Hypothesis A confirmed, B refuted by ~10×. The
-fitted exponent survives a 3.48× area change (written 3.24× at
-registration, an arithmetic slip; with the correct ratio the float sits 2 %
-above the area-only point). Thrust rose to 14.22 nN
-(from 13.65) because a lower float keeps more of the drive.
+3D solid-body floating thruster with $B_x = 0, 30, 300\ \mu\text{T}\ \perp \hat{z}$ (`reference_results/joint_211b8936/`, settled 6 µs pair, all 18 required gates PASS):
+- Control ($B=0$, 6 µs): $\varphi = 26.76\text{ V}$, $F = 13.91\text{ nN}$ (closes on RZ capstone within 2 %), escape 99.83 %.
+- Flight strength ($30\ \mu\text{T}\ \perp$, 6 µs): $\varphi = 29.35\text{ V}$ ($\Delta\varphi = +2.6\text{ V}$), $F = 13.81\text{ nN}$ ($\Delta F = -0.75\,\%$), escape 99.82 %, Lorentz correction +0.03 % — flight-orientation null holds settled.
+- $10\times$ flight ($300\ \mu\text{T}\ \perp$, wide ±60 mm box): chokes monotonically through the 150 V ceiling (no benign equilibrium; field-aligned axial $B_z$ is the amplified-field mode).
 
 ---
 
-### 13–15. Fixed-thrust throttle stages, moved to `future_work/`
+## Parameter-only characterization spokes (`../characterization/`)
 
-Three gated runs (fixed 13.65 nN demand at 125 / 92.4 / 78 V) measured the
-geometry-specific cost of off-design low-voltage operation inside the can:
-escape collapses from beam self-scrape (93.8 → 80.0 → 57.4 %), a loss the
-isolated-gun geometry does not show (step 3, scenario C: 99.99 %
-transmission at the same 92.4 V command). Power consumption in the concept
-argument is now the analytical model (`model/mission_model.py --closed-form`,
-validated to 4–6 % against the frontier stages above). These stages are
-valid, PASSed evidence, but controller-optimization work for a specific
-cathode/gap/aperture, so they live in `future_work/ucurve_pic_stages/` with
-their pre-registration (`future_work/UCURVE_PLAN.md`) and reference results
-intact.
+All eight RZ parameter sweeps off `capstone.floating_body` (`low_power`, `high_thrust`, `350V_400km`, `slender_body`, `350V_400km_slender`, `thin_plasma`, `magnetized_1x`, `magnetized_10x`) execute `capstone/2_chipsat_thruster/{simulation,analyze}.py` directly with only `config.yaml` and `acceptance.yaml` changed (no private physics code). See [`../characterization/README.md`](../characterization/README.md) for the full table and provenance.
+
+## Settled current-collection calibration (`../collection_model/`)
+
+Because the full gun-in-can runs settle thrust on the electron clock while stopping at 800 ns on the $400\,m_e$ ion clock, settled return-current collection for the slender body (`Ø10 × 30.5 mm`) lives in [`../collection_model/`](../collection_model/README.md):
+
+- `collection.fixed_bias_can`: closed-cylinder RZ deck (`+14 V, 25 mₑ`, 23 µs, supply-sized open box, empty start, energy-corrected $\nu_{ee} \approx 10^6\ \mathrm{s}^{-1}$) — **PASS** ($0.3852 \pm 0.0006\ \mathrm{mA}$).
+- `collection.ion_mass_equivalence` (parameter-only): `+14 V` at `25 / 100 / 400 mₑ` — **PASS** (**0.48 %** max spread, `joint_d0306b04`).
+- `collection.slender_curve` (parameter-only): `+4.4 / +14 / +40 V` at `25 mₑ` — **PASS** (`0.1758 / 0.3852 / 0.8186 mA`, $\alpha = 0.704$, $\beta A = 8.91\ \mathrm{cm}^2$, residuals $\le 1.2\,\%$).
+
+### Fixed-thrust throttle stages (moved to `future_work/`)
+
+Three gated runs (fixed 13.65 nN demand at 125 / 92.4 / 78 V) measured the geometry-specific cost of off-design low-voltage operation inside the can (escape collapses from 93.8 → 80.0 → 57.4 %). They remain in `future_work/ucurve_pic_stages/` with pre-registration and reference results intact.
 
 
 ## Cross-stage checks (all green in the suite verdict)

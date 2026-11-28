@@ -146,7 +146,7 @@ environment. After a source edit, `--target pip_install_nodeps` is faster.
 
 | flag | value | why the campaign needs it |
 |---|---|---|
-| `WarpX_DIMS` | `3;RZ` | every stage is RZ (cylindrical, `n_azimuthal_modes=1`). `3` is built only so the upstream test suite still runs; nothing in this repo uses it. Building `RZ` alone is enough and roughly halves compile time. |
+| `WarpX_DIMS` | `3;RZ` | RZ (cylindrical, `n_azimuthal_modes=1`) runs the 9-stage RZ ladder and 8 characterization spokes; `3` (Cartesian 3D) runs the `ladder/magnetized_3d/` transverse-field branch. |
 | `WarpX_COMPUTE` | `CUDA` | the capstone runs are 9–10 GPU-hours each; CPU is not viable for them. The four `current_collection` steps are CPU-cheap and run either way. |
 | `AMReX_CUDA_ARCH` | `8.6` | change this for your GPU (Ampere consumer = 8.6, A100 = 8.0, Ada = 8.9, Hopper = 9.0). |
 | `WarpX_EB` | `ON` | mandatory. The whole device is an embedded-boundary conductor with a two-node piecewise Dirichlet potential. Without EB nothing above `emitter.negative_cathode` builds a geometry. |
@@ -186,9 +186,12 @@ cd pic_sims
 
 | goal | command |
 |---|---|
-| validate the contract and stage topology, no simulation | `python run_ladder.py --check` |
-| run + analyze the whole ladder group, in dependency order | `python run_ladder.py` |
-| run a characterization spoke (see `characterization/`) | `python run_ladder.py --stages characterization.slender_body` |
+| validate the contract and stage topology across all 22 stages | `python run_ladder.py --check --group all` |
+| run + analyze the 9-stage RZ ladder (default) | `python run_ladder.py` |
+| run + analyze the 3D magnetized ladder branch | `python run_ladder.py --group ladder_3d` |
+| run a parameter-only characterization spoke (executes capstone code) | `python run_ladder.py --stages characterization.slender_body` |
+| run all 8 characterization spokes | `python run_ladder.py --group characterization` |
+| run the settled current-collection calibration (`collection_model/`) | `python run_ladder.py --group collection` |
 | one stage (dependencies must already have passed) | `python run_ladder.py --stages capstone.floating_body` |
 | re-analyze existing runs without re-simulating | `python run_ladder.py --analyze-only` |
 
@@ -200,27 +203,37 @@ initialise twice in one process, so a stage is never imported.
 Costs are measured on the §1 machine.
 
 ```
-electron_gun/                 EMITTER side
-  1_negative_cathode   emitter.negative_cathode    plane diode, no EB        ~3 min
-  2_electron_gun       emitter.holed_anode         + holed anode, 3 scenarios ~10 min
-current_collection/           COLLECTOR side
-  1_thermal            collector.thermal           sphere at 0 V, exact      ~16 min
-  2_biased_3v          collector.biased_3v         OML ceiling, chi = 26.4   ~65 min
-  3_biased_10v         collector.biased_10v        sheath growth, chi = 88   ~80 min
-  4_floating           collector.floating          charge pump -> phi_f      ~35 min
-capstone/                     THE DEVICE (ladder terminus)
-  1_two_node_laplace   capstone.two_node_laplace   two-node EB in vacuum     seconds
-  2_chipsat_thruster   capstone.floating_body      200 V anchor              ~6.3 h
+ladder/
+  electron_gun/                 EMITTER side (RZ)
+    1_negative_cathode   emitter.negative_cathode    plane diode, no EB        ~3 min
+    2_electron_gun       emitter.holed_anode         + holed anode, 3 scenarios ~10 min
+    3_voltage_bracket    emitter.voltage_bracket     200/300/92.4 V bracket    ~15 min
+  current_collection/           COLLECTOR side (RZ)
+    1_thermal            collector.thermal           sphere at 0 V, exact      ~16 min
+    2_biased_3v          collector.biased_3v         OML ceiling, chi = 26.4   ~65 min
+    3_biased_10v         collector.biased_10v        sheath growth, chi = 88   ~80 min
+    4_floating           collector.floating          charge pump -> phi_f      ~35 min
+  capstone/                     THE DEVICE (RZ concept demonstration)
+    1_two_node_laplace   capstone.two_node_laplace   two-node EB in vacuum     seconds
+    2_chipsat_thruster   capstone.floating_body      200 V anchor              ~6.3 h
+  magnetized_3d/                TRANSVERSE B BRANCH (Cartesian 3D, --group ladder_3d)
+    1_boris_numerics     characterization.transverse_b_numerics  3D test electrons  minutes
+    2_transverse_thruster characterization.magnetized_transverse 3D, Bx 0/30/300 uT 0.7-20 h/scenario
 
-../characterization/   SPOKES OFF THE ANCHOR (run via --stages)
-  high_thrust          capstone.high_thrust        300 V, 192 680 steps      7 h 14 min
-  low_power            capstone.low_power          100 V, 115 480 steps      4 h 56 min
-  slender_body         characterization.slender_body   geometry, L/r = 6     ~6.5 h
-  thin_plasma          characterization.thin_plasma    density, n0/3         ~7 h
-  magnetized_1x        characterization.magnetized_1x  Bz 30 uT (1x LEO)     ~6.4 h
-  magnetized_10x       characterization.magnetized_10x Bz 300 uT (10x)       ~6.4 h
-  transverse_b_numerics characterization.transverse_b_numerics  3D test electrons     minutes
-  magnetized_transverse characterization.magnetized_transverse  3D, Bx 0/30/300 uT    0.7 h (800 ns) to ~20 h (settled 6 us) per scenario
+characterization/               PARAMETER-ONLY SPOKES (executes capstone/2_chipsat_thruster)
+  low_power              capstone.low_power          100 V, 115 480 steps      4 h 56 min
+  high_thrust            capstone.high_thrust        300 V, 192 680 steps      7 h 14 min
+  350V_400km             characterization.350V_400km 350 V, squat              ~8-9 h
+  slender_body           characterization.slender_body geometry, L/r = 6       ~6.5 h
+  350V_400km_slender     characterization.350V_400km_slender 350 V + slender   ~8.5-9 h
+  thin_plasma            characterization.thin_plasma  density, n0/3           ~7 h
+  magnetized_1x          characterization.magnetized_1x Bz 30 uT (1x LEO)      ~6.4 h
+  magnetized_10x         characterization.magnetized_10x Bz 300 uT (10x)       ~6.4 h
+
+collection_model/               SETTLED CURRENT-COLLECTION CALIBRATION (--group collection)
+  fixed_bias_can         collection.fixed_bias_can    closed cylinder +14 V    ~3.6 h
+  ion_mass_equivalence   collection.ion_mass_equivalence  param-only: 25/100/400 me  ~10.7 h
+  slender_curve          collection.slender_curve     param-only: 4.4/14/40 V  ~13.5 h
 ```
 
 A full cold ladder is roughly 20 GPU-hours, dominated by the three capstone
@@ -282,10 +295,9 @@ log unbuffered so progress is readable live. Watch with
 ```bash
 # orbit demand side  (see orbit_sims/README.md for IRI data setup)
 conda activate tudat-sk
-cd orbit_sims && python3 run_station_keeping.py 500km_station_keeping_slender_sso      # ~13 min
-python3 run_station_keeping.py 500km_free_fall_slender_sso                              # thruster off
-python3 run_station_keeping.py --list          # every case; the CSVs are gitignored, regenerate
-                                               # the ones you need (xargs -P N to batch them)
+cd orbit_sims && python3 run_station_keeping.py slender_can/500km_station_keeping_2024    # ~12 min
+python3 run_station_keeping.py slender_can/500km_free_fall_2024                            # thruster off
+python3 run_station_keeping.py --list          # 16 slender_can cases (400/450/500/550 km, eq 0.5 deg)
 
 # model: calibrate from committed reference_results, sweep every mission
 conda activate warpx-cpu-mpich-dev
@@ -296,38 +308,28 @@ python model/altitude_hold.py --jobs 8                    # real thruster vs fre
                                                           # free-fall CSVs) -> results/ALTITUDE_HOLD.md
 
 # paper figures (read committed calibration + summaries; no hand-typed numbers;
-# make_missions.py also reads the sun-synchronous 2024 free-fall CSVs)
-cd paper/figs && python make_frontier.py && python make_missions.py && python make_fpplane.py
+# make_missions.py also reads the slender_can 2024 free-fall CSVs)
+cd paper/figs && python make_frontier.py && python make_missions.py && python make_ladder.py && python make_fpplane.py
 
 # paper
 cd paper && pdflatex main.tex && pdflatex main.tex
 ```
 
-Stage unit tests (no WarpX, no GPU, ~4 s for all 278):
+Stage unit tests (no WarpX, no GPU, ~6 s for all PIC + model + orbit tests):
 
 ```bash
-for d in pic_sims/ladder/tests pic_sims/ladder/*/*/tests; do
-    PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest "$d" -q
+for d in pic_sims/tests pic_sims/ladder/*/*/tests pic_sims/collection_model/fixed_bias_can/tests model/tests; do
+    PYTHONPATH="" PYTHONNOUSERSITE=1 python -m pytest "$d" -q
 done
+PYTHONPATH="" PYTHONNOUSERSITE=1 /path/to/tudat-sk/bin/python -m pytest orbit_sims/tests/ -q
 ```
 
-One pytest process per stage is required, not a stylistic choice. Stage
-self-containment (§Architecture in `pic_sims/ladder/README.md`) means
-every stage ships its own `helpers.py`, `tests/test_helpers.py` and
-`tests/test_analysis.py`, and each `tests/conftest.py` puts its own stage
-directory on `sys.path`. Collecting them in one process collides on those
-module basenames: `pytest pic_sims/ladder` fails with
-`import file mismatch` / wrong-`helpers` errors, and `--import-mode=importlib`
-only fixes half of them. The loop above is the working invocation; it is also
-what `run_ladder.py` effectively does by running each stage in a subprocess.
-
-`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` avoids unrelated plugins in `~/.local`
-being auto-loaded into the conda environment and failing on missing imports.
-
-Expected counts: shared contract 49, `two_node_laplace` 20,
-`chipsat_thruster` 38, `high_thrust` 37, `low_power` 37, `thermal` 17,
-`biased_3v` 12, `biased_10v` 11, `floating` 23, `negative_cathode` 17,
-`electron_gun` 17.
+One pytest process per ladder stage is required, not a stylistic choice. Stage
+self-containment (`pic_sims/ARCHITECTURE.md`) means every ladder stage ships
+its own `helpers.py`, `tests/test_helpers.py` and `tests/test_analysis.py`,
+and each `tests/conftest.py` puts its own stage directory on `sys.path`.
+Characterization spokes carry no private code and are tested centrally in
+`pic_sims/tests/test_characterization.py`.
 
 ---
 

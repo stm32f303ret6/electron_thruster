@@ -126,20 +126,16 @@ Collection law (plasma-dependent return circuit):
 I_esc = β·A · j_the(n, Te) · (1 + χ)^α        χ = eφ/kTe
 ```
 
-Fit over the three anchors: α = 0.8931, βA = 2.51 cm², residuals
-within ±0.9 V on φ.
+Body geometry (per-body $(\alpha, \beta A)$):
 
-Body geometry. The anchors are the squat can (L/r ≈ 1.1). The slender can
-(L/r = 6) re-fits only the prefactor at the shared α, from its two committed
-runs (`characterization.slender_body` at 200 V, `350V_400km_slender` at
-350 V): βA = 7.86 cm², 3.14× the squat's, against a 3.48× geometric skin
-ratio (3.4× from the 200 V pair, 3.0× from the 350 V pair: collection grows
-slightly slower than area); φ residuals +0.46 V and −1.31 V. The thrust law
-holds on both slender runs to within 1.6 % (conservative). Each orbit case
-picks its body from the L/r of its `config_used.yaml` cylinder (squat
-0.8–1.4, slender 5–7); a shape no committed run has measured is refused,
-not extrapolated. The measured-χ envelope flag is per body too (squat
-47–319, slender 39–123).
+- **Squat reference** ($L/r \approx 1.1$, 800 ns anchors): $\alpha = 0.8931$, $\beta A = 2.51\ \mathrm{cm}^2$, residuals within $\pm 0.9\ \mathrm{V}$ on $\varphi$ ($\chi \in [47, 319]$).
+- **Slender can** ($L/r = 6.1$, **settled 23 µs closed-cylinder sweep** [`pic_sims/collection_model/slender_curve/`](../pic_sims/collection_model/slender_curve/README.md)): BOTH $\alpha$ and $\beta A$ are fitted directly to the three settled fixed-bias runs at `+4.4 / +14.0 / +40.0 V` (`25 mₑ`, validated ion-mass-independent to `0.48 %` across `25 / 100 / 400 mₑ` in [`pic_sims/collection_model/ion_mass_equivalence/`](../pic_sims/collection_model/ion_mass_equivalence/README.md)):
+  - **$\alpha_{\mathrm{slender}} = 0.7039$**, **$\beta A_{\mathrm{slender}} = 8.91\ \mathrm{cm}^2$** ($\beta = 0.799$ on $A_{\mathrm{geom}} = 11.15\ \mathrm{cm}^2$)
+  - current residuals: `−0.58 % / +1.23 % / −0.64 %` across $\chi \in [39, 352]$
+  - predicted settled floats at the 200 V (`0.337 mA`) and 350 V (`0.786 mA`) full-gun slender currents: `11.3 V` and `38.1 V` (against `4.4 V` and `14.0 V` in the 800 ns snapshots).
+  - disclosed numerical systematics: `0.5 vs 1.0 mm` cell resolution (~5–7 %, conservative), 40 V oscillation near $0.94 f_{pe}$ (~$\pm 3\text{--}5\,\%$ mass systematic), boosted energy-corrected weak e–e collisions ($\nu_{ee} \approx 10^6\ \mathrm{s}^{-1}$, ~+2–4 %).
+
+The gun thrust law ($c_F, \kappa$) remains calibrated to the gun-in-can frontier and holds on both full-gun slender runs within 1.6 % (conservative). Each orbit case picks its body from the $L/r$ of its `config_used.yaml` cylinder (squat 0.8–1.4, slender 5–7); a shape no committed run has measured is refused, not extrapolated.
 
 Operating point: for each orbit row, the model chooses the supply voltage
 that minimizes beam power V·I while delivering the row's drag, with φ
@@ -161,81 +157,52 @@ ran away; the old summary's "φ max 2.5–2.8 kV", "feasible 36–93 %" and its
 
 ---
 
-## 4. Mission sweep (`mission_model.py --all`, 2026-09-23)
+## 4. Mission sweep (`mission_model.py --all`)
 
-Per-row minimum-power operating points from every station-keeping CSV,
-supply voltage unconstrained, no float gate (`results/MISSION_SUMMARY.md`,
-`results/mission_summary.json`). The closed-form column is §1's law at the
-mean drag, for comparison.
+Per-row minimum-power operating points from every station-keeping CSV under
+`orbit_sims/validation_cases/<geometry>/`, supply voltage unconstrained, no
+float gate (`results/MISSION_SUMMARY.md`, `results/mission_summary.json`).
+The closed-form column is §1's law at the mean drag, for comparison.
 
-The mission body is the slender can (Ø10 × 30 mm, 3.1 g, axial), flown at
-400–700 km on three orbit families (near-equatorial 0.5°, ISS 51.6°,
-sun-synchronous 10:30), near solar maximum (2024) and minimum (2019). Ranges
-span the three orbit families.
+The mission body is `slender_can` (Ø10 × 30 mm, 10 g, flown axial only),
+flown at **400, 450, 500, 550 km** in the **near-equatorial (0.5°)** orbit
+near solar maximum (2024) and solar minimum (2019).
 
-| altitude, 2024 | P mean / median / p99 / max (mW) | closed-form P at mean drag (mW) | V median / p99 (V) | rows V > 350 V | φ median / p99 (V) | duty @ 350 V |
-|---|---|---|---|---|---|---|
-| 400 km | 272–292 / 242–258 / 769–793 / 1010–1495 | 231–269 | 349 / 537–863 | 44–47 % | 18–50 / 109–276 | 99–102 % |
-| 500 km | 46–48 / 37–38 / 151–165 / 235–316 | 37–43 | 161–168 / 294–472 | 0–2.5 % | 9–31 / 57–152 | 25–27 % |
-| 550 km | 20–21 / 15–16 / 74–81 / 120–169 | 16–18 | 114–124 / 217–364 | 0–1.1 % | 7–23 / 41–116 | 13–16 % |
-| 600 km | 9.6–9.9 / 6.9–7.2 / 37–41 / 61–96 | 7.7–8.8 | 100 / 168–281 | 0–0.4 % | 6–16 / 29–89 | 8–10 % |
-| 650 km | 4.8–5.0 / 3.4–3.6 / 18–22 / 33–53 | 4.1–4.7 | 100 / 130–217 | 0–0.2 % | 4–11 / 18–69 | 4–6 % |
-| 700 km | 2.5–2.7 / 1.8–1.9 / 9.3–11 / 18–30 | 2.3–2.6 | 100 / 100–168 | 0–0.09 % | 3–7 / 14–54 | 3–4 % |
+| altitude, 2024 | drag mean / max (nN) | P mean / median / p99 / max (mW) | closed-form P at mean drag (mW) | V median / p99 (V) | rows V > 350 V | φ median / p99 (V) | duty @ 350 V |
+|---|---|---|---|---|---|---|---|
+| 400 km | 42.4 / 119.0 | 333 / 294 / 872 / 1789 | 269 | 397 / 982 | 65.5 % | 61.5 / 292 | 119 % |
+| 450 km | 20.0 / 64.8 | 127 / 110 / 370 / 597 | 105 | 269 / 666 | 14.7 % | 33.6 / 190 | 60 % |
+| 500 km | 9.8 / 36.6 | 53 / 43 / 174 / 260 | 43 | 183 / 452 | 2.7 % | 24.9 / 132 | 33 % |
+| 550 km | 5.0 / 21.1 | 23.1 / 17.5 / 88 / 136 | 18 | 130 / 307 | 0.5 % | 19.7 / 91 | 20 % |
 
-| altitude, 2019 | P mean / median / p99 / max (mW) | closed-form P at mean drag (mW) | V median / p99 (V) | rows V > 350 V | φ median / p99 (V) | duty @ 350 V |
-|---|---|---|---|---|---|---|
-| 400 km | 21 / 18–19 / 50–55 / 64–116 | 13–18 | 135–168 / 433–666 | 2.5–12 % | 12–53 / 139–217 | 16–22 % |
-| 500 km | 2.0–2.1 / 1.6–1.7 / 5.2–5.5 / 7–12 | 1.7–2.0 | 100 / 147–307 | 0–0.4 % | 3–13 / 47–98 | 3–5 % |
-| 550 km | 0.77–0.82 / 0.62–0.71 / 2.0–2.2 / 2.9–5.3 | 0.71–0.80 | 100 / 100–247 | 0–0.08 % | 2–7 / 29–79 | 1–3 % |
-| 600 km | 0.36–0.37 / 0.28–0.34 / 0.89–0.97 / 1.3–2.3 | 0.34–0.36 | 100 / 100–208 | 0–0.02 % | 1–4 / 17–68 | 1–2 % |
-| 650 km | 0.19–0.21 / 0.15–0.19 / 0.44–0.55 / 0.57–1.2 | 0.18–0.20 | 100 / 100–191 | 0–0.005 % | 1–3 / 13–63 | 1 % |
-| 700 km | 0.11–0.14 / 0.10–0.12 / 0.25–0.38 / 0.32–0.76 | 0.11–0.13 | 100 / 100–183 | 0–0.003 % | 0–2 / 11–59 | 0–1 % |
+| altitude, 2019 | drag mean / max (nN) | P mean / median / p99 / max (mW) | closed-form P at mean drag (mW) | V median / p99 (V) | rows V > 350 V | φ median / p99 (V) | duty @ 350 V |
+|---|---|---|---|---|---|---|---|
+| 400 km | 4.8 / 12.9 | 26.3 / 24.0 / 57 / 105 | 17.5 | 161 / 1328 | 19.4 % | 38.8 / 395 | 28 % |
+| 450 km | 1.6 / 5.0 | 6.8 / 6.0 / 16 / 26 | 5.5 | 100 / 695 | 7.3 % | 17.8 / 206 | 13 % |
+| 500 km | 0.59 / 2.0 | 2.2 / 1.8 / 6 / 7 | 2.0 | 100 / 380 | 1.4 % | 6.9 / 113 | 7 % |
+| 550 km | 0.24 / 0.8 | 0.84 / 0.7 / 2 / 3 | 0.77 | 100 / 237 | 0.1 % | 2.9 / 70 | 4 % |
 
-Every row of both years closes at some voltage. Solar activity moves the
-demand 15–25×, inclination ~10 % (inclined circular orbits fly 10–15 km
-higher on average over the oblate Earth). The high-latitude orbits see
-thinner plasma and float higher, which costs supply voltage at those rows,
-not closure. Neutral and plasma density fall together at night, so the
-demand drops where collection is weakest. Extrapolated parts, flagged per
-row: the collection law below ~0.7× the PIC density (most night-side rows;
-the one off-density run found the law conservative), the gun laws above
-350 V, and the calibration on 800 ns floats.
+Every row of both years closes at some voltage. Neutral and plasma density
+fall together at night, so demand drops where collection is weakest.
+Extrapolated parts, flagged per row: the collection law below ~0.7× the PIC
+density (the one off-density run found the law conservative), the gun laws
+above 350 V, and rows above $\varphi = 100\ \mathrm{V}$.
 
-Demand is 2.5–48 mW at 500–700 km near solar maximum and 0.1–2 mW near
-minimum. Where that power comes from is mission design, outside this model,
-like the cathode technology. For scale only: body-mounted solar cells on the
+Demand is 23–127 mW at 450–550 km near solar maximum and 0.8–26 mW across
+400–550 km near minimum. For scale only: body-mounted solar cells on the
 slender can harvest about 37 mW orbit-averaged (30 % efficiency, a third of
 the skin, 25 % illumination duty).
 
-The earlier mission body, the squat Ø10 × 5 mm can on the equatorial 2024
-orbit (and its lateral pose), is still swept for continuity:
-
-| altitude | P mean / median / p99 / max (mW) | closed-form P at mean drag (mW) | V median / p99 (V) | rows V > 350 V | φ median / p99 (V) | duty @ 350 V | no solution |
-|---|---|---|---|---|---|---|---|
-| 600 km | 8.3 / 6.0 / 34 / 55 | 6.8 | 100 / 191 | 0.02 % | 17.6 / 61 | 10 % | 0 % |
-| 550 km | 17.4 / 13.1 / 65 / 100 | 13.4 | 119 / 247 | 0.1 % | 23.1 / 81 | 15 % | 0 % |
-| 500 km | 39.0 / 31.6 / 128 / 190 | 31.3 | 161 / 349 | 0.8 % | 28.0 / 110 | 25 % | 0 % |
-| 400 km lateral | 139 / 123 / 361 / 611 | 116 | 269 / 514 | 11.1 % | 38.7 / 162 | 60 % | 0 % |
-| 400 km axial | 239 / 212 / 622 / 1079 | 196 | 334 / 695 | 40.0 % | 55.7 / 219 | 91 % | 0 % |
-
-The slender body pays ~29 % more drag (its long side wall) but floats ~3×
-lower, so its power is only ~20 % higher. The squat can's broadside pose has
-less drag but points the thrust axis across the flow; for the slender body
-axial is both the low-drag pose and the thrust-aligned one.
-
-Note on 400 km. Near solar minimum it is held for ~21 mW. Near solar
-maximum it is not held inside the simulated envelope: the peaks need
-500–700 V by the gun laws and the 350 V capability falls short even on
-average (99–102 % duty). At the PIC level the 350 V pair (2026-08-17) covers
-the squat-can orbit's 32.9 nN mean: the squat can delivered 40.48 nN paying a
-14 % float tax (48.3 V gated at 800 ns, endpoint rising); the slender body
-delivered 43.33 nN at a 14.0 V float, a 4 % tax (§8b of
-`paper/SCALING_LAWS.md`).
+Note on 400 km. Near solar minimum 400 km is held for 26 mW. Near solar
+maximum it is not held inside the simulated 350 V envelope: the 42.4 nN mean
+drag sits near the 43.3 nN simulated at 350 V (119 % duty). At 450 km near
+solar maximum, mean drag drops to 20.0 nN (60 % duty @ 350 V) and the orbit
+holds all year within 562 m.
 
 ## 4b. Altitude hold and free fall (`altitude_hold.py`)
 
 The sweep assumes an ideal thruster, thrust equal to drag at every row.
-`altitude_hold.py` replays each slender station-keeping year with thrust
+`altitude_hold.py` replays each `slender_can` station-keeping year with thrust
 capped at the thruster's per-row capability, (a) at 350 V and (b) within the
 37 mW body-mounted example supply, fires at full capability whenever the
 craft is below its target, and integrates the shortfall into an altitude
@@ -244,19 +211,17 @@ free-fall runs (`orbit_sims`, `mission.thruster: off`): the same orbits with
 no thruster, to re-entry or 5 years (`results/ALTITUDE_HOLD.md`,
 `results/altitude_hold.json`).
 
-| altitude | free fall 3 g, 2024 | free fall 3 g, 2019 | free fall 3U 4 kg, 2024 | max dip @ 350 V, 2024 | max dip @ 37 mW, 2024 |
-|---|---|---|---|---|---|
-| 400 km | 41–46 d | 171–241 d | 1.0–1.1 yr | not held | not held |
-| 500 km | 179–204 d | 3.3–3.5 yr | > 5 yr (−36 to −44 km) | 0–9 m | not held (needs 46–48 mW) |
-| 550 km | 300–329 d | 4.3–4.5 yr | > 5 yr (−15 to −18 km) | 0–4 m | 0.7–1.2 km |
-| 600 km | 1.8–2.2 yr | > 5 yr | > 5 yr (−7 to −8 km) | 0–2 m | 3–34 m |
-| 650 km | > 5 yr | > 5 yr | > 5 yr | ≤ 1 m | ≤ 1 m |
-| 700 km | > 5 yr | > 5 yr | > 5 yr | ≤ 1 m | ≤ 1 m |
+| altitude | free fall 10 g, 2024 | free fall 10 g, 2019 | max dip @ 350 V, 2024 | max dip @ 37 mW, 2024 |
+|---|---|---|---|---|
+| 400 km | 118 d | 1.6 yr | not held | not held |
+| 450 km | 243 d | 3.5 yr | 562 m | not held (needs 127 mW) |
+| 500 km | 1.2 yr | 4.9 yr | 2 m | not held (needs 53 mW) |
+| 550 km | 4.9 yr | > 5 yr (−41 km) | 1 m | 576 m |
 
-Near solar minimum every case, 400 km included, holds within 35 m on either
-cap. The deficit is a post-process on the held trajectory (no density
-feedback), valid for dips far below the ~60 km scale height; cases whose
-deficit grows past 5 km are reported as not held.
+Near solar minimum every case, 400 km included, holds within 1 m at 350 V
+and within 84 m at 37 mW. The deficit is a post-process on the held
+trajectory (no density feedback), valid for dips far below the ~60 km scale
+height; cases whose deficit grows past 5 km are reported as not held.
 
 ## 5. Capability, duty cycle, closure: definitions
 
@@ -277,16 +242,18 @@ deficit grows past 5 km are reported as not held.
 
 Ladder-wide (inherited from the PIC evidence):
 
-- reduced ion mass (400 mₑ)
+- reduced ion mass: the RZ gun-in-can ladder/characterization runs use $400\,m_e$; the settled closed-cylinder collection curve (`pic_sims/collection_model/`) uses $25\,m_e$, directly verified mass-independent against $100$ and $400\,m_e$ to **0.48 %** at $+14\ \mathrm{V}$
 - electrostatic (no B, no ram drift; field-aligned Bz since probed under the
   exploratory policy: null at 1× LEO, ~11 % thrust tax at 10× via the float,
   `pic_sims/characterization/magnetized_1x/`+`magnetized_10x/`; transverse B
-  closed 2026-09-04 in a 3D deck: null at flight strength (ΔF −0.75 %,
-  Δφ +2.6 V), no equilibrium at 10×,
-  `pic_sims/characterization/magnetized_transverse/`)
-- single seed; convergence at the 200 V anchor: PPC closed (≤ 0.05 %), grid
-  the leading uncertainty (dx 0.15 → 0.10 mm: F +4.0 %, conservative in sign)
-- finite-time equilibrium on the ion clock
+  closed 2026-09-04 in a 3D deck inside the ladder: null at flight strength
+  (ΔF −0.75 %, Δφ +2.6 V), no equilibrium at 10×,
+  `pic_sims/ladder/magnetized_3d/2_transverse_thruster/`)
+- single seed; convergence at the 200 V gun anchor: PPC closed (≤ 0.05 %), grid
+  the leading uncertainty (dx 0.15 → 0.10 mm: F +4.0 %, conservative in sign);
+  settled closed-cylinder collection systematics (~±5 % from 0.5 vs 1.0 mm cells,
+  40 V oscillation near $0.94 f_{pe}$, and boosted weak e–e collisions)
+- full gun-in-can floats remain 800 ns snapshots; slender collection in `mission_model.py` is calibrated to settled 23 µs closed-cylinder runs
 
 Model-specific:
 
@@ -301,9 +268,9 @@ free-molecular friction on the walls parallel to the flow, +37 % on an
 end-on body at L/r = 6) and any body-mounted power supply pays from the
 skin, so vehicle size cancels. The feasibility condition depends on the
 shape ratio A_skin/S_ref and the altitude, not on how big the craft is: a 3U
-flown end-on shares the slender can's margins (1.1× / 2.2× / 4.2× against
-body-mounted cells at 500 / 550 / 600 km near solar maximum) and needs
-~4–5 / 2 / 1 W there. Mass never enters the demand, only the sink rate while
+flown end-on shares the slender can's margins (0.5× / 1.0× / 2.0× against
+body-mounted cells at 450 / 500 / 550 km near solar maximum) and needs
+~8.8 / 4.8 / 2.4 W there. Mass never enters the demand, only the sink rate while
 thrust falls short. See `model/scale_analysis.py` and
 `model/results/SCALE_ANALYSIS.md`.
 

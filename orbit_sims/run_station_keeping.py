@@ -2,27 +2,29 @@
 r"""run_station_keeping.py — propagate one case's orbit and measure its drag demand.
 
     python3 run_station_keeping.py --list
-    python3 run_station_keeping.py 400km_station_keeping_chipsat            # full year (~13 min CPU)
-    python3 run_station_keeping.py 400km_station_keeping_chipsat --days 1   # 1-day smoke test
+    python3 run_station_keeping.py --list --geometry slender_can
+    python3 run_station_keeping.py slender_can/450km_station_keeping_2024
+    python3 run_station_keeping.py slender_can/450km_station_keeping_2024 --days 1
 
 Environment: conda activate tudat-sk
 
 THE QUESTION: how much drag must this vehicle actually cancel, and in what
 ionosphere?
 
-A tiny satellite is propagated with TudatPy while an idealised thruster fires
+A small satellite is propagated with TudatPy while an idealised thruster fires
 continuously to cancel drag exactly, so altitude is held and the per-row drag
-force IS the thrust a real system must supply. Every exported pose is enriched
-with IRI-2020 electron density and electron/ion temperature, which is what lets
-the PIC side be run at the ionosphere the vehicle actually flies through.
+force IS the thrust a real system would have to supply. Every exported pose is
+enriched with IRI-2020 electron density and electron/ion temperature, which is
+what lets the PIC side be run at the ionosphere the vehicle actually flies
+through.
 
-THE DELIVERABLE IS THE CSV. It is spacecraft-independent in its environment
-columns: because drag is cancelled the altitude holds, so rho(t), v(t), n_e(t),
-Te(t) and Ti(t) do not depend on the vehicle that flew through them. Only
-`drag_N` carries the geometry. PIC scenario conditions are picked from this CSV
-by inspection and frozen into the PIC stage's config.
+Cases are grouped by geometry under:
 
-Output: validation_cases/<case>/results/{station_keeping.csv, config_used.yaml}
+    validation_cases/<geometry>/<case>/inputs/config.yaml
+
+Output lands in:
+
+    validation_cases/<geometry>/<case>/results/{station_keeping.csv, config_used.yaml}
 
 With `mission.thruster: off` the same runner flies the case WITHOUT the
 thruster: the orbit decays until the decay floor (re-entry) or the end of the
@@ -51,11 +53,20 @@ import spacecraft as sc_mod  # noqa: E402
 CASES_DIR = ORBIT_ROOT / "validation_cases"
 
 
-def available_cases():
+def available_cases(geometry=None):
+    """Return sorted `<geometry>/<case>` identifiers under validation_cases/."""
     if not CASES_DIR.is_dir():
         return []
-    return sorted(p.name for p in CASES_DIR.iterdir()
-                  if (p / "inputs" / "config.yaml").is_file())
+    out = []
+    for geom_dir in sorted(CASES_DIR.iterdir()):
+        if not geom_dir.is_dir():
+            continue
+        if geometry is not None and geom_dir.name != geometry:
+            continue
+        for case_dir in sorted(geom_dir.iterdir()):
+            if (case_dir / "inputs" / "config.yaml").is_file():
+                out.append(f"{geom_dir.name}/{case_dir.name}")
+    return out
 
 
 def resolve_case(name):
@@ -71,9 +82,11 @@ def parse_args(argv=None):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("case", nargs="?",
-                    help="validation case name, e.g. 400km_station_keeping_chipsat")
+                    help="case as <geometry>/<case>, e.g. slender_can/450km_station_keeping_2024")
     ap.add_argument("--days", type=float, default=None,
                     help="override mission.duration_days (for a quick smoke test)")
+    ap.add_argument("--geometry", default=None,
+                    help="filter --list to one geometry folder (e.g. slender_can)")
     ap.add_argument("--list", action="store_true", help="list available cases and exit")
     return ap.parse_args(argv)
 
@@ -82,7 +95,7 @@ def main(argv=None):
     args = parse_args(argv)
 
     if args.list:
-        for name in available_cases():
+        for name in available_cases(geometry=args.geometry):
             print(f"  {name}")
         return 0
     if not args.case:

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "analysis_id": "20261125T094755Z_c09cd126",
+  "stage_id": "pocketqube.fixed_bias_can",
+  "status": "COMPLETE",
+  "created_at_utc": "2026-11-25T09:47:55Z",
+  "completed_at_utc": "2026-11-25T09:47:57Z",
+  "policy_id": "pocketqube.fixed_bias_can.run.v1",
+  "policy_sha256": "c09cd126cdafc1509f5b4e1521856965b04f31d0d27acf35fe52e98190f6a74a",
+  "evidence_kind": "numerical_trust",
+  "members": [
+    {
+      "run_id": "20261125T080206Z_curve_4p4V_m25_mirror_nu1e6_c6268458",
+      "scenario": "curve_4p4V_m25_mirror_nu1e6",
+      "manifest_sha256": "68fe74523497f3bf95a2223a40a0e92cc0e25192339d7c947a9863033073e9ce"
+    }
+  ],
+  "analyzer_git_commit": "e268c17369d20d23276e2df95d453be9c85cfcf0",
+  "analyzer_git_dirty": true,
+  "verdict_status": "PASS",
+  "exit_code": 0,
+  "error": null
+}

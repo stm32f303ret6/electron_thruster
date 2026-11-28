@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "analysis_id": "20261123T084942Z_69423f9e",
+  "stage_id": "pocketqube.fixed_bias_can",
+  "status": "COMPLETE",
+  "created_at_utc": "2026-11-23T08:49:42Z",
+  "completed_at_utc": "2026-11-23T08:49:44Z",
+  "policy_id": "pocketqube.fixed_bias_can.mass.v1",
+  "policy_sha256": "69423f9ee489f0bc1a714129ab97a40e6f15bc899c6d4cd77c8c0de57e7deee1",
+  "evidence_kind": "numerical_equivalence",
+  "members": [
+    {
+      "run_id": "20261122T220908Z_coll_14V_m25_mirror_empty_8x_nu1e6_ec_6002e179",
+      "scenario": "coll_14V_m25_mirror_empty_8x_nu1e6_ec",
+      "manifest_sha256": "dcaeef62c995ea6a2af8efdfa2bac7b818e16cbc2ba8c12aa6c9b5298bce80bb"
+    },
+    {
+      "run_id": "20261123T052133Z_cmass_14V_m100_mirror_nu1e6_ad4b4791",
+      "scenario": "cmass_14V_m100_mirror_nu1e6",
+      "manifest_sha256": "599fba9b7f6c5281e577e354ee480df71bb989709b9519382f91865d05630eed"
+    },
+    {
+      "run_id": "20261123T014513Z_cmass_14V_m400_mirror_nu1e6_1e6774c5",
+      "scenario": "cmass_14V_m400_mirror_nu1e6",
+      "manifest_sha256": "acf1101b2ad49898e0f1e23d691814ec5387eef525d123b9568c7b9375f85fcb"
+    }
+  ],
+  "analyzer_git_commit": "e268c17369d20d23276e2df95d453be9c85cfcf0",
+  "analyzer_git_dirty": true,
+  "verdict_status": "PASS",
+  "exit_code": 0,
+  "error": null
+}

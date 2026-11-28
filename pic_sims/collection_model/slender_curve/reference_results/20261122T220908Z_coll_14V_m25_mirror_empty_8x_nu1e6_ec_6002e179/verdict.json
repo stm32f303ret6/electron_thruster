@@ -1,0 +1,91 @@
+{
+  "stage_id": "pocketqube.fixed_bias_can",
+  "policy_id": "pocketqube.fixed_bias_can.run.v1",
+  "status": "PASS",
+  "exit_code": 0,
+  "detail": "all 4 required gate(s) passed",
+  "gates": [
+    {
+      "id": "supply_margin",
+      "status": "PASS",
+      "required": true,
+      "metric": "supply_S",
+      "comparison": "at_most",
+      "value": 0.21717736389856973,
+      "detail": "0.217177 <= 0.5"
+    },
+    {
+      "id": "settled",
+      "status": "PASS",
+      "required": true,
+      "metric": "settle_drift_per_crossing_abs",
+      "comparison": "at_most",
+      "value": 0.0014162067906611988,
+      "detail": "0.00141621 <= 0.03"
+    },
+    {
+      "id": "below_oml_ceiling",
+      "status": "PASS",
+      "required": true,
+      "metric": "electron_current_over_oml",
+      "comparison": "at_most",
+      "value": 0.1891603263456893,
+      "detail": "0.18916 <= 1.05"
+    },
+    {
+      "id": "injection_matches_analytic",
+      "status": "PASS",
+      "required": true,
+      "metric": "injection_measured_over_analytic",
+      "comparison": "abs_within",
+      "value": 0.9995710679309794,
+      "detail": "0.999571 |x - 1| <= 0.05"
+    },
+    {
+      "id": "containment_kTe",
+      "status": "PASS",
+      "required": false,
+      "metric": "edge_phi_over_kTe",
+      "comparison": "at_most",
+      "value": 0.047409740457191735,
+      "detail": "0.0474097 <= 0.1"
+    },
+    {
+      "id": "far_density_matches_n0",
+      "status": "PASS",
+      "required": false,
+      "metric": "far_density_e_over_n0",
+      "comparison": "abs_within",
+      "value": 0.9154917906123636,
+      "detail": "0.915492 |x - 1| <= 0.1"
+    },
+    {
+      "id": "far_field_quasineutral",
+      "status": "PASS",
+      "required": false,
+      "metric": "quasineutrality",
+      "comparison": "at_most",
+      "value": 0.00032227959644214933,
+      "detail": "0.00032228 <= 0.05"
+    },
+    {
+      "id": "ions_boltzmann",
+      "status": "PASS",
+      "required": false,
+      "metric": "boltzmann_ratio_maxdev",
+      "comparison": "at_most",
+      "value": 0.0610578316275614,
+      "detail": "0.0610578 <= 0.15"
+    },
+    {
+      "id": "few_bound_electrons_in_sheath",
+      "status": "FAIL",
+      "required": false,
+      "metric": "bound_fraction_in_sheath",
+      "comparison": "at_most",
+      "value": 0.13895231389762178,
+      "detail": "0.138952 <= 0.05"
+    }
+  ],
+  "analysis_id": "20261123T014511Z_c09cd126"
+}

@@ -26,10 +26,12 @@ WHAT THIS IS NOT (the §9 contract)
 LAWS (paper/SCALING_LAWS.md sections in brackets)
   thrust   [1] : F[nN] = c_F * I[mA] * sqrt(KE[eV]),  KE = kappa_KE*(V - phi)
   emission [3] : I_CL = K_CL * V^1.5 (planar scale), real ceiling = r_emit*I_CL
-  float    [4] : I_esc = betaA * j_the(n,Te) * (1 + chi)^alpha,  chi = e*phi/kTe
-                 j_the = e * n * sqrt(kTe / 2*pi*m_e)   [A/m^2, one-sided flux]
-                 betaA per body [8b]: squat anchors, or the slender can re-fitted
-                 at the shared alpha; the orbit case's L/r picks which
+  float    [4] : I_esc = betaA_body * j_the(n,Te) * (1 + chi)^alpha_body,
+                 chi = e*phi/kTe,  j_the = e * n * sqrt(kTe / 2*pi*m_e) [A/m^2]
+                 squat (L/r ~ 1.1): 3 compact 800 ns anchors;
+                 slender (L/r ~ 6.1): 3 settled (23 us) closed-cylinder runs in
+                 pic_sims/collection_model/slender_curve/ (+4.4, +14, +40 V at
+                 25 me, validated mass-independent to 0.48 % across 25-400 me)
   closed   [2] : P = F*sqrt(V)/c_eff with c_eff = c_F*sqrt(kappa): the phi << V
                  limit of the thrust law, the one-equation form the paper's
                  theory section states.  --closed-form validates it against the
@@ -85,6 +87,7 @@ K_PER_EV = QE / KB        # 11604.5 K per eV
 REPO = Path(__file__).resolve().parent.parent
 CAPSTONE = REPO / "pic_sims" / "ladder" / "capstone"
 CHARACTERIZATION = REPO / "pic_sims" / "characterization"
+COLLECTION_CURVE = REPO / "pic_sims" / "collection_model" / "slender_curve" / "reference_results"
 
 # ----------------------------------------------------------------------
 # Measured anchors -- the three committed frontier runs (provenance pinned).
@@ -109,21 +112,47 @@ ANCHORS = [
          phi_settled_V=45.0),
 ]
 
-# Slender can (L/r = 6): the two committed runs of the geometry axis.  The
-# collection exponent alpha is shared with the squat anchors (SCALING_LAWS
-# §8b: it survived the shape change); only the prefactor betaA is re-fitted
-# here.  Settled values are the midpoints of each README's quoted band.
+# Slender can (L/r = 6.1): settled closed-cylinder fixed-bias calibration
+# (23 us, 25 me validated to 0.48 % against 100 and 400 me at +14 V in
+# pic_sims/collection_model/ion_mass_equivalence/).  Fits BOTH alpha_slender
+# and betaA_slender directly from the three PASSing bias points.
+SLENDER_COLLECTION_RUNS = [
+    dict(scenario="4p4V",
+         config=COLLECTION_CURVE
+                / "20261125T080206Z_curve_4p4V_m25_mirror_nu1e6_c6268458"
+                / "config_used.yaml",
+         metrics=COLLECTION_CURVE
+                 / "20261125T080206Z_curve_4p4V_m25_mirror_nu1e6_c6268458"
+                 / "metrics.json"),
+    dict(scenario="14V",
+         config=COLLECTION_CURVE
+                / "20261122T220908Z_coll_14V_m25_mirror_empty_8x_nu1e6_ec_6002e179"
+                / "config_used.yaml",
+         metrics=COLLECTION_CURVE
+                 / "20261122T220908Z_coll_14V_m25_mirror_empty_8x_nu1e6_ec_6002e179"
+                 / "metrics.json"),
+    dict(scenario="40V",
+         config=COLLECTION_CURVE
+                / "20261123T084848Z_cmass_40V_m25_mirror_nu1e6_50f06b75"
+                / "config_used.yaml",
+         metrics=COLLECTION_CURVE
+                 / "20261123T084848Z_cmass_40V_m25_mirror_nu1e6_50f06b75"
+                 / "metrics.json"),
+]
+
+# Full gun-in-can slender runs (800 ns snapshots at 400 me): retained to
+# cross-check thrust closure and display settled vs 800 ns float contrast.
 SLENDER_RUNS = [
     dict(stage="characterization.slender_body",
          config=CHARACTERIZATION / "slender_body" / "config.yaml",
          metrics=CHARACTERIZATION / "slender_body" / "reference_results"
                  / "20260806T011847Z_5670e54c" / "metrics.json",
-         phi_settled_V=5.5),   # 5-6 V band
+         phi_settled_V=5.5),
     dict(stage="characterization.350V_400km_slender",
          config=CHARACTERIZATION / "350V_400km_slender" / "config.yaml",
          metrics=CHARACTERIZATION / "350V_400km_slender" / "reference_results"
                  / "20260817T133815Z_79f4ca11" / "metrics.json",
-         phi_settled_V=15.5),  # 14-17 V band
+         phi_settled_V=15.5),
 ]
 
 # Collection bodies by L/r.  An orbit case uses the calibration of the
@@ -182,6 +211,28 @@ def _load_anchor(a: dict) -> dict:
     )
 
 
+def _load_fixed_bias(a: dict) -> dict:
+    cfg_path = Path(a["config"])
+    cfg = cfg_path.read_text()
+    met = json.loads(Path(a["metrics"]).read_text())
+    by_id = {m["id"]: m for m in met["metrics"]}
+    r = _scalar(r"^\s*radius:\s*([0-9.eE+-]+)", cfg, cfg_path)
+    h = _scalar(r"^\s*half_length:\s*([0-9.eE+-]+)", cfg, cfg_path)
+    return dict(
+        scenario=a["scenario"],
+        bias_V=_scalar(r"^\s*bias:\s*([0-9.eE+-]+)", cfg, cfg_path),
+        radius_m=r,
+        half_length_m=h,
+        area_m2=2.0 * math.pi * r * (2.0 * h) + 2.0 * math.pi * r**2,
+        n0=_scalar(r"^\s*n0:\s*([0-9.eE+-]+)", cfg, cfg_path),
+        Te_K=_scalar(r"^\s*Te_K:\s*([0-9.eE+-]+)", cfg, cfg_path),
+        ion_mass_me=_scalar(r"^\s*ion_mass_me:\s*([0-9.eE+-]+)", cfg, cfg_path),
+        I_e_A=float(by_id["electron_current_A"]["value"]),
+        I_e_err_A=float(by_id["electron_current_A"].get("uncertainty") or 0.0),
+        provenance=str(Path(a["metrics"]).relative_to(REPO)),
+    )
+
+
 def j_the(n_m3, Te_K):
     """One-sided thermal electron flux density [A/m^2] (SCALING_LAWS §4)."""
     return QE * n_m3 * np.sqrt(KB * Te_K / (2.0 * math.pi * ME))
@@ -223,7 +274,8 @@ class Calibration:
         x, y = np.log1p(chi), np.log(Iesc)
         self.alpha, b = np.polyfit(x, y, 1)
         self.alpha = float(self.alpha)
-        self.betaA = float(math.exp(b) / j0)          # [m^2] effective area
+        self.betaA = float(math.exp(b) / j0)          # [m^2] effective area (squat)
+        self.alpha_body = {"squat": self.alpha}
         self.betaA_body = {"squat": self.betaA}
         self.fit_resid_pct = 100.0 * (np.exp(np.polyval([self.alpha, b], x)) - Iesc) / Iesc
         # phi predicted back at each anchor (for the residuals table)
@@ -234,28 +286,45 @@ class Calibration:
         # chi range actually measured (envelope on the chi axis)
         self.chi_lo, self.chi_hi = float(chi.min()), float(chi.max())
 
-        # Slender prefactor: least squares in log at the shared alpha
-        self.slender = [_load_anchor(a) for a in SLENDER_RUNS]
-        for s in self.slender:
+        # Slender collection law: both alpha and betaA fitted directly to the
+        # three settled closed-cylinder fixed-bias runs (+4.4, +14, +40 V).
+        self.slender_curve = [_load_fixed_bias(a) for a in SLENDER_COLLECTION_RUNS]
+        for s in self.slender_curve:
             if (s["n0"], s["Te_K"]) != (self.n0, self.Te0_K):
-                raise ValueError(f"{s['stage']}: plasma row differs from the anchors'")
-        ln_b = [math.log(s["esc"] * s["I_mA"] * 1e-3 / j0)
-                - self.alpha * math.log1p(s[phi_key] / self.kTe0_eV) for s in self.slender]
-        self.betaA_body["slender"] = float(math.exp(np.mean(ln_b)))
-        chi_sl = [s[phi_key] / self.kTe0_eV for s in self.slender]
-        self.chi_range = {"squat": (self.chi_lo, self.chi_hi),
-                          "slender": (float(min(chi_sl)), float(max(chi_sl)))}
-        self.phi_resid_slender = [
+                raise ValueError(f"{s['scenario']}: plasma row differs from the anchors'")
+        chi_sl = np.array([s["bias_V"] / self.kTe0_eV for s in self.slender_curve])
+        I_sl = np.array([s["I_e_A"] for s in self.slender_curve])
+        x_sl, y_sl = np.log1p(chi_sl), np.log(I_sl)
+        alpha_sl, b_sl = np.polyfit(x_sl, y_sl, 1)
+        self.alpha_body["slender"] = float(alpha_sl)
+        self.betaA_body["slender"] = float(math.exp(float(b_sl)) / j0)
+        self.fit_resid_pct_slender = (
+            100.0 * (np.exp(np.polyval([alpha_sl, b_sl], x_sl)) - I_sl) / I_sl
+        )
+        self.chi_range = {
+            "squat": (self.chi_lo, self.chi_hi),
+            "slender": (float(chi_sl.min()), float(chi_sl.max())),
+        }
+        self.phi_resid_slender_curve = [
+            float(self.phi_of_Iesc(s["I_e_A"], self.n0, self.Te0_K, body="slender"))
+            - s["bias_V"]
+            for s in self.slender_curve
+        ]
+
+        # Full gun-in-can slender runs (800 ns): compare settled prediction vs snapshot
+        self.slender = [_load_anchor(a) for a in SLENDER_RUNS]
+        self.phi_pred_slender_gun = [
             float(self.phi_of_Iesc(s["esc"] * s["I_mA"] * 1e-3, self.n0, self.Te0_K,
-                                   body="slender")) - s[phi_key]
-            for s in self.slender]
+                                   body="slender"))
+            for s in self.slender
+        ]
 
     # ---- law evaluations -------------------------------------------------
     def phi_of_Iesc(self, Iesc_A, n_m3, Te_K, body: str = "squat"):
         """Invert the collection law for the float [V]. Vector-safe."""
         kTe_eV = np.asarray(Te_K, dtype=float) / K_PER_EV
         ratio = np.asarray(Iesc_A, dtype=float) / (self.betaA_body[body] * j_the(n_m3, Te_K))
-        chi = np.maximum(ratio, 1e-12)**(1.0 / self.alpha) - 1.0
+        chi = np.maximum(ratio, 1e-12)**(1.0 / self.alpha_body[body]) - 1.0
         return np.maximum(chi, 0.0) * kTe_eV
 
     def esc_of_V(self, V):
@@ -275,23 +344,39 @@ class Calibration:
                      f"esc={100*a['esc']:.2f} %  KE={a['KE_eV']:.1f} eV")
             L.append(f"    <- {a['provenance']}")
         phi_used = "settled-extrapolated" if self.use_settled_phi else "tail-averaged (policy)"
+        a_sl = self.alpha_body["slender"]
         bA_sl = self.betaA_body["slender"]
-        sl_V = " / ".join(f"{s['V']:.0f}" for s in self.slender)
-        sl_res = ", ".join(f"{r:+.2f} V" for r in self.phi_resid_slender)
+        A_sl_geom = self.slender_curve[0]["area_m2"]
+        sl_gun_cmp = ", ".join(
+            f"{s['V']:.0f} V ({s['esc']*s['I_mA']:.3f} mA): {p:.1f} V settled vs {s['phi_V']:.1f} V @800ns"
+            for s, p in zip(self.slender, self.phi_pred_slender_gun)
+        )
+        L += ["", "  slender settled closed-cylinder curve (23 us, 25 me):"]
+        for s in self.slender_curve:
+            L.append(f"    {s['scenario']:4s}  bias={s['bias_V']:4.1f} V  "
+                     f"I_e={s['I_e_A']*1e3:.4f} +- {s['I_e_err_A']*1e3:.4f} mA")
+            L.append(f"      <- {s['provenance']}")
         L += ["",
               f"  thrust slope   c_F      = {self.cF:.4f} nN/(mA*sqrt(eV))  "
               f"(per-anchor {', '.join(f'{c:.4f}' for c in self.cF_each)}; ideal 3.372)",
               f"  energy fraction kappa_KE = {self.kappa:.4f}              "
               f"(per-anchor {', '.join(f'{k:.4f}' for k in self.kappa_each)})",
-              f"  collection law (phi input: {phi_used}):",
-              f"    alpha  = {self.alpha:.4f}   (pre-registered winner 0.82 +/- 0.06)",
-              f"    beta*A = {self.betaA*1e4:.3f} cm^2  (geometric can ~3.3 cm^2 -> beta~{self.betaA/3.3e-4:.2f})",
+              f"  collection law, squat (800 ns anchors; phi input: {phi_used}):",
+              f"    alpha_squat  = {self.alpha:.4f}   (pre-registered winner 0.82 +/- 0.06)",
+              f"    beta*A_squat = {self.betaA*1e4:.3f} cm^2  (geometric can ~3.3 cm^2 -> beta~{self.betaA/3.3e-4:.2f})",
               f"    current residuals at anchors: "
               f"{', '.join(f'{r:+.1f} %' for r in self.fit_resid_pct)}",
               f"    phi residuals (model - measured): "
               f"{', '.join(f'{r:+.2f} V' for r in self.phi_resid)}",
-              f"    slender betaA = {bA_sl*1e4:.3f} cm^2 = {bA_sl/self.betaA:.2f}x squat "
-              f"(geometric skin ratio 3.48x); phi residuals at {sl_V} V: {sl_res}",
+              f"  collection law, slender (settled 23 us closed-cylinder curve):",
+              f"    alpha_slender  = {a_sl:.4f}",
+              f"    beta*A_slender = {bA_sl*1e4:.3f} cm^2  "
+              f"(geometric {A_sl_geom*1e4:.2f} cm^2 -> beta={bA_sl/A_sl_geom:.3f})",
+              f"    current residuals at 4.4 / 14 / 40 V: "
+              f"{', '.join(f'{r:+.2f} %' for r in self.fit_resid_pct_slender)}",
+              f"    phi residuals (model - bias): "
+              f"{', '.join(f'{r:+.2f} V' for r in self.phi_resid_slender_curve)}",
+              f"    settled prediction at full-gun slender points: {sl_gun_cmp}",
               f"  emission scale I_CL = {i_cl_mA(1.0)*1e0:.4g} mA * V^1.5;  "
               f"at 100/200/300 V: "
               f"{i_cl_mA(100):.3f} / {i_cl_mA(200):.3f} / {i_cl_mA(300):.3f} mA "
@@ -549,7 +634,14 @@ def case_body(csv_path: Path) -> str:
 def sweep_mission(cal: Calibration, csv_path: Path, out_dir: Path,
                   vmax: float | None = None,
                   vcap: float = V_TESTED_MAX_V) -> dict:
-    name = csv_path.parent.parent.name
+    case_dir = csv_path.parent.parent
+    geom_dir = case_dir.parent
+    if geom_dir.parent.name == "validation_cases":
+        name = f"{geom_dir.name}/{case_dir.name}"
+        file_stem = f"{geom_dir.name}__{case_dir.name}"
+    else:
+        name = case_dir.name
+        file_stem = case_dir.name
     body = case_body(csv_path)
     cols = dict(t=[], n=[], Te=[], F=[])
     with open(csv_path) as f:
@@ -566,7 +658,7 @@ def sweep_mission(cal: Calibration, csv_path: Path, out_dir: Path,
     sol = ~fl["no_solution"]
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_csv = out_dir / f"{name}_model.csv"
+    out_csv = out_dir / f"{file_stem}_model.csv"
     with open(out_csv, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["timestamp_utc", "n_e_m3", "Te_K", "F_req_nN", "V_V",
@@ -680,7 +772,7 @@ def main(argv=None):
         paths = [args.mission]
     elif args.all:
         paths = sorted((REPO / "orbit_sims" / "validation_cases")
-                       .glob("*/results/station_keeping.csv"))
+                       .glob("*/*/results/station_keeping.csv"))
         if not paths:
             sys.exit("no station_keeping.csv found")
     if not paths:

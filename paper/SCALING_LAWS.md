@@ -194,24 +194,19 @@ regime; the first is why it deserves to.
 
 ## 7. Mission coupling: the throttle strategy
 
-From the committed orbit sweeps (the mission body: the slender Ø10 × 30 mm
-can, 3.1 g, flown axial; near-equatorial, ISS and sun-synchronous orbits;
-real F10.7/Ap; ranges span the three orbit families):
+From the committed orbit sweeps (`orbit_sims/validation_cases/slender_can/`:
+the slender Ø10 × 30 mm can, 10 g, flown axial in near-equatorial 0.5° orbit;
+real F10.7/Ap):
 
 | altitude | drag mean, 2024 (solar max) | drag max, 2024 | drag mean, 2019 (solar min) |
 |---|---|---|---|
-| 400 km | 38–42 nN | 119–128 nN | 3.8–4.8 nN |
-| 500 km | 8.6–9.8 nN | 34–37 nN | 0.49–0.59 nN |
-| 550 km | 4.3–5.0 nN | 18–21 nN | 0.21–0.24 nN |
-| 600 km | 2.3–2.6 nN | 10–12 nN | 0.10–0.11 nN |
-| 650 km | 1.2–1.4 nN | 6–7 nN | 0.05–0.06 nN |
-| 700 km | 0.66–0.77 nN | 4.0–4.4 nN | 0.03–0.04 nN |
+| 400 km | 42.4 nN | 119.0 nN | 4.8 nN |
+| 450 km | 20.0 nN | 64.8 nN | 1.6 nN |
+| 500 km | 9.8 nN | 36.6 nN | 0.59 nN |
+| 550 km | 5.0 nN | 21.1 nN | 0.24 nN |
 
-Demand swings ~10× over an orbit (diurnal), ~50× across 400–700 km, and
-15–25× between solar maximum and minimum; inclination moves it ~10 %. The
-squat Ø10 × 5 mm body of the earlier equatorial 2024 sweep has ~29 % less
-drag (no long side wall): 32.9 / 7.6 / 3.8 / 2.0 nN mean at 400 / 500 /
-550 / 600 km (`model/results/MISSION_SUMMARY.md`).
+Demand swings 2.5–4.9× over an orbit (diurnal), ~8× across 400–550 km, and
+~10–20× between solar maximum and minimum (`model/results/MISSION_SUMMARY.md`).
 
 The throttle principle, the analytical lower bound. The concept argument
 uses the ideal law only: at fixed thrust,
@@ -367,12 +362,35 @@ the cube.
 
 Confirmed at the 350 V drive (2026-08-17): the slender body at
 0.793 mA (`characterization.350V_400km_slender`) floated at 14.00 V
-tail-averaged, in the middle of the 11–17 V band the geometry law
-predicts when composed with the voltage frontier, against the squat can's
-48.29 V at identical drive. Thrust returned as predicted too: 43.33 nN vs
-the squat's 40.48 nN (+7 %, the `KE = κ(V−φ)` bonus). With all four
-corners of the voltage × geometry factorial measured (200/350 V ×
-L/r 1.1/6), the two laws compose into a validated 2D operating map.
+tail-averaged, in the middle of the 11–17 V band the 800 ns geometry law
+predicted, against the squat can's 48.29 V at identical drive. Thrust returned
+as predicted too: 43.33 nN vs the squat's 40.48 nN (+7 %, the `KE = κ(V−φ)`
+bonus).
+
+### Settled closed-cylinder update (`pic_sims/collection_model/`)
+
+Both full-gun slender runs above stopped at 800 ns on the $400\,m_e$ ion clock,
+capturing gun optics and thrust accurately (electron timescale) while truncating
+ion-sheath settling. Dedicated closed-cylinder fixed-bias runs
+(`Ø10 × 30.5 mm`, supply-sized open mirror domains of 48–128 mm, empty start,
+energy-corrected weak e–e collisions at $\nu_{ee} \approx 10^6\ \mathrm{s}^{-1}$,
+settled over $23\ \mu\mathrm{s}$) close that gap:
+
+- **Ion-mass equivalence (`collection.ion_mass_equivalence`, PASS):** at
+  $+14\ \mathrm{V}$, $25 / 100 / 400\,m_e$ settle to `0.3852 / 0.3854 / 0.3870 mA`
+  (**0.48 %** max spread).
+- **Settled slender curve (`collection.slender_curve`, PASS):** $+4.4 / +14 / +40\ \mathrm{V}$
+  at $25\,m_e$ measure `0.1758 / 0.3852 / 0.8186 mA`, fitting
+  $I_e = \beta A\,j_{\mathrm{th}}(1+\chi)^\alpha$ with **$\alpha_{\mathrm{slender}} = 0.7039$**
+  and **$\beta A_{\mathrm{slender}} = 8.91\ \mathrm{cm}^2$** (residuals $\le 1.2\,\%$ across
+  $\chi = 39\text{--}352$; disclosed $\sim\pm 5\,\%$ systematics from 0.5 mm cells,
+  40 V oscillation near $0.94 f_{pe}$, and boosted weak collisions).
+- **Consequence:** as expected for a finite $L/r = 6.1$ cylinder, the settled
+  exponent `0.704` sits squarely between sphere OML (`1.0`) and infinite-cylinder
+  OML (`0.5`). At the 200 V and 350 V slender beam currents (`0.337` and `0.786 mA`),
+  settled floats are `11.3 V` and `38.1 V` rather than the `4.4` and `14.0 V`
+  800 ns snapshots. `model/mission_model.py` uses this settled law directly for
+  all slender mission calculations.
 
 Still extrapolation: L/r beyond 6, where the cylinder limit must eventually
 bite, and radii approaching λ_D, which converge on bare-tether collection
@@ -380,7 +398,7 @@ bite, and radii approaching λ_D, which converge on bare-tether collection
 
 ## 8c. Scale invariance: the corridor carries to CubeSats
 
-The measured bodies are Ø10 mm, and the mission body is the 3.1 g slender
+The measured bodies are Ø10 mm, and the mission body is the 10 g slender
 can. Neither is a CubeSat, so what decides whether the result carries to one
 is whether the feasibility condition contains a size.
 
@@ -406,42 +424,38 @@ understate a 3U's demand by ~29 %.
 Computed from the committed mission CSVs near solar maximum (2024,
 `model/scale_analysis.py`, `model/results/SCALE_ANALYSIS.md`):
 
-| power demand per m² of S_ref | 400 km | 500 km | 550 km | 600 km |
+| power demand per m² of S_ref | 400 km | 450 km | 500 km | 550 km |
 |---|---|---|---|---|
-| at 100 V | 1367 W | 315 W | 160 W | 83 W |
+| at 100 V | 1367 W | 643 W | 315 W | 160 W |
 
-| body | skin/S_ref | 500 km | 550 km | 600 km |
+| body | skin/S_ref | 450 km | 500 km | 550 km |
 |---|---|---|---|---|
-| Ø10 mm can, squat (measured) | 3.8 | 0.4× | 0.8× | 1.5× |
-| 1U cube, face-on | 5.3 | 0.6× | 1.1× | 2.2× |
-| **Ø10 mm can, slender (measured)** | **10.2** | **1.1×** | **2.2×** | **4.2×** |
-| **3U CubeSat, end-on (10×10×30 cm)** | **10.2** | **1.1×** | **2.2×** | **4.2×** |
-| 6U CubeSat, end-on (10×20×30 cm) | 8.6 | 0.9× | 1.8× | 3.5× |
-| 12U CubeSat, end-on (20×20×30 cm) | 6.7 | 0.7× | 1.4× | 2.8× |
+| Ø10 mm can, squat (measured) | 3.8 | 0.2× | 0.4× | 0.8× |
+| 1U cube, face-on | 5.3 | 0.3× | 0.6× | 1.1× |
+| **Ø10 mm can, slender (measured)** | **10.2** | **0.5×** | **1.1×** | **2.2×** |
+| **3U CubeSat, end-on (10×10×30 cm)** | **10.2** | **0.5×** | **1.1×** | **2.2×** |
+| 6U CubeSat, end-on (10×20×30 cm) | 8.6 | 0.5× | 0.9× | 1.8× |
+| 12U CubeSat, end-on (20×20×30 cm) | 6.7 | 0.4× | 0.7× | 1.4× |
 
 The slender can and the 3U CubeSat return the same margins (computed against
 the example solar supply). The 400 km demand near solar maximum exceeds the
 example supply at every size. In absolute terms a 3U end-on needs
-11 mA / 1.1 W at 600 km, 22 mA / 2.2 W at 550 km and 43 mA / 4.3 W at
-500 km near solar maximum. Near solar minimum (2019) drag is 15–25× lower:
-scaled from the slender mission cases (a Ø10 cm × 30 cm cylinder is the
-slender can ×10, so ×100 in every area and power), a 3U-size body needs
-~0.2 W at 500 km, ~80 mW at 550 km, ~40 mW at 600 km and ~13 mW at 700 km.
+22 mA / 2.2 W at 550 km, 43 mA / 4.3 W at 500 km and 88 mA / 8.8 W at
+450 km near solar maximum. Near solar minimum (2019) drag is ~15–20× lower:
+scaled from the slender mission cases, a 3U-size body needs ~0.6 W at
+450 km, ~0.2 W at 500 km, and ~85 mW at 550 km.
 
 Mass is the one quantity that is not scale-free. It never enters the demand;
 it sets how fast a craft sinks while thrust falls short of drag
-(`da/dt = 2aF/(mv)`). At 3U density (1.33 g/cm³) the ballistic coefficient
-grows with size: at 500 km the 3.1 g slender can sinks ~0.5 km/day with the
-thruster off, a 4 kg 3U ~50 m/day. The free-fall runs make the same point
-(`model/results/ALTITUDE_HOLD.md`): near solar maximum the slender can
-re-enters from 500 km in 179–204 days, while a 4 kg 3U-size cylinder loses
-36–44 km in five years.
+(`da/dt = 2aF/(mv)`). Because mass grows with volume while drag grows with area,
+the ballistic coefficient grows with size: at 500 km the 10 g slender can sinks
+~154 m/day with the thruster off, and a 4 kg 3U ~49 m/day (`model/results/SCALE_ANALYSIS.md`).
 
 Two things get easier with size:
 
 1. The enhancement demanded over bare thermal collection falls as skin
-   grows. A 3U needs 5.6× the thermal flux at 600 km where the Ø10 mm anchor
-   needs 15×, and the anchor frontier runs at χ ≈ 150–320. Since bare
+   grows. A 3U needs 11.8× the thermal flux at 550 km where the Ø10 mm squat
+   anchor needs 31.8×, and the anchor frontier runs at χ ≈ 150–320. Since bare
    thermal collection is the step validated to ±1 % and the enhancement
    exponent is the fitted quantity, larger bodies depend on less
    extrapolation, not more.
@@ -451,11 +465,10 @@ Two things get easier with size:
 The regime caveat. Every committed run is at `r/λ_D ≈ 2.5`. CubeSat radii
 are 25–60 λ_D, where OML does not apply: the sheath is thin and grows with φ,
 so enhancement is an area ratio `(r_s/r)²` with `r_s − r ~ λ_D(2χ)^{3/4}`.
-That model, an estimate and not a calibration, puts a 3U at ~16 V (600 km),
-~32 V (550 km), ~59 V (500 km) near solar maximum: a 16–59 % tax on a 100 V
-drive, so the minimum-power voltage moves up at 500 km, and with that tax
-the 500 km margin above falls below one (~0.7×). 550–600 km close with it.
-The areal power balance above does not depend on this; only the floats do.
+That model, an estimate and not a calibration, puts a 3U at ~35 V (550 km),
+~64 V (500 km), ~105 V (450 km) near solar maximum: at 500–550 km this raises
+the minimum-power drive voltage (`V ≈ 2φ`). The areal power balance above
+does not depend on this; only the floats do.
 
 ## 9. From scaling laws to a model: the plan, and what buys confidence
 
@@ -521,8 +534,8 @@ Priority order per GPU-hour:
 | I/I_CL emission ratio | 1.46 | **measured** — same run vs planar CL scale |
 | thermal collection | ±1 % of exact | **measured** — `collector.thermal` reference |
 | F, φ, escape, KE at 300 V | 30.13 nN, +36.3 V (tail; §4 verdict), 98.99 %, 210.1 eV | **measured** — `capstone/3_high_thrust/reference_results/20260804T154756Z_b854dcbe/metrics.json` |
-| F, φ, escape, KE at 100 V | 3.42 nN, +5.4 V (→ ~6.0 V settled), 96.12 %, 77.2 eV | **measured** — `capstone/4_low_power/reference_results/20260804T230218Z_0adb478f/metrics.json` |
+| F, φ, escape, KE at 100 V | 3.42 nN, +5.4 V (→ ~6.0 V settled), 96.12 %, 77.2 eV | **measured** — `pic_sims/characterization/low_power/reference_results/20260804T230218Z_0adb478f/metrics.json` |
+| slender settled collection (`4.4 / 14 / 40 V`) | `0.1758 / 0.3852 / 0.8186 mA` ($\alpha = 0.704$, $\beta A = 8.91\ \mathrm{cm}^2$) | **measured** — `pic_sims/collection_model/slender_curve/reference_results/*/metrics.json` |
+| ion-mass equivalence (`+14 V`, `25/100/400 mₑ`) | `0.48 %` max spread (PASS) | **measured** — `pic_sims/collection_model/ion_mass_equivalence/reference_results/joint_d0306b04/verdict.json` |
 
-Ladder-wide caveats travel with every number: reduced ion mass (400 mₑ),
-electrostatic (no B, no ram drift), single grid/PPC/seed, finite-time
-equilibrium on the ion clock.
+Caveats traveling with these numbers: electrostatic (no B, no ram drift), single seed; gun-in-can floats remain 800 ns snapshots at $400\,m_e$, while slender collection is settled ($23\ \mu\mathrm{s}$, mass-independent) with $\sim\pm 5\,\%$ numerical systematics.

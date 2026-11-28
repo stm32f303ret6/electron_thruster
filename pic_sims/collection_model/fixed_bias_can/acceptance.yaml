@@ -1,0 +1,69 @@
+# ----------------------------------------------------------------------
+# Acceptance policy for one collection.fixed_bias_can run.
+#
+# TRUSTWORTHINESS policy: gates verify the collected current measures the
+# ambient plasma rather than domain starvation or start-up transients.
+# Changing any tolerance requires a new policy_id.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: collection.fixed_bias_can.run.v1
+stage_id: collection.fixed_bias_can
+evidence_kind: numerical_trust
+
+gates:
+  - id: supply_margin
+    required: true
+    metric: supply_S
+    comparison: at_most
+    maximum: 0.5
+
+  - id: settled
+    required: true
+    metric: settle_drift_per_crossing_abs
+    comparison: at_most
+    maximum: 0.03
+
+  - id: below_oml_ceiling
+    required: true
+    metric: electron_current_over_oml
+    comparison: at_most
+    maximum: 1.05
+
+  - id: injection_matches_analytic
+    required: true
+    metric: injection_measured_over_analytic
+    comparison: abs_within
+    target: 1.0
+    tolerance: 0.05
+
+  # ---- reported (not required): read with the result ----
+  - id: containment_kTe
+    required: false
+    metric: edge_phi_over_kTe
+    comparison: at_most
+    maximum: 0.1
+
+  - id: far_density_matches_n0
+    required: false
+    metric: far_density_e_over_n0
+    comparison: abs_within
+    target: 1.0
+    tolerance: 0.1
+
+  - id: far_field_quasineutral
+    required: false
+    metric: quasineutrality
+    comparison: at_most
+    maximum: 0.05
+
+  - id: ions_boltzmann
+    required: false
+    metric: boltzmann_ratio_maxdev
+    comparison: at_most
+    maximum: 0.15
+
+  - id: few_bound_electrons_in_sheath
+    required: false
+    metric: bound_fraction_in_sheath
+    comparison: at_most
+    maximum: 0.05

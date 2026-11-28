@@ -37,9 +37,9 @@ altitude and drive alone:
 | altitude | drag (mean) | P required |
 |---|---|---|
 | 400 km | 394.9 µN/m² | **1367 W per m² of S_ref** |
+| 450 km | 185.8 µN/m² | **643 W per m² of S_ref** |
 | 500 km | 91.1 µN/m² | **315 W per m² of S_ref** |
 | 550 km | 46.1 µN/m² | **160 W per m² of S_ref** |
-| 600 km | 24.0 µN/m² | **83 W per m² of S_ref** |
 
 Harvest per unit skin area is likewise size-free. Size cancels from
 both sides. What survives is the shape ratio skin/S_ref.
@@ -50,14 +50,14 @@ Margin = example supply / demand. The point is that the ratio is
 size-free; the absolute number is secondary. The wall term makes
 S_ref larger than the ram face, most on long end-on bodies:
 
-| body | ram | S_ref/ram | skin/S_ref | cells | 400 km | 500 km | 550 km | 600 km |
+| body | ram | S_ref/ram | skin/S_ref | cells | 400 km | 450 km | 500 km | 550 km |
 |---|---|---|---|---|---|---|---|---|
-| squat can O10x5.5mm (measured) | 0.79 cm² | 1.07 | **3.8** | 0.01 W | _0.1×_ | _0.4×_ | _0.8×_ | 1.5× |
-| slender O10x30.5mm (measured) | 0.79 cm² | 1.38 | **10.2** | 0.04 W | _0.3×_ | 1.1× | 2.2× | 4.2× |
-| 1U cube, face-on | 1e+02 cm² | 1.12 | **5.3** | 2.04 W | _0.1×_ | _0.6×_ | 1.1× | 2.2× |
-| 3U end-on (10x10x30 cm) | 1e+02 cm² | 1.37 | **10.2** | 4.76 W | _0.3×_ | 1.1× | 2.2× | 4.2× |
-| 6U end-on (10x20x30 cm) | 2e+02 cm² | 1.28 | **8.6** | 7.49 W | _0.2×_ | _0.9×_ | 1.8× | 3.5× |
-| 12U end-on (20x20x30 cm) | 4e+02 cm² | 1.19 | **6.7** | 10.89 W | _0.2×_ | _0.7×_ | 1.4× | 2.8× |
+| squat can O10x5.5mm (measured) | 0.79 cm² | 1.07 | **3.8** | 0.01 W | _0.1×_ | _0.2×_ | _0.4×_ | _0.8×_ |
+| slender O10x30.5mm (measured) | 0.79 cm² | 1.38 | **10.2** | 0.04 W | _0.3×_ | _0.5×_ | 1.1× | 2.2× |
+| 1U cube, face-on | 1e+02 cm² | 1.12 | **5.3** | 2.04 W | _0.1×_ | _0.3×_ | _0.6×_ | 1.1× |
+| 3U end-on (10x10x30 cm) | 1e+02 cm² | 1.37 | **10.2** | 4.76 W | _0.3×_ | _0.5×_ | 1.1× | 2.2× |
+| 6U end-on (10x20x30 cm) | 2e+02 cm² | 1.28 | **8.6** | 7.49 W | _0.2×_ | _0.5×_ | _0.9×_ | 1.8× |
+| 12U end-on (20x20x30 cm) | 4e+02 cm² | 1.19 | **6.7** | 10.89 W | _0.2×_ | _0.4×_ | _0.7×_ | 1.4× |
 
 The slender chipsat and the 3U CubeSat return near-identical margins
 because they have near-identical shape ratios. Feasibility is a shape
@@ -71,32 +71,32 @@ At 100 V, KE = 78 eV:
 
 | body | altitude | thrust | current | power |
 |---|---|---|---|---|
+| 1U cube, face-on | 450 km | 2.09 µN | 72.2 mA | 7.22 W |
 | 1U cube, face-on | 500 km | 1.02 µN | 35.4 mA | 3.54 W |
 | 1U cube, face-on | 550 km | 0.52 µN | 17.9 mA | 1.79 W |
-| 1U cube, face-on | 600 km | 0.27 µN | 9.4 mA | 0.94 W |
+| 3U end-on (10x10x30 cm) | 450 km | 2.54 µN | 88.1 mA | 8.81 W |
 | 3U end-on (10x10x30 cm) | 500 km | 1.25 µN | 43.2 mA | 4.32 W |
 | 3U end-on (10x10x30 cm) | 550 km | 0.63 µN | 21.9 mA | 2.19 W |
-| 3U end-on (10x10x30 cm) | 600 km | 0.33 µN | 11.4 mA | 1.14 W |
+| 6U end-on (10x20x30 cm) | 450 km | 4.75 µN | 164.3 mA | 16.43 W |
 | 6U end-on (10x20x30 cm) | 500 km | 2.33 µN | 80.6 mA | 8.06 W |
 | 6U end-on (10x20x30 cm) | 550 km | 1.18 µN | 40.8 mA | 4.08 W |
-| 6U end-on (10x20x30 cm) | 600 km | 0.62 µN | 21.3 mA | 2.13 W |
+| 12U end-on (20x20x30 cm) | 450 km | 8.81 µN | 304.8 mA | 30.48 W |
 | 12U end-on (20x20x30 cm) | 500 km | 4.32 µN | 149.4 mA | 14.94 W |
 | 12U end-on (20x20x30 cm) | 550 km | 2.19 µN | 75.7 mA | 7.57 W |
-| 12U end-on (20x20x30 cm) | 600 km | 1.14 µN | 39.5 mA | 3.95 W |
 
 ## Step 4: collection gets easier with size
 
 Bare thermal collection is `I = A_skin · j_the`, validated to ±1 % at rung
 `collector.thermal`. At the committed plasma row j_the gives:
 
-| body | skin | I_thermal | boost needed @600 km | regime r/λ_D |
+| body | skin | I_thermal | boost needed @550 km | regime r/λ_D |
 |---|---|---|---|---|
-| squat can O10x5.5mm (measured) | 3.17 cm² | 0.005 mA | 15.0× | 2.5 |
-| slender O10x30.5mm (measured) | 11 cm² | 0.016 mA | 5.6× | 2.5 |
-| 1U cube, face-on | 600 cm² | 0.882 mA | 10.6× | 25.4 |
-| 3U end-on (10x10x30 cm) | 1.4e+03 cm² | 2.058 mA | 5.6× | 50.9 |
-| 6U end-on (10x20x30 cm) | 2.2e+03 cm² | 3.235 mA | 6.6× | 61.1 |
-| 12U end-on (20x20x30 cm) | 3.2e+03 cm² | 4.705 mA | 8.4× | 71.3 |
+| squat can O10x5.5mm (measured) | 3.17 cm² | 0.005 mA | 28.7× | 2.5 |
+| slender O10x30.5mm (measured) | 11 cm² | 0.016 mA | 10.7× | 2.5 |
+| 1U cube, face-on | 600 cm² | 0.882 mA | 20.3× | 25.4 |
+| 3U end-on (10x10x30 cm) | 1.4e+03 cm² | 2.058 mA | 10.6× | 50.9 |
+| 6U end-on (10x20x30 cm) | 2.2e+03 cm² | 3.235 mA | 12.6× | 61.1 |
+| 12U end-on (20x20x30 cm) | 3.2e+03 cm² | 4.705 mA | 16.1× | 71.3 |
 
 The chipsat must run at χ ≈ 150–320, deep in the extrapolated
 enhancement regime. A 3U needs only a few × over bare thermal, so its
@@ -113,21 +113,21 @@ estimate, not a calibration, since no run sits in this regime:
 
 | body | altitude | boost | φ estimate | float tax at 100 V |
 |---|---|---|---|---|
+| 1U cube, face-on | 450 km | 81.9× | 69 V | 69% |
 | 1U cube, face-on | 500 km | 40.1× | 40 V | 40% |
 | 1U cube, face-on | 550 km | 20.3× | 23 V | 23% |
-| 1U cube, face-on | 600 km | 10.6× | 13 V | 13% |
+| 3U end-on (10x10x30 cm) | 450 km | 42.8× | 105 V | 105% |
 | 3U end-on (10x10x30 cm) | 500 km | 21.0× | 59 V | 59% |
 | 3U end-on (10x10x30 cm) | 550 km | 10.6× | 32 V | 32% |
-| 3U end-on (10x10x30 cm) | 600 km | 5.6× | 16 V | 16% |
+| 6U end-on (10x20x30 cm) | 450 km | 50.8× | 153 V | 153% |
 | 6U end-on (10x20x30 cm) | 500 km | 24.9× | 87 V | 87% |
 | 6U end-on (10x20x30 cm) | 550 km | 12.6× | 48 V | 48% |
-| 6U end-on (10x20x30 cm) | 600 km | 6.6× | 25 V | 25% |
+| 12U end-on (20x20x30 cm) | 450 km | 64.8× | 227 V | 227% |
 | 12U end-on (20x20x30 cm) | 500 km | 31.8× | 130 V | 130% |
 | 12U end-on (20x20x30 cm) | 550 km | 16.1× | 73 V | 73% |
-| 12U end-on (20x20x30 cm) | 600 km | 8.4× | 39 V | 39% |
 
 The float is a tax on the drive, not a gate (no float value is a design
-limit): the 3U's 16 V float at 600 km costs 16% of a 100 V drive,
+limit): the 3U's 32 V float at 550 km costs 32% of a 100 V drive,
 its 59 V float at 500 km costs 59%, and the minimum-power operating point moves to a
 higher drive (SCALING_LAWS §2: optimum near V = 2φ). Unmeasured, but the
 direction is favourable, and a large-body PIC run is inexpensive: lower χ
@@ -142,19 +142,19 @@ capability, duty-cycled operation): the craft sinks at
 da/dt = 2aF/(mv) until thrust catches up. Sink rate at the mean drag
 with the thruster off:
 
-| body | mass | ballistic coeff. @500 km | 500 km | 550 km | 600 km |
+| body | mass | ballistic coeff. @500 km | 450 km | 500 km | 550 km |
 |---|---|---|---|---|---|
-| squat can O10x5.5mm (measured) | 0.58 g | 3 kg/m² | 2071 m/day | 1060 m/day | 559 m/day |
-| slender O10x30.5mm (measured) | 3.2 g | 13 kg/m² | 481 m/day | 247 m/day | 130 m/day |
-| 1U cube, face-on | 1.33 kg | 54 kg/m² | 120 m/day | 61 m/day | 32 m/day |
-| 3U end-on (10x10x30 cm) | 4 kg | 133 kg/m² | 49 m/day | 25 m/day | 13 m/day |
-| 6U end-on (10x20x30 cm) | 8 kg | 142 kg/m² | 45 m/day | 23 m/day | 12 m/day |
-| 12U end-on (20x20x30 cm) | 16 kg | 153 kg/m² | 42 m/day | 22 m/day | 11 m/day |
+| squat can O10x5.5mm (measured) | 0.58 g | 3 kg/m² | 4178 m/day | 2070 m/day | 1060 m/day |
+| slender O10x30.5mm (measured) | 10 g | 42 kg/m² | 310 m/day | 154 m/day | 79 m/day |
+| 1U cube, face-on | 1.33 kg | 54 kg/m² | 242 m/day | 120 m/day | 61 m/day |
+| 3U end-on (10x10x30 cm) | 4 kg | 133 kg/m² | 98 m/day | 49 m/day | 25 m/day |
+| 6U end-on (10x20x30 cm) | 8 kg | 142 kg/m² | 92 m/day | 45 m/day | 23 m/day |
+| 12U end-on (20x20x30 cm) | 16 kg | 153 kg/m² | 85 m/day | 42 m/day | 22 m/day |
 
 Mass grows with volume and drag with area, so the ballistic coefficient
-grows with size: at equal density a 3U sinks about 10× more slowly than
-the slender can for the same shortfall. This is the one quantity that is
-not scale-free, and it favours the CubeSat.
+grows with size: a 4 kg 3U sinks ~3× more slowly than the 10 g slender can
+(and ~10× more slowly at equal density) for the same shortfall. This is the
+one quantity that is not scale-free, and it favours the CubeSat.
 
 ## Conclusion
 

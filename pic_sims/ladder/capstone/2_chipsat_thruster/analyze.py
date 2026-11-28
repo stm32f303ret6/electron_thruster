@@ -342,6 +342,8 @@ def parse_args(argv=None):
     g.add_argument("--runs", type=Path, nargs="+",
                    help="rejected: the capstone is single-run")
     ap.add_argument("--policy", type=Path, default=DEFAULT_POLICY)
+    ap.add_argument("--results-dir", type=Path, default=RESULTS_ROOT,
+                    help="directory under which results/<run>/<analysis>/ is created")
     ap.add_argument("--tail-frac", type=float, default=0.2,
                     help="fraction of the record treated as the plateau")
     return ap.parse_args(argv)
@@ -374,19 +376,20 @@ def main(argv=None) -> int:
     try:
         run_dirs = [args.run] if args.run else args.runs
         if len(run_dirs) != 1:
-            raise lc.ContractError("capstone.floating_body is single-run")
+            raise lc.ContractError("capstone / RZ characterization is single-run")
         evidence = lc.load_complete_runs(run_dirs)[0]
-        cfg = load_config(evidence.dir / "config_used.yaml")
+        cfg = load_config(evidence.dir / "config_used.yaml",
+                          expected_stage_id=None)
         policy = lc.load_policy(args.policy)
-        if policy.stage_id != STAGE_ID or evidence.stage_id != STAGE_ID:
+        if policy.stage_id != evidence.stage_id or cfg.stage_id != evidence.stage_id:
             raise lc.ContractError(
                 f"stage mismatch: policy={policy.stage_id}, "
-                f"run={evidence.stage_id}, expected={STAGE_ID}")
+                f"run={evidence.stage_id}, config={cfg.stage_id}")
     except lc.ContractError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return lc.EXIT_ERROR
 
-    analysis = lc.begin_analysis([evidence], policy, results_root=RESULTS_ROOT,
+    analysis = lc.begin_analysis([evidence], policy, results_root=args.results_dir,
                                  analyzer_source=__file__)
     print(f"ANALYSIS_ID={analysis.analysis_id}", flush=True)
     try:

@@ -1,0 +1,81 @@
+# ----------------------------------------------------------------------
+# Acceptance policy for one pocketqube.fixed_bias_can run (pre-registered
+# 2026-11-21, before any production run).
+#
+# TRUSTWORTHINESS policy: these gates decide whether a run's collected
+# current is a measurement of the plasma rather than of the domain or the
+# transient.  They do not judge the physics answer.  The physics comparison
+# (mass independence, mirror equivalence, size effect) is a cohort analysis
+# with its own policy (acceptance_mass.yaml).
+#
+# Changing any tolerance requires a new policy_id; every verdict records
+# this file's SHA-256.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: pocketqube.fixed_bias_can.run.v1
+stage_id: pocketqube.fixed_bias_can
+evidence_kind: numerical_trust
+
+gates:
+  # The domain must not starve the body: the collected current stays at or
+  # below half of what the open faces inject.
+  - id: supply_margin
+    required: true
+    metric: supply_S
+    comparison: at_most
+    maximum: 0.5
+
+  # The steady window is steady: late drift below 3 % per ion crossing.
+  - id: settled
+    required: true
+    metric: settle_drift_per_crossing_abs
+    comparison: at_most
+    maximum: 0.03
+
+  # Nothing may exceed the sphere-OML ceiling (beyond noise).
+  - id: below_oml_ceiling
+    required: true
+    metric: electron_current_over_oml
+    comparison: at_most
+    maximum: 1.05
+
+  # The flux injectors deliver the analytic thermal flux (closes the ledger:
+  # dN/dt + all losses = injection).
+  - id: injection_matches_analytic
+    required: true
+    metric: injection_measured_over_analytic
+    comparison: abs_within
+    target: 1.0
+    tolerance: 0.05
+
+  # ---- reported (not required): read with the result ----
+  - id: containment_kTe
+    required: false
+    metric: edge_phi_over_kTe
+    comparison: at_most
+    maximum: 0.1
+
+  - id: far_density_matches_n0
+    required: false
+    metric: far_density_e_over_n0
+    comparison: abs_within
+    target: 1.0
+    tolerance: 0.1
+
+  - id: far_field_quasineutral
+    required: false
+    metric: quasineutrality
+    comparison: at_most
+    maximum: 0.05
+
+  - id: ions_boltzmann
+    required: false
+    metric: boltzmann_ratio_maxdev
+    comparison: at_most
+    maximum: 0.15
+
+  - id: few_bound_electrons_in_sheath
+    required: false
+    metric: bound_fraction_in_sheath
+    comparison: at_most
+    maximum: 0.05

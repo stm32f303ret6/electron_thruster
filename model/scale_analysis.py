@@ -50,7 +50,7 @@ DRIVE_V = 100.0               # V; F/P ~ 1/sqrt(V), so the frontier's low end
 # what lets the chipsat mission CSVs be rescaled to any body.
 CD = 2.2
 SIGMA_T, EXO_T_K, MEAN_AMU = 0.9, 1000.0, 16.0       # orbit_sims defaults
-R_CHIPSAT, H_CHIPSAT = 0.005, 0.005                  # orbit_sims chipsat cases
+R_SLENDER_REF, H_SLENDER_REF = 0.005, 0.030          # orbit_sims slender_can cases
 
 # Mass is not a demand input (station-keeping thrust = drag), only the inertia
 # that sets how fast a craft sinks while thrust falls short.  Every body gets
@@ -58,11 +58,11 @@ R_CHIPSAT, H_CHIPSAT = 0.005, 0.005                  # orbit_sims chipsat cases
 DENSITY_KG_M3 = 4.0 / 3.0e-3
 
 
-def can(name, r, L, skin):
+def can(name, r, L, skin, mass=None):
     """A measured PIC can flown axial.  Skin as quoted by the stage (exhaust
     hole removed); the side wall is parallel to the flow."""
     return dict(name=name, ram=math.pi * r**2, parallel=2 * math.pi * r * L, skin=skin,
-                r_eff=r, mass=DENSITY_KG_M3 * math.pi * r**2 * L)
+                r_eff=r, mass=(DENSITY_KG_M3 * math.pi * r**2 * L if mass is None else mass))
 
 
 def box(name, w, d, L, r_eff):
@@ -73,13 +73,13 @@ def box(name, w, d, L, r_eff):
 
 BODIES = [
     can("squat can O10x5.5mm (measured)", 0.005, 5.5e-3, 3.17e-4),
-    can("slender O10x30.5mm (measured)", 0.005, 30.5e-3, 11.0e-4),
+    can("slender O10x30.5mm (measured)", 0.005, 30.5e-3, 11.0e-4, mass=0.010),
     box("1U cube, face-on", 0.1, 0.1, 0.1, 0.050),
     box("3U end-on (10x10x30 cm)", 0.1, 0.1, 0.3, 0.100),
     box("6U end-on (10x20x30 cm)", 0.1, 0.2, 0.3, 0.120),
     box("12U end-on (20x20x30 cm)", 0.2, 0.2, 0.3, 0.140),
 ]
-ALTITUDES = (400, 500, 550, 600)
+ALTITUDES = (400, 450, 500, 550)
 
 
 def wall_ratio(alt: int) -> float:
@@ -92,12 +92,13 @@ def s_ref(b: dict, alt: int) -> float:
 
 
 def drag_per_sref() -> dict[int, tuple[float, float]]:
-    """(mean, max) drag force per m^2 of S_ref, from the committed chipsat CSVs."""
+    """(mean, max) drag force per m^2 of S_ref, from the slender_can 2024 CSVs."""
     out = {}
     for alt in ALTITUDES:
-        p = REPO / "model" / "results" / f"{alt}km_station_keeping_chipsat_model.csv"
+        p = REPO / "model" / "results" / f"slender_can__{alt}km_station_keeping_2024_model.csv"
         F = np.array([float(r["F_req_nN"]) for r in csv.DictReader(open(p))]) * 1e-9
-        s = math.pi * R_CHIPSAT**2 + wall_ratio(alt) * 2 * math.pi * R_CHIPSAT * H_CHIPSAT
+        s = (math.pi * R_SLENDER_REF**2
+             + wall_ratio(alt) * 2 * math.pi * R_SLENDER_REF * H_SLENDER_REF)
         out[alt] = (F.mean() / s, F.max() / s)
     return out
 
@@ -213,7 +214,7 @@ def main() -> int:
     w("| body | altitude | thrust | current | power |")
     w("|---|---|---|---|---|")
     for b in BODIES[2:]:
-        for alt in (500, 550, 600):
+        for alt in (450, 500, 550):
             F = fd[alt][0] * s_ref(b, alt)
             I = current_mA(b, alt)
             w(f"| {b['name']} | {alt} km | {F*1e6:.2f} µN | {I:.1f} mA | "
@@ -222,11 +223,11 @@ def main() -> int:
     w("\n## Step 4: collection gets easier with size\n")
     w(f"Bare thermal collection is `I = A_skin · j_the`, validated to ±1 % at rung")
     w(f"`collector.thermal`. At the committed plasma row j_the gives:\n")
-    w("| body | skin | I_thermal | boost needed @600 km | regime r/λ_D |")
+    w("| body | skin | I_thermal | boost needed @550 km | regime r/λ_D |")
     w("|---|---|---|---|---|")
     for b in BODIES:
         Ith = b["skin"] * j_the * 1e3
-        I = current_mA(b, 600)
+        I = current_mA(b, 550)
         w(f"| {b['name']} | {b['skin']*1e4:.3g} cm² | {Ith:.3f} mA | {I/Ith:.1f}× "
           f"| {b['r_eff']/lamD:.1f} |")
     w("\nThe chipsat must run at χ ≈ 150–320, deep in the extrapolated")
@@ -244,7 +245,7 @@ def main() -> int:
     w("|---|---|---|---|---|")
     phi_3u = {}
     for b in BODIES[2:]:
-        for alt in (500, 550, 600):
+        for alt in (450, 500, 550):
             Ith = b["skin"] * j_the * 1e3
             I = current_mA(b, alt)
             phi, _chi = thick_sheath_phi(I / Ith, b["r_eff"], lamD, kTe)
@@ -252,8 +253,8 @@ def main() -> int:
                 phi_3u[alt] = phi
             w(f"| {b['name']} | {alt} km | {I/Ith:.1f}× | {phi:.0f} V | {phi/DRIVE_V:.0%} |")
     w("\nThe float is a tax on the drive, not a gate (no float value is a design")
-    w(f"limit): the 3U's {phi_3u[600]:.0f} V float at 600 km costs "
-      f"{phi_3u[600]/DRIVE_V:.0%} of a {DRIVE_V:.0f} V drive,")
+    w(f"limit): the 3U's {phi_3u[550]:.0f} V float at 550 km costs "
+      f"{phi_3u[550]/DRIVE_V:.0%} of a {DRIVE_V:.0f} V drive,")
     w(f"its {phi_3u[500]:.0f} V float at 500 km costs {phi_3u[500]/DRIVE_V:.0%}, "
       f"and the minimum-power operating point moves to a")
     w("higher drive (SCALING_LAWS §2: optimum near V = 2φ). Unmeasured, but the")
@@ -267,18 +268,18 @@ def main() -> int:
     w("capability, duty-cycled operation): the craft sinks at")
     w("da/dt = 2aF/(mv) until thrust catches up. Sink rate at the mean drag")
     w("with the thruster off:\n")
-    w("| body | mass | ballistic coeff. @500 km | 500 km | 550 km | 600 km |")
+    w("| body | mass | ballistic coeff. @500 km | 450 km | 500 km | 550 km |")
     w("|---|---|---|---|---|---|")
     for b in BODIES:
         m = b["mass"]
-        sinks = [sink_m_per_day(fd[alt][0] * s_ref(b, alt), m, alt) for alt in (500, 550, 600)]
+        sinks = [sink_m_per_day(fd[alt][0] * s_ref(b, alt), m, alt) for alt in (450, 500, 550)]
         mass = f"{m*1e3:.2g} g" if m < 1.0 else f"{m:.3g} kg"
         w(f"| {b['name']} | {mass} | {m/(CD*s_ref(b, 500)):.0f} kg/m² | "
           + " | ".join(f"{s:.0f} m/day" for s in sinks) + " |")
     w("\nMass grows with volume and drag with area, so the ballistic coefficient")
-    w("grows with size: at equal density a 3U sinks about 10× more slowly than")
-    w("the slender can for the same shortfall. This is the one quantity that is")
-    w("not scale-free, and it favours the CubeSat.\n")
+    w("grows with size: a 4 kg 3U sinks ~3× more slowly than the 10 g slender can")
+    w("(and ~10× more slowly at equal density) for the same shortfall. This is the")
+    w("one quantity that is not scale-free, and it favours the CubeSat.\n")
 
     w("## Conclusion\n")
     w("The measured device is a Ø10 mm can, but the result is not about a")

@@ -63,6 +63,10 @@ EXIT_PASS, EXIT_FAIL, EXIT_ERROR = 0, 1, 2
 
 _COMPARISONS = ("within_range", "at_most", "at_least", "abs_within")
 
+# Pause/resume epoch chains (ARCHITECTURE.md, "Pause and resume").
+CHAIN_FIELDS = ("chain_id", "epoch_index", "parent_run_id",
+                "parent_checkpoint_sha256", "first_iteration", "epoch_seed")
+
 
 class ContractError(Exception):
     """A ladder-contract violation that should map to exit code 2.
@@ -283,8 +287,17 @@ def begin_run(*, run_root: Path | str, stage_id: str, config: Mapping[str, Any],
               random_seed: Optional[int] = None,
               expected_final_iteration: Optional[int] = None,
               source_files: Sequence[Path | str] = (),
-              provenance: Optional[Mapping[str, Any]] = None) -> Run:
+              provenance: Optional[Mapping[str, Any]] = None,
+              chain: Optional[Mapping[str, Any]] = None) -> Run:
     """Open a fresh, immutable run directory and write its RUNNING manifest.
+
+    ``chain`` (optional) makes this run one epoch of a pause/resume chain
+    (ARCHITECTURE.md, "Pause and resume: epoch chains"): a mapping with
+    ``chain_id``, ``epoch_index``, ``parent_run_id``,
+    ``parent_checkpoint_sha256``, ``first_iteration`` and ``epoch_seed``.  It
+    is stored under the manifest's ``chain`` key; :func:`complete_run` adds
+    ``sealed_by`` and ``checkpoint_sha256``.  Runs without a chain are
+    unchanged.
 
     ``config`` is the *effective* physics config of this run: it is frozen to
     ``config_used.yaml``, hashed for the run ID, and never re-read from the live
@@ -343,6 +356,12 @@ def begin_run(*, run_root: Path | str, stage_id: str, config: Mapping[str, Any],
         "artifacts": [],
         "error": None,
     }
+    if chain is not None:
+        missing = [k for k in CHAIN_FIELDS if k not in chain]
+        if missing:
+            raise ContractError(f"chain record missing {missing}")
+        manifest["chain"] = {**{k: chain[k] for k in CHAIN_FIELDS},
+                             "sealed_by": None, "checkpoint_sha256": None}
     manifest_path = run_dir / "manifest.json"
     write_json_atomic(manifest_path, manifest)
     _write_latest(run_root, run_id)
@@ -380,16 +399,45 @@ def _verify_artifacts(run: Run, patterns: Sequence[str]) -> list[dict]:
 
 
 def complete_run(run: Run, *, expected_artifacts: Sequence[str] = (),
-                 observed_final_iteration: Optional[int] = None) -> None:
+                 observed_final_iteration: Optional[int] = None,
+                 seal: Optional[Mapping[str, Any]] = None) -> None:
     """Verify artifacts and the final iteration, then publish COMPLETE.
 
     Any shortfall transitions the run to INVALID and raises :class:`RunInvalid`
     -- COMPLETE is written only when the evidence is actually there.
+
+    ``seal`` (chain epochs only): ``{"sealed_by": "schedule" | "pause",
+    "checkpoint_sha256": <hex>}``.  A ``schedule`` seal must reach the
+    planned final iteration.  A ``pause`` seal ends early: the observed
+    iteration must lie after ``first_iteration`` and before the planned end,
+    and it becomes this epoch's final iteration (the plan is kept as
+    ``chain.planned_final_iteration``).
     """
     manifest = _read_manifest(run.manifest_path)
     try:
         artifacts = _verify_artifacts(run, expected_artifacts)
         expected = run.expected_final_iteration
+        if seal is not None:
+            chain = manifest.get("chain")
+            if chain is None:
+                raise RunInvalid("seal given for a run that is not a chain epoch")
+            if seal.get("sealed_by") not in ("schedule", "pause"):
+                raise RunInvalid(f"unknown sealed_by {seal.get('sealed_by')!r}")
+            ck = seal.get("checkpoint_sha256")
+            if not (isinstance(ck, str) and len(ck) == 64):
+                raise RunInvalid("seal needs the checkpoint's SHA-256")
+            if seal["sealed_by"] == "pause":
+                obs = None if observed_final_iteration is None else int(observed_final_iteration)
+                if obs is None or not (int(chain["first_iteration"]) < obs
+                                       and (expected is None or obs < int(expected))):
+                    raise RunInvalid(
+                        f"pause seal at iteration {obs} outside "
+                        f"({chain['first_iteration']}, {expected})")
+                chain["planned_final_iteration"] = expected
+                manifest["expected_final_iteration"] = obs
+                expected = obs
+            chain["sealed_by"] = seal["sealed_by"]
+            chain["checkpoint_sha256"] = ck
         if expected is not None:
             if observed_final_iteration is None:
                 raise RunInvalid(
@@ -546,6 +594,87 @@ def check_cohort(runs: Sequence[LoadedRun], *, stage_id: Optional[str] = None,
             raise ContractError(
                 f"cohort scenarios {sorted(str(s) for s in have)} != required "
                 f"{sorted(want)}")
+
+
+# ======================================================================
+# pause/resume epoch chains
+# ======================================================================
+
+def chain_id(case_sha256: str, base_seed: int, epoch_steps: int) -> str:
+    """Identity of a chain: the physics config, the base seed and the epoch
+    length.  It does NOT include the number of epochs, so extending a chain
+    (more epochs, or a later max_steps) keeps its id."""
+    text = canonical_json({"case_sha256": case_sha256, "base_seed": int(base_seed),
+                           "epoch_steps": int(epoch_steps)})
+    return "chain_" + sha256_text(text)[:16]
+
+
+def epoch_seed(base_seed: int, epoch_index: int) -> int:
+    """Seed for one epoch, H(base_seed, epoch_index), in [1, 2**31 - 1).
+
+    WarpX does not restore the RNG state from a checkpoint, so restarting
+    every epoch from the same seed would replay the same injection noise."""
+    h = hashlib.sha256(f"{int(base_seed)}:{int(epoch_index)}".encode()).hexdigest()
+    return 1 + int(h[:12], 16) % (2**31 - 2)
+
+
+def tree_sha256(path: Path | str) -> str:
+    """SHA-256 over a directory tree: sorted relative paths, sizes and
+    per-file content hashes.  Used to seal and verify checkpoints."""
+    root = Path(path)
+    if not root.is_dir():
+        raise ContractError(f"checkpoint {root} is not a directory")
+    outer = hashlib.sha256()
+    files = sorted(p for p in root.rglob("*") if p.is_file())
+    if not files:
+        raise ContractError(f"checkpoint {root} is empty")
+    for p in files:
+        inner = hashlib.sha256()
+        with open(p, "rb") as fh:
+            for block in iter(lambda: fh.read(1 << 20), b""):
+                inner.update(block)
+        outer.update(f"{p.relative_to(root).as_posix()}\0{p.stat().st_size}\0"
+                     f"{inner.hexdigest()}\n".encode())
+    return outer.hexdigest()
+
+
+def load_chain(run_root: Path | str, chain: str) -> list[LoadedRun]:
+    """All COMPLETE epochs of one chain under ``run_root``, in order.
+
+    Refuses (ContractError) a gap or a duplicate epoch index, a parent link
+    that does not match, a parent checkpoint hash that does not match what
+    the parent sealed, or iterations that do not join end to start.  FAILED
+    and INVALID epochs are ignored: a FAILED epoch is rerun from its parent
+    and never part of the chain."""
+    epochs: dict[int, LoadedRun] = {}
+    for mpath in sorted(Path(run_root).glob("*/manifest.json")):
+        m = read_json_strict(mpath)
+        c = m.get("chain")
+        if not c or c.get("chain_id") != chain or m.get("status") != COMPLETE:
+            continue
+        k = int(c["epoch_index"])
+        if k in epochs:
+            raise ContractError(f"{chain}: two COMPLETE epochs with index {k}")
+        epochs[k] = load_run(mpath.parent)
+    if not epochs:
+        raise ContractError(f"no COMPLETE epochs of {chain} under {run_root}")
+    order = sorted(epochs)
+    if order != list(range(len(order))):
+        raise ContractError(f"{chain}: epoch indices {order} have a gap")
+    out = [epochs[k] for k in order]
+    for prev, cur in zip(out, out[1:]):
+        pc, cc = prev.manifest["chain"], cur.manifest["chain"]
+        if cc["parent_run_id"] != prev.run_id:
+            raise ContractError(f"{cur.run_id}: parent {cc['parent_run_id']} != {prev.run_id}")
+        if cc["parent_checkpoint_sha256"] != pc["checkpoint_sha256"]:
+            raise ContractError(f"{cur.run_id}: parent checkpoint hash mismatch")
+        if int(cc["first_iteration"]) != int(prev.manifest["observed_final_iteration"]):
+            raise ContractError(
+                f"{cur.run_id}: starts at {cc['first_iteration']}, parent ended at "
+                f"{prev.manifest['observed_final_iteration']} (gap or overlap)")
+    if out[0].manifest["chain"]["parent_run_id"] is not None:
+        raise ContractError(f"{chain}: epoch 0 has a parent")
+    return out
 
 
 # ======================================================================
