@@ -1,0 +1,69 @@
+% Resumen de una pagina para CATE 2027 (fecha limite: 1 de diciembre de 2026)
+% Enviar como PDF a congreso@aate.org
+% Compilar: pdflatex resumen_cate2027_v2.tex
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Propulsor de electrones para mantenimiento orbital de satélites pequeños en LEO}
+\end{center}
+\vspace{-2pt}
+
+\begin{tabular}{@{}ll@{}}
+\textbf{Autor:} & Ricardo Sebastián Casimiro (ORCID 0009-0008-5188-1326) \\
+\textbf{Institución de pertenencia:} & Independiente (sin afiliación institucional) \\
+\textbf{Dirección postal:} & Salta, Argentina \\
+\textbf{Correo electrónico:} & \href{mailto:stm32f303ret6@gmail.com}{stm32f303ret6@gmail.com} \\
+\textbf{Sesión temática propuesta:} & A) Propulsión y Vehículos Lanzadores \\
+\end{tabular}
+
+\vspace{3pt}
+
+\textbf{Introducción.} Este trabajo evalúa un propulsor de electrones para compensar el arrastre atmosférico de satélites pequeños en órbita baja terrestre (LEO). Un cátodo emite el haz y la ionosfera devuelve la corriente hacia la carcasa conductora, prescindiendo de propelente almacenado.
+
+\textbf{Motivación.} Los propulsores iónicos requieren tanque presurizado, alimentación y neutralizador, un volumen incompatible con satélites miniatura. Por la relación $F/P = 2\eta/v_e$, la baja masa del electrón reduce el rendimiento a $\sim 0{,}2\,\mu\text{N/W}$, un factor de 200 por debajo de un propulsor iónico de rejilla ($\sim 40\,\mu\text{N/W}$). Ese costo eléctrico descarta misiones de milinewtons, pero a 400--550\,km el arrastre sobre un chipsat cae a 5--42\,nN en máximo solar: compensarlo exige 20--110\,mW con electrones frente a $\sim 1\,$mW con iones, donde dos electrodos y una fuente de alta tensión reemplazan el tanque.
+
+\textbf{Funcionamiento.} La fuente mantiene el cátodo a $-V$ respecto de la carcasa conductora. El cátodo emite electrones que salen por la abertura frontal y producen empuje $F = I_{\mathrm{esc}}\sqrt{2m_e\,\mathrm{KE}}/e$, con $\mathrm{KE} = \kappa e(V-\varphi)$. La salida del haz eleva el potencial de la carcasa hasta el equilibrio $\varphi$, donde la recolección de electrones ionosféricos iguala la emisión. Los electrones del haz (77--376\,eV) escapan de pozos de 4,4--48,3\,V, mientras la carcasa captura electrones térmicos ($\sim 0{,}1\,$eV) con incidencia isotrópica (depósito $< 1{,}4$\,\% del empuje). Con corriente, tensión y $\varphi$, un microcontrolador estima el empuje y regula $V$ en lazo cerrado.
+
+\textbf{Metodología.} Simulaciones cinéticas PIC en WarpX validan la física mediante una escalera de 11 etapas (9 axisimétricas desde el cañón en vacío y la colección térmica dentro del 1\,\% teórico hasta el propulsor flotante de 200\,V, y 2 etapas 3D con campo magnético transversal), 9 caracterizaciones entre 100 y 500\,V ($\varnothing$10\,mm, largos de 5,5 y 30,5\,mm) y una prueba de emisión desde el reposo. Cinco corridas de cilindros cerrados asentadas 23\,$\mu$s calibran la corriente de retorno (independiente de la masa iónica dentro de 0,48\,\% entre 25 y 400\,$m_e$). Propagaciones anuales en TudatPy (NRLMSISE-00, IRI-2020) acoplan esa ley a un cuerpo esbelto de 10\,g ($\varnothing$10 $\times$ 30\,mm) en órbita de $0{,}5^\circ$ (400--550\,km) para máximo (2024) y mínimo (2019) solar.
+
+\textbf{Números.} Entre 100 y 500\,V en PIC, el propulsor genera 3,4--87\,nN con 12--678\,mW, escape de 96--99\,\% y $\eta = 0{,}68$--0,79 ($\kappa \approx 0{,}81$ por el plano de lanzamiento; la emisión desde el reposo transmite $> 99{,}99$\,\%, avalando $\kappa = 1$ en misión). En 3D, el campo geomagnético transversal de vuelo (30\,$\mu$T) varía el empuje en $-0{,}8$\,\% y $\varphi$ en $+2{,}6\,$V; a 300\,$\mu$T el retorno pierde equilibrio.
+
+\vspace{-1pt}
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\multicolumn{5}{@{}l}{\footnotesize\textbf{Tabla 1.} Mantenimiento orbital del cuerpo esbelto de 10\,g (órbita $0{,}5^\circ$, $\kappa = 1$, tope probado de 500\,V).} \\[2pt]
+\toprule
+Altitud & Arrastre medio (nN) & Vida sin propulsor & Potencia media (mW) & Caída máx. @ 500\,V \\
+& 2024 / 2019 & 2024 / 2019 & 2024 / 2019 & 2024 \\
+\midrule
+400\,km & 42,4 / 4,8 & 118\,d / 1,6\,años & 288 / 22,7 & 303\,m \\
+450\,km & 20,0 / 1,6 & 243\,d / 3,5\,años & 110 / 6,0 & 3\,m \\
+500\,km & 9,8 / 0,59 & 1,2\,años / 4,9\,años & 46 / 2,0 & 1\,m \\
+550\,km & 5,0 / 0,24 & 4,9\,años / $>5$\,años & 20 / 0,75 & $<1$\,m \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{-1pt}
+
+Con tope de 500\,V, el cuerpo de 10\,g sostiene 450--550\,km en máximo solar y 400--550\,km en mínimo (a 400\,km en máximo solar cede hasta 303\,m en tormentas y recupera altitud). Celdas solares sobre un tercio de la carcasa aportan $\sim 37\,$mW medios, cubriendo 550\,km en máximo y 400--550\,km en mínimo. Extrapolado a un CubeSat 3U axial (100\,V), el consumo resulta de 2,0--7,9\,W a 450--550\,km en máximo solar y 80\,mW--0,5\,W en mínimo.
+
+\textbf{Limitaciones y conclusiones.} Los límites abiertos son la densidad plasmática única en la curva asentada, el cambio de régimen de vaina a escala CubeSat (fuera de $r/\lambda_D = 2{,}5$--5,1), sistemáticos de $\pm 5$\,\% en colección y la ausencia de control de actitud. Dentro de ese alcance, un cátodo, una fuente de alta tensión y la carcasa sostienen un chipsat en LEO con decenas de milivatios y sin propelente.
+
+\vspace{2pt}
+\textbf{Código y datos:} \href{https://github.com/stm32f303ret6/electron_thruster}{github.com/stm32f303ret6/electron\_thruster} \quad|\quad \textbf{DOI Zenodo:} \href{https://doi.org/10.5281/zenodo.22115923}{10.5281/zenodo.22115923}
+
+\end{document}

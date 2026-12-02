@@ -1,0 +1,45 @@
+# ----------------------------------------------------------------------
+# Acceptance policy for collection.can_15x90_curve (pre-registered).
+#
+# Identical trustworthiness gates to collection.slender_curve: supply
+# margin, settledness, OML ceiling, and analytic injection closure across
+# all three bias points (+4.4, +14, +40 V).  Fitted power-law parameters
+# (curve_alpha, curve_betaA_cm2, max residual) are reported, never gated
+# to force a slope.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: collection.can_15x90_curve.v1
+stage_id: collection.can_15x90_curve
+evidence_kind: calibration_curve
+
+gates:
+  - id: members_supply_safe
+    required: true
+    metric: members_supply_S_max
+    comparison: at_most
+    maximum: 0.5
+
+  - id: members_settled
+    required: true
+    metric: members_drift_max
+    comparison: at_most
+    maximum: 0.03
+
+  - id: members_below_oml_ceiling
+    required: true
+    metric: members_oml_max
+    comparison: at_most
+    maximum: 1.05
+
+  - id: members_injection_matches_analytic
+    required: true
+    metric: members_injection_maxdev
+    comparison: at_most
+    maximum: 0.05
+
+  # ---- reported (not required): curve fit quality ----
+  - id: power_law_fit_residual
+    required: false
+    metric: curve_max_resid_pct
+    comparison: at_most
+    maximum: 5.0

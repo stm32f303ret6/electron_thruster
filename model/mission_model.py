@@ -25,6 +25,8 @@ WHAT THIS IS NOT (the §9 contract)
 
 LAWS (paper/SCALING_LAWS.md sections in brackets)
   thrust   [1] : F[nN] = c_F * I[mA] * sqrt(KE[eV]),  KE = kappa_KE*(V - phi)
+                 (kappa_KE = 1.0 for a cathode emitting at cathode potential;
+                 the PIC runs measure ~0.806 from their launch plane)
   emission [3] : I_CL = K_CL * V^1.5 (planar scale), real ceiling = r_emit*I_CL
   float    [4] : I_esc = betaA_body * j_the(n,Te) * (1 + chi)^alpha_body,
                  chi = e*phi/kTe,  j_the = e * n * sqrt(kTe / 2*pi*m_e) [A/m^2]
@@ -47,10 +49,10 @@ LAWS (paper/SCALING_LAWS.md sections in brackets)
   The float is a TAX, never a gate: neither 50 V nor 350 V is a design limit.
   Both were exploration placeholders (2026-08) from before the first runs.
   What the model reports instead is where a row leaves the SIMULATED
-  envelope: V above 350 V (gun laws extrapolated), phi above ~100 V (no
-  committed run has equilibrated there), n*sqrt(Te) outside the measured
-  band (collection law extrapolated).  A supply-voltage cap, if the mission
-  has one, is a parameter (--vmax); rows that cannot close under it are
+  envelope: V above 500 V (gun laws extrapolated beyond characterization.500V_slender),
+  phi above ~100 V (no committed run has equilibrated there), n*sqrt(Te) outside
+  the measured band (collection law extrapolated).  A supply-voltage cap, if the
+  mission has one, is a parameter (--vmax); rows that cannot close under it are
   reported as such, not silently clipped.
 
 USAGE
@@ -60,7 +62,9 @@ USAGE
   python mission_model.py --closed-form          # phi << V law + validation tables
   Options: --out DIR (default model/results), --alpha-settled (sensitivity fit),
            --vmax V (supply cap; default none), --vcap V (capability voltage
-           for the duty-cycle closure; default 350, the tested maximum)
+           for the duty-cycle closure; default 500, the tested maximum),
+           --kappa-measured (PIC-measured kappa ~0.806 instead of the
+           launch-corrected 1.0; the pre-2026-11-30 numbers)
 """
 
 from __future__ import annotations
@@ -87,7 +91,10 @@ K_PER_EV = QE / KB        # 11604.5 K per eV
 REPO = Path(__file__).resolve().parent.parent
 CAPSTONE = REPO / "pic_sims" / "ladder" / "capstone"
 CHARACTERIZATION = REPO / "pic_sims" / "characterization"
-COLLECTION_CURVE = REPO / "pic_sims" / "collection_model" / "slender_curve" / "reference_results"
+COLLECTION_ROOT = REPO / "pic_sims" / "collection_model"
+COLLECTION_CURVE = COLLECTION_ROOT / "slender_curve" / "reference_results"
+CAN_15X90_CURVE = COLLECTION_ROOT / "can_15x90_curve" / "reference_results"
+CAN_20X120_CURVE = COLLECTION_ROOT / "can_20x120_curve" / "reference_results"
 
 # ----------------------------------------------------------------------
 # Measured anchors -- the three committed frontier runs (provenance pinned).
@@ -140,6 +147,38 @@ SLENDER_COLLECTION_RUNS = [
                  / "metrics.json"),
 ]
 
+# Scaled closed-cylinder settled collection curves (23 us, 25 me, cell = 1.0 mm)
+# matching the Ø15 x 90 mm (L/r = 12, r/lambda_D = 3.82) and Ø20 x 120 mm
+# (L/r = 12, r/lambda_D = 5.09) mid-wing spacecraft bodies.
+CAN_15X90_COLLECTION_RUNS = [
+    dict(scenario="4p4V",
+         config=CAN_15X90_CURVE / "20261129T072253Z_4p4V_b80b40d8" / "config_used.yaml",
+         metrics=CAN_15X90_CURVE / "20261129T072253Z_4p4V_b80b40d8" / "metrics.json"),
+    dict(scenario="14V",
+         config=CAN_15X90_CURVE / "20261129T084106Z_14V_f9e0fb57" / "config_used.yaml",
+         metrics=CAN_15X90_CURVE / "20261129T084106Z_14V_f9e0fb57" / "metrics.json"),
+    dict(scenario="40V",
+         config=CAN_15X90_CURVE / "20261129T102035Z_40V_1142c71a" / "config_used.yaml",
+         metrics=CAN_15X90_CURVE / "20261129T102035Z_40V_1142c71a" / "metrics.json"),
+]
+
+CAN_20X120_COLLECTION_RUNS = [
+    dict(scenario="4p4V",
+         config=CAN_20X120_CURVE / "20261129T140137Z_4p4V_6f32eff2" / "config_used.yaml",
+         metrics=CAN_20X120_CURVE / "20261129T140137Z_4p4V_6f32eff2" / "metrics.json"),
+    dict(scenario="14V",
+         config=CAN_20X120_CURVE / "20261129T150658Z_14V_103e528c" / "config_used.yaml",
+         metrics=CAN_20X120_CURVE / "20261129T150658Z_14V_103e528c" / "metrics.json"),
+    dict(scenario="40V",
+         config=CAN_20X120_CURVE / "20261129T170548Z_40V_a7f69e08" / "config_used.yaml",
+         metrics=CAN_20X120_CURVE / "20261129T170548Z_40V_a7f69e08" / "metrics.json"),
+]
+
+EXTRA_COLLECTION_CURVES = {
+    "can_15x90": CAN_15X90_COLLECTION_RUNS,
+    "can_20x120": CAN_20X120_COLLECTION_RUNS,
+}
+
 # Full gun-in-can slender runs (800 ns snapshots at 400 me): retained to
 # cross-check thrust closure and display settled vs 800 ns float contrast.
 SLENDER_RUNS = [
@@ -153,12 +192,24 @@ SLENDER_RUNS = [
          metrics=CHARACTERIZATION / "350V_400km_slender" / "reference_results"
                  / "20260817T133815Z_79f4ca11" / "metrics.json",
          phi_settled_V=15.5),
+    dict(stage="characterization.500V_slender",
+         config=CHARACTERIZATION / "500V_slender" / "config.yaml",
+         metrics=CHARACTERIZATION / "500V_slender" / "reference_results"
+                 / "20261130T024224Z_cf5819c3" / "metrics.json",
+         phi_settled_V=37.2),
 ]
 
-# Collection bodies by L/r.  An orbit case uses the calibration of the
-# PIC-measured body its cylinder matches (squat measured at 1.1, slender at
-# 6.1); a shape no committed run has measured is refused, not extrapolated.
+# Collection bodies by (radius_range_m, L/r range).  Because collection boost
+# depends strongly on r/lambda_D as well as L/r, an orbit case must match BOTH
+# radius and aspect ratio of a PIC-measured cylinder; unmeasured radii/shapes
+# are refused rather than silently extrapolated.
 BODY_LR = {"squat": (0.8, 1.4), "slender": (5.0, 7.0)}
+BODY_GEOM = {
+    "squat": ((4.5e-3, 5.5e-3), (0.8, 1.4)),
+    "slender": ((4.5e-3, 5.5e-3), (5.0, 7.0)),
+    "can_15x90": ((7.0e-3, 8.0e-3), (10.0, 14.0)),
+    "can_20x120": ((9.5e-3, 10.5e-3), (10.0, 14.0)),
+}
 
 # Emission geometry (frozen in every capstone config: r_spot 0.5 mm, gap 4.7 mm)
 EMIT_GAP_M = 4.7e-3
@@ -166,11 +217,23 @@ EMIT_R_M = 0.5e-3
 # Measured non-planar emission ratio (SCALING_LAWS §3; held by all three stages)
 R_EMIT = 1.46
 
+# Exhaust-energy fraction for a cathode emitting at cathode potential (2026-11-30).
+# The PIC beam is launched 2 cells above the cathode and skips 18-19 % of V; the
+# skipped potential read from every committed run's own field is the whole measured
+# deficit (kappa_measured ~ 0.806; future_work/launch_deficit_check.py), and
+# characterization.gun_from_rest shows the gun draws its commanded current from rest
+# (0 cathode return at 1.46x and 2.92x planar I_CL).  The launch-corrected value
+# measures 1.00-1.01; 1.0 is the conservative end.  c_F is unchanged: thrust follows
+# sqrt(KE) when only the launch changes (fine-grid anchor, +0.6 % residual).
+# Calibration(launch_corrected=False) / --kappa-measured restores kappa_measured.
+KAPPA_LAUNCH_CORRECTED = 1.0
+
 # Envelope markers -- NOT limits.  They say where a row leaves what the PIC
 # campaign has measured; the physics laws are evaluated beyond them.
 V_FLOOR_V = 100.0         # lowest tested drive; escape collapses below ~100 V in the
                           # can geometry (future_work U-curve), so the search starts here
-V_TESTED_MAX_V = 350.0    # top of the tested voltage envelope (350 V measured 2026-08-17)
+V_TESTED_MAX_V = 500.0    # top of the tested voltage envelope (500 V gun measured 2026-11-30:
+                          # characterization.500V_slender -- 99.33 % escape, kappa -0.09 %, F 86.93 nN)
 PHI_SIM_MAX_V = 100.0     # largest float region any committed run equilibrated in
                           # (66.5 V at 800 ns, 3D 10x); the RZ decks abort above 100 V
 V_GRID_MAX_V = 6000.0     # search ceiling when no --vmax is given (never binds in 2024)
@@ -247,16 +310,22 @@ def i_cl_mA(V):
 class Calibration:
     """All law constants, derived from the committed anchors at import time."""
 
-    def __init__(self, use_settled_phi: bool = False):
+    def __init__(self, use_settled_phi: bool = False, launch_corrected: bool = True):
         self.anchors = [_load_anchor(a) for a in ANCHORS]
         self.use_settled_phi = use_settled_phi
         A = self.anchors
 
-        # Thrust slope c_F and energy fraction kappa_KE (per-anchor, then mean)
+        # Thrust slope c_F and energy fraction kappa_KE (per-anchor, then mean).
+        # kappa_measured is the PIC value (launch 2 cells up); kappa is what the
+        # mission uses: the launch-corrected value unless launch_corrected=False.
+        # Comparisons against the PIC runs themselves must use kappa_measured.
         self.cF_each = [a["F_nN"] / (a["I_mA"] * math.sqrt(a["KE_eV"])) for a in A]
         self.cF = float(np.mean(self.cF_each))
         self.kappa_each = [a["KE_eV"] / (a["V"] - a["phi_V"]) for a in A]
-        self.kappa = float(np.mean(self.kappa_each))
+        self.kappa_measured = float(np.mean(self.kappa_each))
+        self.launch_corrected = launch_corrected
+        self.kappa = (KAPPA_LAUNCH_CORRECTED if launch_corrected
+                      else self.kappa_measured)
 
         # Escape fraction vs V at the measured perveance path (interp inside)
         self.esc_V = np.array([a["V"] for a in A])
@@ -311,6 +380,28 @@ class Calibration:
             for s in self.slender_curve
         ]
 
+        # Additional measured closed-cylinder settled curves (can_15x90, can_20x120)
+        self.extra_curves: dict[str, list[dict]] = {}
+        self.fit_resid_pct_extra: dict[str, np.ndarray] = {}
+        for body_key, run_list in EXTRA_COLLECTION_CURVES.items():
+            if not all(Path(a["metrics"]).is_file() for a in run_list):
+                continue
+            pts = [_load_fixed_bias(a) for a in run_list]
+            for p in pts:
+                if (p["n0"], p["Te_K"]) != (self.n0, self.Te0_K):
+                    raise ValueError(f"{body_key}/{p['scenario']}: plasma row differs")
+            chi_c = np.array([p["bias_V"] / self.kTe0_eV for p in pts])
+            I_c = np.array([p["I_e_A"] for p in pts])
+            x_c, y_c = np.log1p(chi_c), np.log(I_c)
+            a_c, b_c = np.polyfit(x_c, y_c, 1)
+            self.alpha_body[body_key] = float(a_c)
+            self.betaA_body[body_key] = float(math.exp(float(b_c)) / j0)
+            self.chi_range[body_key] = (float(chi_c.min()), float(chi_c.max()))
+            self.extra_curves[body_key] = pts
+            self.fit_resid_pct_extra[body_key] = (
+                100.0 * (np.exp(np.polyval([a_c, b_c], x_c)) - I_c) / I_c
+            )
+
         # Full gun-in-can slender runs (800 ns): compare settled prediction vs snapshot
         self.slender = [_load_anchor(a) for a in SLENDER_RUNS]
         self.phi_pred_slender_gun = [
@@ -360,7 +451,10 @@ class Calibration:
               f"  thrust slope   c_F      = {self.cF:.4f} nN/(mA*sqrt(eV))  "
               f"(per-anchor {', '.join(f'{c:.4f}' for c in self.cF_each)}; ideal 3.372)",
               f"  energy fraction kappa_KE = {self.kappa:.4f}              "
-              f"(per-anchor {', '.join(f'{k:.4f}' for k in self.kappa_each)})",
+              + ("(launch-corrected: cathode emission; "
+                 if self.launch_corrected else "(PIC-measured; ")
+              + f"PIC-measured {self.kappa_measured:.4f}, per-anchor "
+              f"{', '.join(f'{k:.4f}' for k in self.kappa_each)})",
               f"  collection law, squat (800 ns anchors; phi input: {phi_used}):",
               f"    alpha_squat  = {self.alpha:.4f}   (pre-registered winner 0.82 +/- 0.06)",
               f"    beta*A_squat = {self.betaA*1e4:.3f} cm^2  (geometric can ~3.3 cm^2 -> beta~{self.betaA/3.3e-4:.2f})",
@@ -376,7 +470,19 @@ class Calibration:
               f"{', '.join(f'{r:+.2f} %' for r in self.fit_resid_pct_slender)}",
               f"    phi residuals (model - bias): "
               f"{', '.join(f'{r:+.2f} V' for r in self.phi_resid_slender_curve)}",
-              f"    settled prediction at full-gun slender points: {sl_gun_cmp}",
+              f"    settled prediction at full-gun slender points: {sl_gun_cmp}",]
+        for body_key, pts in self.extra_curves.items():
+            a_c = self.alpha_body[body_key]
+            bA_c = self.betaA_body[body_key]
+            A_c = pts[0]["area_m2"]
+            res_c = self.fit_resid_pct_extra[body_key]
+            L += [f"  collection law, {body_key} (settled 23 us, cell=1 mm, 25 me):",
+                  f"    alpha_{body_key}  = {a_c:.4f}",
+                  f"    beta*A_{body_key} = {bA_c*1e4:.3f} cm^2  "
+                  f"(geometric {A_c*1e4:.2f} cm^2 -> beta={bA_c/A_c:.3f})",
+                  f"    current residuals at 4.4 / 14 / 40 V: "
+                  f"{', '.join(f'{r:+.2f} %' for r in res_c)}"]
+        L += [
               f"  emission scale I_CL = {i_cl_mA(1.0)*1e0:.4g} mA * V^1.5;  "
               f"at 100/200/300 V: "
               f"{i_cl_mA(100):.3f} / {i_cl_mA(200):.3f} / {i_cl_mA(300):.3f} mA "
@@ -502,9 +608,9 @@ def capability_nN(cal: Calibration, n_m3, Te_K, V: float = V_TESTED_MAX_V,
 # The closed-form limit (phi << V): the one-equation law of the paper
 # ----------------------------------------------------------------------
 UCURVE = REPO / "future_work" / "ucurve_pic_stages"
-# Committed points the closed-form law is validated against.  The first four
-# are the voltage frontier at fixed I/I_CL = 1.46; the last three are the
-# fixed-thrust (13.65 nN) U-curve stages where escape collapses below ~100 V.
+# Committed points the closed-form law is validated against.  The first five
+# are the voltage frontier at fixed I/I_CL = 1.46 (100-500 V); the last three
+# are the fixed-thrust (13.65 nN) U-curve stages where escape collapses below ~100 V.
 VALIDATION_POINTS = [
     ("capstone.low_power", CHARACTERIZATION / "low_power" / "config.yaml",
      CHARACTERIZATION / "low_power" / "reference_results"
@@ -518,6 +624,9 @@ VALIDATION_POINTS = [
     ("characterization.350V_400km", CHARACTERIZATION / "350V_400km" / "config.yaml",
      CHARACTERIZATION / "350V_400km" / "reference_results"
      / "20260817T055536Z_acf6cf7b" / "metrics.json"),
+    ("characterization.500V_slender", CHARACTERIZATION / "500V_slender" / "config.yaml",
+     CHARACTERIZATION / "500V_slender" / "reference_results"
+     / "20261130T024224Z_cf5819c3" / "metrics.json"),
     ("ucurve.valley_125V", UCURVE / "5_ucurve_valley" / "config.yaml",
      UCURVE / "5_ucurve_valley" / "reference_results"
      / "20260807T212500Z_3b73998e" / "metrics.json"),
@@ -572,6 +681,9 @@ def thrust_per_watt_closed_form(cal: Calibration, V):
 
 def closed_form_report(cal: Calibration) -> str:
     ce, A = c_eff(cal), a_ceiling(cal)
+    # The validation tables compare the law with the PIC runs, whose beams were
+    # launched 2 cells up: they use the PIC-measured kappa, whatever the mission uses.
+    ce_pic = cal.cF * math.sqrt(cal.kappa_measured)
     pts = [_load_point(*t) for t in VALIDATION_POINTS]
     L = ["# The closed-form limit of the mission model",
          "",
@@ -582,17 +694,24 @@ def closed_form_report(cal: Calibration) -> str:
          f"P [mW]   = F [nN] * sqrt(V [V]) / c_eff        c_eff = c_F * sqrt(kappa) = {ce:.4f}",
          f"I_max    = {R_EMIT} * {float(i_cl_mA(1.0)):.4e} * V^1.5 mA   (planar Child-Langmuir scale x measured ratio)",
          f"F_max    = {A:.4e} * V^2 nN                      V_min(F) = sqrt(F / {A:.4e})",
-         f"F/P      = {ce:.3f} / sqrt(V)  uN/W               ({ce/10:.3f} uN/W at 100 V, {ce/math.sqrt(200):.3f} at 200 V, {ce/math.sqrt(300):.3f} at 300 V)",
+         f"F/P      = {ce:.3f} / sqrt(V)  uN/W               ({ce/10:.3f} uN/W at 100 V, {ce/math.sqrt(200):.3f} at 200 V, {ce/math.sqrt(300):.3f} at 300 V, {ce/math.sqrt(500):.3f} at 500 V)",
          "```",
          "",
+         f"kappa = {cal.kappa:.4f} ("
+         + ("launch-corrected, a cathode emitting at cathode potential" if cal.launch_corrected
+            else "PIC-measured") + f"); the PIC runs measure kappa = {cal.kappa_measured:.4f}",
+         f"because their beam is launched 2 cells above the cathode (c_eff = {ce_pic:.4f};",
+         "`future_work/CATHODE_LAUNCH_PLAN.md`).",
+         "",
          "Its only approximation is neglecting the float; the error is the float tax",
-         "V/(V - phi), which grows with voltage. Validation against the committed",
-         "voltage frontier (all gates PASS; provenance in the last column):",
+         "V/(V - phi), which grows with voltage on a fixed body. Validation against the committed",
+         "voltage frontier (100-500 V; provenance in the last column), with the PIC-measured",
+         f"c_eff = {ce_pic:.4f} so that law and runs share the same launch:",
          "",
          "| V | P closed-form (mW) | P measured (mW) | error | float tax V/(V-phi) | source |",
          "|---|---|---|---|---|---|"]
-    for pt in pts[:4]:
-        Pm = float(power_closed_form_mW(cal, pt["F_nN"], pt["V"])); Pmeas = pt["V"] * pt["I_mA"]
+    for pt in pts[:5]:
+        Pm = float(pt["F_nN"] * math.sqrt(pt["V"]) / ce_pic); Pmeas = pt["V"] * pt["I_mA"]
         L.append(f"| {pt['V']:.0f} | {Pm:.1f} | {Pmeas:.1f} | {100*(Pm-Pmeas)/Pmeas:+.1f} % "
                  f"| {pt['V']/(pt['V']-pt['phi_V']):.3f} | `{pt['provenance']}` |")
     L += ["",
@@ -603,7 +722,7 @@ def closed_form_report(cal: Calibration) -> str:
           "| V | escape | F delivered (nN) | P measured (mW) | P closed-form (mW) | ratio | regime |",
           "|---|---|---|---|---|---|---|"]
     for pt in sorted(pts, key=lambda q: q["V"]):
-        Pmeas = pt["V"] * pt["I_mA"]; Pm = float(power_closed_form_mW(cal, pt["F_nN"], pt["V"]))
+        Pmeas = pt["V"] * pt["I_mA"]; Pm = float(pt["F_nN"] * math.sqrt(pt["V"]) / ce_pic)
         esc = 100 * pt["esc"]
         regime = ("validated regime" if esc > 95 else
                   "mild escape loss" if esc > 80 else "escape collapsed, geometry-specific")
@@ -620,15 +739,18 @@ def _pct(x, q):
 
 
 def case_body(csv_path: Path) -> str:
-    """The PIC-measured body whose L/r matches the orbit case's cylinder."""
+    """The PIC-measured body matching BOTH radius and L/r of the orbit case."""
     cfg_path = csv_path.parent / "config_used.yaml"
     cfg = cfg_path.read_text()
     r = _scalar(r"^\s*cylinder_radius_m:\s*([0-9.eE+-]+)", cfg, cfg_path)
     h = _scalar(r"^\s*cylinder_height_m:\s*([0-9.eE+-]+)", cfg, cfg_path)
-    for body, (lo, hi) in BODY_LR.items():
-        if lo <= h / r <= hi:
+    lr = h / r
+    for body, ((r_lo, r_hi), (lr_lo, lr_hi)) in BODY_GEOM.items():
+        if r_lo <= r <= r_hi and lr_lo <= lr <= lr_hi:
             return body
-    raise ValueError(f"{cfg_path}: L/r = {h / r:.2f} matches no PIC-measured body {BODY_LR}")
+    raise ValueError(
+        f"{cfg_path}: r={r*1e3:.2f} mm, L/r={lr:.2f} matches no PIC-measured body {BODY_GEOM}"
+    )
 
 
 def sweep_mission(cal: Calibration, csv_path: Path, out_dir: Path,
@@ -746,6 +868,10 @@ def main(argv=None):
     ap.add_argument("--alpha-settled", action="store_true",
                     help="fit the collection law on settled-extrapolated phi "
                          "instead of the tail-averaged policy values")
+    ap.add_argument("--kappa-measured", action="store_true",
+                    help="use the PIC-measured kappa (~0.806, beam launched 2 cells "
+                         "above the cathode) instead of the launch-corrected 1.0; "
+                         "reproduces the pre-2026-11-30 numbers")
     ap.add_argument("--closed-form", action="store_true",
                     help="print the phi << V law and its validation tables and write "
                          "results/CLOSED_FORM.md")
@@ -758,7 +884,8 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=REPO / "model" / "results")
     args = ap.parse_args(argv)
 
-    cal = Calibration(use_settled_phi=args.alpha_settled)
+    cal = Calibration(use_settled_phi=args.alpha_settled,
+                      launch_corrected=not args.kappa_measured)
     print(cal.report())
     if args.closed_form:
         rep_cf = closed_form_report(cal)

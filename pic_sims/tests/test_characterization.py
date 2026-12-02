@@ -1,11 +1,12 @@
 """Tests for parameter-only RZ characterization spokes.
 
 Enforces the architectural invariant:
-- Every characterization spoke executes ladder/capstone/2_chipsat_thruster's
-  exact simulation and analysis code (no private simulation.py, helpers.py,
-  or analyze.py inside characterization/).
+- Every characterization spoke executes one ladder rung's exact simulation and
+  analysis code -- ladder/capstone/2_chipsat_thruster, or
+  ladder/electron_gun/3_voltage_bracket for the gun-only spoke -- with no
+  private simulation.py, helpers.py, or analyze.py inside characterization/.
 - Every spoke's config.yaml and acceptance.yaml validate strictly against
-  the capstone schema and shared ladder_contract.
+  its code stage's schema and the shared ladder_contract.
 - Capstone's analyze.py works end-to-end on a characterization stage_id
   via --policy and --results-dir.
 """
@@ -41,6 +42,15 @@ def _load_module(name: str, path: Path):
 # Load the canonical capstone helpers (and analyze) from their single home.
 _cap_helpers = _load_module("capstone_helpers_for_char_test",
                             CAPSTONE_DIR / "helpers.py")
+GUN_DIR = PIC_ROOT / "ladder" / "electron_gun" / "3_voltage_bracket"
+_gun_helpers = _load_module("voltage_bracket_helpers_for_char_test",
+                            GUN_DIR / "helpers.py")
+
+SPOKE_CODE_STAGES = {"capstone.floating_body", "emitter.voltage_bracket"}
+CAPSTONE_SPOKE_IDS = tuple(
+    sid for sid in CHARACTERIZATION_STAGE_IDS
+    if STAGE_BY_ID[sid].code_stage == "capstone.floating_body")
+GUN_SPOKE_ID = "characterization.gun_from_rest"
 
 
 # ----------------------------------------------------------------------
@@ -48,10 +58,12 @@ _cap_helpers = _load_module("capstone_helpers_for_char_test",
 # ----------------------------------------------------------------------
 
 def test_characterization_spokes_have_no_private_physics_code():
-    assert len(CHARACTERIZATION_STAGE_IDS) == 8
+    assert len(CHARACTERIZATION_STAGE_IDS) == 12
+    assert len(CAPSTONE_SPOKE_IDS) == 11
     for sid in CHARACTERIZATION_STAGE_IDS:
         stage = STAGE_BY_ID[sid]
-        assert stage.code_stage == "capstone.floating_body", sid
+        assert stage.code_stage in SPOKE_CODE_STAGES, sid
+        assert stage.requires == (stage.code_stage,), sid
         for forbidden in ("simulation.py", "helpers.py", "analyze.py"):
             assert not (stage.path / forbidden).exists(), (
                 f"{sid} must not define private {forbidden}")
@@ -69,7 +81,7 @@ def test_no_unregistered_directories_under_characterization():
 # config + acceptance validation through canonical capstone helpers
 # ----------------------------------------------------------------------
 
-@pytest.mark.parametrize("sid", CHARACTERIZATION_STAGE_IDS)
+@pytest.mark.parametrize("sid", CAPSTONE_SPOKE_IDS)
 def test_spoke_config_and_policy_validate_against_capstone_code(sid, tmp_path):
     stage = STAGE_BY_ID[sid]
     cfg_path = stage.path / "config.yaml"
@@ -115,6 +127,7 @@ def test_slender_spokes_pin_cathode_standoff():
     for sid, v_gap, i_beam in (
         ("characterization.slender_body", 200.0, 0.342e-3),
         ("characterization.350V_400km_slender", 350.0, 0.793e-3),
+        ("characterization.500V_slender", 500.0, 1.355e-3),
     ):
         cfg = _cap_helpers.load_config(
             STAGE_BY_ID[sid].path / "config.yaml", expected_stage_id=None)
@@ -144,6 +157,31 @@ def test_thin_plasma_and_axial_magnetized_spokes():
         expected_stage_id=None)
     assert m1.Bz_T == pytest.approx(3.0e-5)
     assert m10.Bz_T == pytest.approx(3.0e-4)
+
+
+def test_450km_plasma_state_spokes_move_only_the_plasma_row():
+    """Day/night 450 km (2024) medians: slender_body verbatim except the plasma
+    row, with thin_plasma's domain, run length and choke ceiling."""
+    ref = _cap_helpers.load_config(
+        STAGE_BY_ID["characterization.slender_body"].path / "config.yaml",
+        expected_stage_id=None)
+    thin = _cap_helpers.load_config(
+        STAGE_BY_ID["characterization.thin_plasma"].path / "config.yaml",
+        expected_stage_id=None)
+    for sid, n0, te, ti in (
+        ("characterization.slender_450km_day", 1.433e12, 1678.0, 1289.0),
+        ("characterization.slender_450km_night", 5.918e11, 1220.0, 1086.0),
+    ):
+        cfg = _cap_helpers.load_config(STAGE_BY_ID[sid].path / "config.yaml",
+                                       expected_stage_id=None)
+        assert (cfg.n0, cfg.Te_K, cfg.Ti_K) == pytest.approx((n0, te, ti)), sid
+        assert cfg.V_GAP == ref.V_GAP and cfg.i_beam == pytest.approx(ref.i_beam)
+        assert cfg.cathode_standoff == pytest.approx(ref.cathode_standoff)
+        assert cfg.geometry().z_floorb == pytest.approx(ref.geometry().z_floorb)
+        assert cfg.ion_mass_me == pytest.approx(ref.ion_mass_me)
+        assert cfg.rmax_requested == pytest.approx(thin.rmax_requested)
+        assert cfg.t_end == pytest.approx(thin.t_end)
+        assert cfg.nz == ref.nz
 
 
 def test_capstone_analyze_cli_runs_for_characterization_stage(tmp_path, monkeypatch):
@@ -187,3 +225,107 @@ def test_capstone_analyze_cli_runs_for_characterization_stage(tmp_path, monkeypa
     assert proc.returncode == lc.EXIT_ERROR
     assert "stage mismatch" in proc.stderr
 
+
+
+# ----------------------------------------------------------------------
+# gun-only spoke: characterization.gun_from_rest on emitter.voltage_bracket
+# ----------------------------------------------------------------------
+
+def _gun_cfgs():
+    stage = STAGE_BY_ID[GUN_SPOKE_ID]
+    return {s: _gun_helpers.load_config(stage.path / "config.yaml", scenario=s,
+                                        expected_stage_id=None)
+            for s in stage.scenarios}
+
+
+def test_gun_spoke_config_and_policy_validate_against_voltage_bracket_code(tmp_path):
+    stage = STAGE_BY_ID[GUN_SPOKE_ID]
+    assert stage.code_stage == "emitter.voltage_bracket"
+    # The registry's scenario tuple is the config's scenario table, in order.
+    assert tuple(_gun_helpers.scenario_names(stage.path / "config.yaml")) == \
+        stage.scenarios
+    # The parent stage's default loader refuses a foreign stage id: running
+    # its code under another id is an explicit opt-in.
+    with pytest.raises(_gun_helpers.ConfigError):
+        _gun_helpers.load_config(stage.path / "config.yaml",
+                                 scenario=stage.scenarios[0])
+    for name, cfg in _gun_cfgs().items():
+        assert cfg.stage_id == GUN_SPOKE_ID and cfg.scenario == name
+        frozen = cfg.effective_config()
+        rt = tmp_path / f"{name}.yaml"
+        rt.write_text(yaml.safe_dump(frozen, sort_keys=False), encoding="utf-8")
+        again = _gun_helpers.load_config(rt, expected_stage_id=GUN_SPOKE_ID)
+        assert again.effective_config() == frozen
+    pol = lc.load_policy(stage.path / "acceptance.yaml")
+    assert pol.stage_id == GUN_SPOKE_ID
+    suffixes = {"collector_fraction", "anode_fraction", "ke_error_eV",
+                "budget_closure_pct", "cathode_fraction"}
+    for g in pol.gates:
+        scn, _, suffix = g.metric_id.partition("__")
+        assert scn in stage.scenarios and suffix in suffixes, g.metric_id
+
+
+def test_gun_spoke_matches_the_thruster_gun():
+    """Geometry and currents are pinned to the capstone decks, not retyped."""
+    cfgs = _gun_cfgs()
+    anchor = _cap_helpers.load_config(
+        STAGE_BY_ID["capstone.floating_body"].path / "config.yaml")
+    slender = _cap_helpers.load_config(
+        STAGE_BY_ID["characterization.slender_body"].path / "config.yaml",
+        expected_stage_id=None)
+    v500 = _cap_helpers.load_config(
+        STAGE_BY_ID["characterization.500V_slender"].path / "config.yaml",
+        expected_stage_id=None)
+    g = slender.geometry()
+    for cfg in cfgs.values():
+        assert cfg.anode_z_front - cfg.z_min == pytest.approx(g.d_gap)   # 4.7 mm
+        assert cfg.emit_radius == pytest.approx(anchor.emit_radius)       # 0.5 mm
+        assert cfg.hole_radius == pytest.approx(anchor.r_slit)            # 2.0 mm
+        assert cfg.anode_thickness == pytest.approx(anchor.lid_thickness)
+        assert cfg.emit_z - cfg.z_min == pytest.approx(0.05e-3)          # ~from rest
+    a, b, c = (cfgs[s] for s in STAGE_BY_ID[GUN_SPOKE_ID].scenarios)
+    assert (abs(a.v_cathode), a.beam_current) == (anchor.V_GAP,
+                                                  pytest.approx(anchor.i_beam))
+    assert (abs(b.v_cathode), b.beam_current) == (v500.V_GAP,
+                                                  pytest.approx(v500.i_beam))
+    assert c.beam_current == pytest.approx(2.0 * a.beam_current)
+    load = {k: x.beam_current * 1e6 / x.child_langmuir_uA()
+            for k, x in (("A", a), ("B", b), ("C", c))}
+    assert load["A"] == pytest.approx(1.46, abs=0.01)
+    assert load["B"] == pytest.approx(1.46, abs=0.01)
+    assert load["C"] == pytest.approx(2.92, abs=0.02)
+
+
+def test_gun_spoke_policy_wiring_on_synthetic_metrics():
+    """The parent analyzer's per-scenario metric ids satisfy the spoke policy
+    (no bracket metrics for a spoke), and a virtual cathode in A fails it.
+    Run in a subprocess: both rungs name their module ``helpers``."""
+    import json
+    import subprocess
+
+    stage = STAGE_BY_ID[GUN_SPOKE_ID]
+    script = f"""
+import json, sys
+sys.path[:0] = [{str(GUN_DIR)!r}, {str(PIC_ROOT)!r}]
+import analyze, ladder_contract as lc
+order = {list(stage.scenarios)!r}
+def m(coll, cath):
+    return {{"frac": {{"collector": coll, "anode": 1 - coll - cath,
+                      "cathode": cath, "radial": 0.0}},
+            "ke_err": 0.1, "ke_expect": 199.0, "closure": 0.001}}
+pol = lc.load_policy({str(stage.path / "acceptance.yaml")!r})
+out = {{}}
+for label, a_cath in (("ok", 0.0), ("virtual_cathode", 0.2)):
+    meas = {{order[0]: m(0.98 - a_cath, a_cath), order[1]: m(0.98, 0.0),
+             order[2]: m(0.70, 0.25)}}
+    metrics = analyze.build_metrics(order, {{}}, meas, bracket=False)
+    out[label] = [lc.evaluate_gates(metrics, pol).status,
+                  sorted(k for k in metrics if "__" not in k)]
+print(json.dumps(out))
+"""
+    proc = subprocess.run([sys.executable, "-c", script],
+                          capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    out = json.loads(proc.stdout.strip().splitlines()[-1])
+    assert out["ok"] == [lc.V_PASS, []]   # C misses its non-required gates only
+    assert out["virtual_cathode"][0] == lc.V_FAIL

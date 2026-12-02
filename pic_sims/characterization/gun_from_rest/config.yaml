@@ -1,0 +1,67 @@
+# ----------------------------------------------------------------------
+# characterization.gun_from_rest -- parameter-only spoke off
+# emitter.voltage_bracket (ladder/electron_gun/3_voltage_bracket).
+#
+# Question: can the thruster gun draw its commanded current when electrons
+# start (nearly) at rest on the cathode?  The capstone launches its beam 2
+# cells (0.3 mm) above the cathode, where the potential is already ~19 % of
+# V up (future_work/CATHODE_LAUNCH_PLAN.md); that launch both skips energy
+# (kappa = 0.81) and softens the near-cathode space-charge limit.  Here the
+# cathode is the z_min Dirichlet plane and the beam is launched one cell
+# (0.05 mm) above it, i.e. with <= ~1 % of V in hand.
+#
+# Parameter deltas from emitter.voltage_bracket (same code, no new physics):
+#   - accelerating gap 1.9 mm -> 4.7 mm   (the capstone cathode standoff)
+#   - anode thickness 0.2 -> 0.4 mm, hole radius 1.4 -> 2.0 mm
+#                                         (the capstone lid and r_slit)
+#   - domain r_max 2 -> 4 mm, z span 4 -> 7.2 mm (cells stay 0.05 mm)
+#   - currents at the thruster loading, 1.46 x planar I_CL over the 0.5 mm
+#     spot in the 4.7 mm gap (the capstone/characterization commands)
+#   - 10 ns instead of 6 ns (from-rest transit ~2 ns at 200 V)
+#
+# Planar geometry is the conservative case: the capstone's 1.5 mm cathode
+# disk inside the can concentrates the near-cathode field (19 % of V within
+# 0.3 mm vs ~6 % planar), which raises the space-charge limit.
+# ----------------------------------------------------------------------
+stage_id: characterization.gun_from_rest
+geometry:
+  r_max: 4.0e-3          # radial extent [m]            (80 cells, dr = 0.05 mm)
+  z_min: -4.7e-3         # cathode plane [m]
+  z_max: 2.5e-3          # collector plane [m]          (144 cells, dz = 0.05 mm)
+  n_r: 80
+  n_z: 144
+electrodes:
+  v_cathode: -200.0      # overridden per scenario
+  v_collector: 0.0
+  v_anode: 0.0           # holed plate = the can lid at body potential
+anode:
+  z_front: 0.0           # accel gap d = z_front - z_min = 4.7 mm (capstone standoff)
+  thickness: 4.0e-4      # capstone lid thickness (8 axial cells)
+emission:                # disc source one cell (0.05 mm) above the cathode, firing +z
+  radius: 5.0e-4         # capstone emission spot r < 0.5 mm
+  u_th: 7.0e-4           # cold launch (normalized rms momentum), as the parent stage
+scenarios:
+  - name: A_200v_anchor_from_rest
+    v_cathode: -200.0
+    current: 3.42e-4     # capstone anchor command = 1.46 x planar I_CL(200 V, 4.7 mm)
+    hole_radius: 2.0e-3  # capstone lid slit r_slit
+  - name: B_500v_frontier_from_rest
+    v_cathode: -500.0
+    current: 1.355e-3    # characterization.500V_slender command = 1.46 x planar I_CL(500 V)
+    hole_radius: 2.0e-3
+  - name: C_200v_2x_headroom
+    v_cathode: -200.0
+    current: 6.84e-4     # 2 x the anchor = 2.92 x planar I_CL (reported, not required)
+    hole_radius: 2.0e-3
+numerics:
+  time_step: 1.0e-12     # [s]  (v_max*dt ~ 0.28 dz at 500 V, the fastest scenario)
+  max_steps: 10000       # 10 ns total; steady window = last 40 % (6-10 ns)
+  beam_ppc: 128
+  random_seed: 42
+diagnostics:
+  field_period: 100
+  reduced_period: 100
+  scrape_period: 100
+  ke_max_ev: 520.0       # energy-axis ceiling for plots [eV] (500 V beam)
+compute:
+  gpu_arena_bytes: 1000000000

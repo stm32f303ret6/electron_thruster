@@ -1,0 +1,84 @@
+# ----------------------------------------------------------------------
+# Acceptance policy for characterization.500V_slender
+# (slender can, L/r = 6, at 500 V / 1.355 mA).
+#
+# Pre-registered BEFORE launching the production GPU run.
+# No regression anchor exists at 500 V.  The 7 REQUIRED gates are the
+# exact theory-anchored invariants shared with 350V_400km_slender:
+#   - beam escape >= 95 %
+#   - benign-float check phi_body <= 50 V (predicted 26-33 V at 800 ns;
+#     the run's own choke watchdog sits at 100 V)
+#   - steady-state current balance <= 5 %
+#   - momentum sanity bound |F_net|/F_beam <= 1.0
+#   - sheath/plume containment edge_phi_max <= 1.0 V
+#   - scrape-buffer ledger vs openPMD dump consistency <= 2 % (both)
+#
+# The Frontier-scaling check -- does the 500 V drive deliver at least
+# 80.0 nN of beam thrust (pre-registered prediction 84-89 nN, >2x the
+# 350 V slender thrust of 43.33 nN)? -- is a reported, non-required gate;
+# a miss would indicate gun-law departure above 350 V rather than an
+# invalid PIC run.
+#
+# Changing any tolerance requires a new policy_id; every verdict records
+# this file's SHA-256.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: characterization.500V_slender.v1
+stage_id: characterization.500V_slender
+evidence_kind: operating_point_extension
+
+gates:
+  - id: beam_escapes
+    required: true
+    metric: escape_fraction_pct
+    comparison: at_least
+    minimum: 95.0
+
+  # Benign-float check on the 800 ns clock; pre-registered prediction 26-33 V.
+  - id: body_floats_benign
+    required: true
+    metric: phi_body_V
+    comparison: at_most
+    maximum: 50.0
+
+  # The floating equilibrium is a current balance: I_escape == I_amb_e - I_amb_i.
+  - id: steady_current_balance
+    required: true
+    metric: current_balance
+    comparison: at_most
+    maximum: 0.05
+
+  # Momentum sanity: the craft cannot catch more z-momentum than the beam carries.
+  - id: momentum_sanity_bound
+    required: true
+    metric: f_net_over_f_beam
+    comparison: at_most
+    maximum: 1.0
+
+  # Sheath/plume containment (a clipped plume or sheath fakes escape/collection).
+  - id: sheath_and_plume_contained
+    required: true
+    metric: edge_phi_max_V
+    comparison: at_most
+    maximum: 1.0
+
+  # Per-step scrape-buffer ledger vs post-hoc openPMD dumps.
+  - id: scrape_ledger_consistent_with_dumps
+    required: true
+    metric: scrape_charge_consistency
+    comparison: at_most
+    maximum: 0.02
+
+  - id: beam_escape_ledger_consistent_with_dumps
+    required: true
+    metric: scrape_charge_consistency_beam_escape
+    comparison: at_most
+    maximum: 0.02
+
+  # FRONTIER SCALING CHECK (reported, not required): pre-registered thrust
+  # prediction is 84-89 nN (c_F*I*sqrt(kappa*(V-phi)) = 86.3 nN).
+  - id: delivers_500V_frontier_thrust
+    required: false
+    metric: f_beam_nN
+    comparison: at_least
+    minimum: 80.0

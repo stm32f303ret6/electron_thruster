@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "run_id": "20261202T000515Z_14V_34fab7c9",
+  "stage_id": "collection.slender_450km_night_curve",
+  "scenario": "14V",
+  "status": "COMPLETE",
+  "created_at_utc": "2026-12-02T00:05:15Z",
+  "completed_at_utc": "2026-12-02T04:40:16Z",
+  "case_sha256": "34fab7c97f88cf9eed85f39245d4037d3b6ae932fc7810ec689e84ccd4ef3582",
+  "study_sha256": "a8554464620268f3ca5b9b843c1023632cc11126b8d51a874669edb9d3bd70ae",
+  "git_commit": "d20e78de4ee994ad0633dc9264b82e8d968da278",
+  "git_dirty": true,
+  "python_version": "3.12.13",
+  "warpx_version": "26.5",
+  "mpi_ranks": 1,
+  "omp_threads": null,
+  "random_seed": 42,
+  "expected_final_iteration": 400000,
+  "observed_final_iteration": 400000,
+  "artifacts": [
+    {
+      "path": "diags/fields/*.h5",
+      "bytes": 49122592,
+      "files": 41
+    },
+    {
+      "path": "diags/fields_avg/*.h5",
+      "bytes": 49122592,
+      "files": 41
+    },
+    {
+      "path": "diags/ledger.csv",
+      "bytes": 289549,
+      "files": 1
+    },
+    {
+      "path": "diags/census.csv",
+      "bytes": 5037,
+      "files": 1
+    },
+    {
+      "path": "diags/reducedfiles/*.txt",
+      "bytes": 307757,
+      "files": 1
+    }
+  ],
+  "error": null
+}

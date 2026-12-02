@@ -1,0 +1,61 @@
+# ----------------------------------------------------------------------
+# collection.can_15x90_curve -- parameter-only bias sweep on fixed_bias_can
+#
+# Measures settled electron collection I(phi) on the closed 15x90 mm can
+# (D = 15 mm, L = 90 mm, L/r = 12.0, r/lambda_D = 3.82) at +4.4, +14.0,
+# and +40.0 V using 25 me ions (validated mass-independent to 0.48 % in
+# collection.ion_mass_equivalence) and cell = 1.0 mm (lambda_D/cell = 1.97).
+# Executes fixed_bias_can/simulation.py verbatim; committed reference_results/
+# calibrate model/mission_model.py for can_15x90_winged.
+# ----------------------------------------------------------------------
+stage_id: collection.can_15x90_curve
+
+body:
+  radius: 7.5e-3         # [m] outer radius (D = 15.0 mm)
+  half_length: 45.0e-3   # [m] 90.0 mm total length (L/r = 12.0)
+  bias: 14.0             # [V] overridden per scenario below
+
+plasma:                  # capstone "PLASMA_MAX" row
+  n0: 1.627e12           # [m^-3]
+  Te_K: 1318.8           # [K]
+  Ti_K: 936.2            # [K]
+  ion_mass_me: 25.0      # [-]
+
+geometry:
+  r_max: 160.0e-3        # [m] overridden per scenario for measured S <= 0.25
+  z_half: 160.0e-3       # [m]
+  cell: 1.0e-3           # [m] dr = dz (lambda_De / cell = 1.97)
+  mirror: true
+
+numerics:
+  cfl: 0.32
+  ion_crossings: 2.0
+  t_min: 23.0e-6         # [s] ~3 trapping times at nu_ee ~ 1e6 s^-1
+  ppc: 16
+  random_seed: 42
+  initial_fill: empty
+  ee_coulomb_log: 8090
+  ee_ndt: 20
+  ee_correct_energy: true
+
+diagnostics:
+  ledger_period: 200
+  n_field_frames: 40
+  steady_window_frac: 0.3
+
+compute:
+  gpu_arena_bytes: 1500000000
+
+scenarios:
+  - name: 4p4V
+    body: {bias: 4.4}
+    geometry: {r_max: 120.0e-3, z_half: 120.0e-3}
+    numerics: {ion_crossings: 2.0, t_min: 23.0e-6}
+  - name: 14V
+    body: {bias: 14.0}
+    geometry: {r_max: 160.0e-3, z_half: 160.0e-3}
+    numerics: {ion_crossings: 2.0, t_min: 23.0e-6}
+  - name: 40V
+    body: {bias: 40.0}
+    geometry: {r_max: 208.0e-3, z_half: 208.0e-3}
+    numerics: {ion_crossings: 2.0, t_min: 23.0e-6}

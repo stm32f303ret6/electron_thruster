@@ -1,0 +1,52 @@
+% Resumen de una pagina para CATE 2027 (fecha limite: 1 de diciembre de 2026)
+% Enviar como PDF a congreso@aate.org
+% Compilar: pdflatex resumen_cate2027_v3.tex
+% v3: estructura y redaccion de resumen_cate2027_v2.txt, corregida.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Propulsor de electrones para mantenimiento orbital de satélites pequeños en LEO}
+\end{center}
+\vspace{-2pt}
+
+\begin{tabular}{@{}ll@{}}
+\textbf{Autor:} & Ricardo Sebastián Casimiro (ORCID 0009-0008-5188-1326) \\
+\textbf{Institución de pertenencia:} & Independiente (sin afiliación institucional) \\
+\textbf{Dirección postal:} & Salta, Argentina \\
+\textbf{Correo electrónico:} & \href{mailto:rsc9421@gmail.com}{rsc9421@gmail.com} \\
+\textbf{Sesión temática propuesta:} & A) Propulsión y Vehículos Lanzadores \\
+\end{tabular}
+
+\vspace{3pt}
+
+\textbf{Introducción y objetivo.} Este trabajo presenta un nuevo concepto de propulsor eléctrico para compensar el drag atmosférico de satélites pequeños en órbita baja terrestre (LEO) y evalúa su viabilidad mediante simulaciones Particle-In-Cell (PIC) y de misión orbital. El propulsor emite electrones para producir empuje. Los electrones emitidos dejan al satélite cargado positivamente, lo que atrae electrones del plasma ionosférico ambiente; el satélite alcanza un equilibrio en el que la corriente colectada iguala a la emitida, lo que permite un empuje continuo sin tanques ni propelente.
+
+\textbf{Motivación.} Los propulsores iónicos más pequeños disponibles ocupan del orden de 1U y pesan cerca de 1\,kg, porque llevan tanque presurizado, propelente y neutralizador. En un CubeSat 3U eso representa un tercio del volumen, y no caben en satélites aún más pequeños, como PocketQubes, femtosatélites y chipsats. La motivación es simplificar esta parte del sistema para que satélites más pequeños y económicos puedan acceder a propulsión y mantener su órbita.
+
+\textbf{Componentes.} Una fuente de alta tensión (hasta 500\,V), un cátodo emisor de electrones y la propia estructura conductora del satélite, que colecta la corriente del ambiente.
+
+\textbf{Funcionamiento.} La fuente mantiene el cátodo a $-V$ respecto de la estructura del satélite. El cátodo emite electrones que producen empuje; la estructura queda cargada positivamente, recibe electrones del ambiente y la fuente los devuelve al cátodo, que los emite nuevamente. Si $\varphi$ es el potencial de equilibrio de la estructura, los electrones salen con energía $K = e(V-\varphi)$ y el empuje es $F = I_{\mathrm{esc}}\sqrt{2 m_e K}/e$, donde $I_{\mathrm{esc}}$ es la corriente que escapa. Como la energía del haz (77--376\,eV en las simulaciones) supera ampliamente el pozo de potencial de la estructura (4,4--48\,V), los electrones no regresan al satélite: en las simulaciones escapa el 96--99\,\% del haz.
+
+\textbf{Eficiencia.} Emitir iones es unas 200 veces más eficiente que emitir electrones ($\sim 40$ frente a $\sim 0{,}2\,\mu$N/W, por $F/P = 2\eta/v_e$), porque a igual energía una partícula más pesada transporta más cantidad de movimiento. Pero los electrones tienen otra ventaja en satélites pequeños: a 450--550\,km el drag medio sobre el satélite simulado es de 5--20\,nN en máximo solar, y compensarlo con electrones cuesta 20--110\,mW, frente a menos de 1\,mW con iones. A nivel de ingeniería esa diferencia se cubre con un pequeño panel solar, a cambio de un propulsor simple, liviano y compacto, apto para satélites más pequeños que un CubeSat.
+
+\textbf{Metodología.} Simulaciones PIC con WarpX validan el concepto mediante una escalera de 9 etapas axisimétricas: cada etapa valida un componente del propulsor contra la teoría analítica (p.\,ej., la colección térmica coincide dentro del 1\,\%) y fija los parámetros numéricos que luego usa la simulación del propulsor completo. Para la corriente de retorno se construye un modelo de colección ionosférica: el modelo IRI-2020 da la densidad y la temperatura del plasma en una órbita casi ecuatorial a 450\,km, se toman los promedios diurno y nocturno y se corren simulaciones PIC para distintos potenciales $\varphi$ de la estructura. Nueve simulaciones de caracterización varían la tensión de aceleración (100--500\,V) y el largo del satélite. Por último, propagaciones orbitales de un año (TudatPy, posición cada 5\,min, drag NRLMSISE-00) de un satélite pequeño (caso simulado: $\varnothing$10\,$\times$\,30\,mm, 10\,g; inclinación 0,5$^\circ$) a 400--550\,km, cerca del máximo (2024) y del mínimo (2019) solar, calculan el empuje que el propulsor debe entregar en cada instante para cancelar el drag.
+
+\textbf{Resultados.} En PIC, entre 100 y 500\,V el propulsor genera 3,4--87\,nN con 12--678\,mW, escape del haz de 96--99\,\% y eficiencia de chorro de 0,68--0,79. En la simulación de misión, con tensiones de hasta 500\,V, el satélite mantiene su altitud durante el año simulado a 450--550\,km en máximo solar y a 400--550\,km en mínimo; a 400\,km en máximo solar desciende hasta 303\,m durante tormentas y luego recupera la altitud. La potencia media requerida es de 20--110\,mW a 450--550\,km en máximo solar (288\,mW a 400\,km) y de 0,7--23\,mW en mínimo solar.
+
+\vspace{2pt}
+\textbf{Código:} \href{https://github.com/stm32f303ret6/electron_thruster}{github.com/stm32f303ret6/electron\_thruster} \quad|\quad \textbf{DOI:} \href{https://doi.org/10.5281/zenodo.22115923}{10.5281/zenodo.22115923}
+
+\end{document}

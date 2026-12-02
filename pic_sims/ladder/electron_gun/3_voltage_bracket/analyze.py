@@ -30,7 +30,8 @@ sys.path.insert(0, str(_pic_root))
 sys.path.insert(0, str(CASE_DIR))
 
 import ladder_contract as lc  # noqa: E402
-from helpers import STAGE_ID, SPECIES_NAME, load_config, scenario_names  # noqa: E402
+from helpers import (  # noqa: E402
+    SPECIES_NAME, STAGE_ID, ConfigError, load_config, scenario_names)
 
 DEFAULT_CONFIG = CASE_DIR / "config.yaml"
 DEFAULT_POLICY = CASE_DIR / "acceptance.yaml"
@@ -236,7 +237,7 @@ def write_outputs(analysis, order, cfgs, meas):
             ax.add_patch(Rectangle((z0, -rm), tw, rm - rh, color="0.45", zorder=5))
             ax.set_xlabel("z [mm]")
         axs[0].set_ylabel("r [mm] (mirrored)")
-        fig.suptitle(f"voltage_bracket [{name}]: {abs(cfg.v_cathode):.0f} V, "
+        fig.suptitle(f"{cfg.stage_id} [{name}]: {abs(cfg.v_cathode):.0f} V, "
                      f"{cfg.beam_current*1e6:.0f} uA, "
                      f"hole r<{cfg.hole_radius*1e3:.1f} mm")
         fig.tight_layout(); fig.savefig(figs / f"fields_{name}.png", dpi=140)
@@ -256,7 +257,7 @@ def write_outputs(analysis, order, cfgs, meas):
                         f"{cfgs[n].beam_current*1e6:.0f} uA" for n in order],
                        fontsize=8)
     ax.set_ylabel("% of emitted current (steady)")
-    ax.set_title("voltage_bracket: transmission along the voltage axis")
+    ax.set_title(f"{cfgs[order[0]].stage_id}: transmission per scenario")
     ax.legend(fontsize=9); ax.grid(alpha=0.3, axis="y")
     fig.tight_layout(); fig.savefig(figs / "transmission.png", dpi=140)
     plt.close(fig)
@@ -271,13 +272,20 @@ def parse_args(argv=None):
     ap.add_argument("--runs", type=Path, nargs="+", required=True,
                     help="one COMPLETE run directory per scenario")
     ap.add_argument("--policy", type=Path, default=DEFAULT_POLICY)
-    ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG,
-                    help="source study (for the canonical scenario order)")
+    ap.add_argument("--config", type=Path, default=None,
+                    help="source study (for the canonical scenario order); "
+                         "default: this stage's config.yaml for this stage, "
+                         "the --runs order for a parameter-only spoke")
+    ap.add_argument("--results-dir", type=Path, default=RESULTS_ROOT,
+                    help="directory under which results/<cohort>/ is created "
+                         "(parameter-only spokes pass their own)")
     return ap.parse_args(argv)
 
 
-def build_metrics(order, cfgs, meas):
-    """Per-scenario + cross-scenario metrics keyed for the acceptance policy."""
+def build_metrics(order, cfgs, meas, bracket=True):
+    """Per-scenario metrics keyed for the acceptance policy, plus this stage's
+    cross-scenario A/B/C bracket metrics when ``bracket`` (parameter-only
+    spokes gate on the per-scenario metrics only)."""
     metrics: dict[str, lc.Metric] = {}
     for name in order:
         mz = meas[name]
@@ -296,6 +304,8 @@ def build_metrics(order, cfgs, meas):
         metrics[f"{name}__cathode_fraction"] = lc.Metric.measure(
             f"{name}__cathode_fraction", mz["frac"]["cathode"], "-",
             source="scrape/zlo steady current / emitted (space-charge return)")
+    if not bracket:
+        return metrics
     A, B, C = order
     metrics["transmission_spread_A_to_B"] = lc.Metric.measure(
         "transmission_spread_A_to_B",
@@ -324,30 +334,38 @@ def _print_verdict(verdict: lc.Verdict) -> None:
 def main(argv=None) -> int:
     args = parse_args(argv)
     try:
-        order = scenario_names(args.config)  # canonical A, B, C order
-        if len(order) != 3:
+        policy = lc.load_policy(args.policy)
+        # This stage gates its own A/B/C voltage bracket; a parameter-only
+        # characterization spoke executes the same code under its own stage id
+        # (taken from its policy) and gates per-scenario metrics only.
+        is_bracket = policy.stage_id == STAGE_ID
+        cohort = lc.load_complete_runs(args.runs)
+        if args.config is not None:
+            order = scenario_names(args.config)
+        elif is_bracket:
+            order = scenario_names(DEFAULT_CONFIG)  # canonical A, B, C order
+        else:
+            order = [r.scenario for r in cohort]    # the spoke's --runs order
+        if is_bracket and len(order) != 3:
             raise lc.ContractError(
                 f"voltage_bracket expects exactly 3 scenarios, got {order}")
-        cohort = lc.load_complete_runs(args.runs)
-        lc.check_cohort(cohort, stage_id=STAGE_ID, require_scenarios=order)
-        policy = lc.load_policy(args.policy)
-        if policy.stage_id != STAGE_ID:
-            raise lc.ContractError(
-                f"policy stage {policy.stage_id} != {STAGE_ID}")
+        lc.check_cohort(cohort, stage_id=policy.stage_id,
+                        require_scenarios=order)
         by_scn = {r.scenario: r for r in cohort}
-        cfgs = {name: load_config(by_scn[name].dir / "config_used.yaml")
+        cfgs = {name: load_config(by_scn[name].dir / "config_used.yaml",
+                                  expected_stage_id=policy.stage_id)
                 for name in order}
-    except lc.ContractError as exc:
+    except (lc.ContractError, ConfigError) as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return lc.EXIT_ERROR
 
-    analysis = lc.begin_analysis(cohort, policy, results_root=RESULTS_ROOT,
+    analysis = lc.begin_analysis(cohort, policy, results_root=args.results_dir,
                                  analyzer_source=__file__)
     print(f"ANALYSIS_ID={analysis.analysis_id}", flush=True)
     try:
         meas = {name: scenario_measurements(cfgs[name], by_scn[name])
                 for name in order}
-        metrics = build_metrics(order, cfgs, meas)
+        metrics = build_metrics(order, cfgs, meas, bracket=is_bracket)
         verdict = lc.evaluate_gates(metrics, policy)
         lc.write_metrics(analysis, metrics)
         lc.write_verdict(analysis, verdict)

@@ -51,7 +51,7 @@ fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.1, 2.75), gridspec_kw={"width_rati
 
 # (a) free fall vs held -------------------------------------------------------
 FF = {f["case"]: f for f in HOLD["free_fall"]}
-m_g = HOLD["holds"][0]["mass_kg"] * 1e3
+m_g = next(h for h in HOLD["holds"] if h["geometry"] == "slender_can")["mass_kg"] * 1e3
 max_yr = max(((FF[f"slender_can/{a}km_free_fall_2024"]["lifetime_days"] or 1826.0) / 365.25)
              for a in ALTS)
 x_max = max(1.25, np.ceil((max_yr + 0.55) * 2) / 2)

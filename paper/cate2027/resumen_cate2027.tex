@@ -1,0 +1,38 @@
+% Resumen de una pagina para CATE 2027 (fecha limite: 1 de diciembre de 2026)
+% Enviar como PDF a congreso@aate.org
+% Compilar: pdflatex resumen_cate2027.tex
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Propulsor de electrones para satélites pequeños: simulaciones de partículas en celda y mantenimiento de altitud en órbita baja}
+\end{center}
+
+\begin{tabular}{@{}ll@{}}
+\textbf{Autor:} & Ricardo Sebastián Casimiro (ORCID 0009-0008-5188-1326) \\
+\textbf{Institución de pertenencia:} & Independiente (sin afiliación institucional) \\
+\textbf{Dirección postal:} & Salta, Argentina \\
+\textbf{Correo electrónico:} & \href{mailto:stm32f303ret6@gmail.com}{stm32f303ret6@gmail.com} \\
+\textbf{Sesión temática propuesta:} & A) Propulsión y Vehículos Lanzadores \\
+\end{tabular}
+
+\textbf{Objetivo.} La resistencia atmosférica limita la vida orbital de los satélites pequeños, cuyo volumen y potencia restringen el hardware de propulsión. Este trabajo evalúa un concepto de propulsión eléctrica sin propelente almacenado: el satélite emite un haz de electrones y la ionosfera cierra el circuito de corriente.
+
+\textbf{Concepto.} Un cátodo polarizado a $-V$ respecto del cuerpo del satélite emite electrones que se aceleran y salen por una abertura, produciendo empuje de reacción. Cada electrón que escapa deja al cuerpo más positivo, y la superficie conductora del cuerpo recolecta electrones del plasma ambiente hasta que la colección iguala a la emisión. El cuerpo es a la vez el electrodo acelerador y el colector de la corriente de retorno. El sistema consta de un cátodo, una fuente de alta tensión y el cuerpo conductor del satélite.
+
+\textbf{Metodología.} Simulaciones electrostáticas axisimétricas de partículas en celda (PIC, código WarpX) de cuerpos conductores de 10\,mm de diámetro y 5,5 y 30,5\,mm de largo, con potencial del cuerpo autoconsistente, fronteras abiertas y plasma ionosférico reabastecido. Una secuencia de verificación de nueve etapas, desde un cañón de electrones en vacío hasta el dispositivo completo, contrasta emisión, colección y carga del cuerpo con la teoría (la colección térmica coincide dentro del 1\,\%). La ley de colección de la corriente de retorno se calibra con simulaciones dedicadas de cilindro cerrado a polarización fija (4,4--40\,V, asentadas durante 23\,µs), y se verificó que no dependen de la masa iónica entre 25 y 400\,$m_e$. Los resultados se acoplan a propagaciones orbitales de un año (TudatPy, NRLMSISE-00, IRI-2020) para un cuerpo esbelto de 10\,g ($10 \times 30$\,mm) en órbita casi ecuatorial de 400--550\,km, en años cercanos al máximo (2024) y al mínimo (2019) solar.
+
+\textbf{Resultados principales.} Para tensiones de 100--350\,V, las simulaciones predicen 3,4--43\,nN de empuje con potencias de fuente de 12--278\,mW, fracciones de escape del haz de 96--99\,\% y eficiencias eléctrico-a-chorro de 0,68--0,79. Una simulación 3D con el campo geomagnético transversal al haz, a intensidad de vuelo, modifica el empuje en menos de 1\,\%. La potencia media necesaria para mantener la altitud es de 20--110\,mW a 450--550\,km cerca del máximo solar y de 0,7--6,0\,mW cerca del mínimo (23\,mW a 400\,km). Estas potencias suponen emisión al potencial del cátodo; una simulación del mismo cañón con emisión desde el reposo transmite toda su corriente, y también el doble de esa corriente, sin retorno al cátodo por carga espacial. Escalada por área de arrastre a un CubeSat 1U, la estimación de primer orden es de 2,1--4,8\,W a 500--550\,km cerca del máximo solar y de 78--204\,mW cerca del mínimo; la colección a esa escala requiere validación propia.
+
+\textbf{Conclusiones y trabajo en curso.} La arquitectura combina la emisión de electrones con la colección de corriente ambiente en el propio cuerpo del satélite y ofrece una alternativa compacta para misiones con requisitos de empuje de nanonewtons. Las principales preguntas abiertas son la colección en cuerpos de mayor tamaño y la resistencia que ejercen sobre el cuerpo cargado los iones que inciden por la velocidad orbital.
+
+\end{document}

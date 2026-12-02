@@ -1,0 +1,65 @@
+# ----------------------------------------------------------------------
+# collection.slender_450km_day_curve -- parameter-only bias sweep on fixed_bias_can
+#
+# Measures settled electron collection I(phi) on the closed slender can
+# (D = 10 mm, L = 30.5 mm, L/r = 6.1) at +4.4, +14.0, and +40.0 V in the
+# 450 km 2024 day-side median ionosphere (06-18 h local solar time,
+# IRI-2020 along the near-equatorial 0.5 deg TudatPy orbit):
+#   n0 = 1.433e12 m^-3, Te = 1678.0 K (kTe = 144.6 meV), Ti = 1289.0 K
+#   lambda_D = 2.36 mm, r/lambda_D = 2.12 (slender_curve: 1.96 mm, 2.54)
+# Uses 25 me ions (validated mass-independent to 0.48 % in
+# collection.ion_mass_equivalence), cell = 0.5 mm, empty start, 23 us,
+# and ee_coulomb_log = 13183 so nu_ee = 1.00e6 s^-1 matches slender_curve.
+# Executes fixed_bias_can/simulation.py verbatim (zero private code).
+# ----------------------------------------------------------------------
+stage_id: collection.slender_450km_day_curve
+
+body:
+  radius: 5.0e-3         # [m] slender can outer radius (D = 10 mm)
+  half_length: 15.25e-3  # [m] 30.5 mm long (L/r = 6.1)
+  bias: 14.0             # [V] overridden per scenario below
+
+plasma:                  # 450 km 2024 day-side median (06-18 LST)
+  n0: 1.433e12           # [m^-3]
+  Te_K: 1678.0           # [K] (kTe = 144.6 meV)
+  Ti_K: 1289.0           # [K]
+  ion_mass_me: 25.0      # [-]
+
+geometry:
+  r_max: 80.0e-3         # [m] overridden per scenario for S_law <= 0.5
+  z_half: 80.0e-3        # [m]
+  cell: 0.5e-3           # [m] matches slender_curve identically
+  mirror: true
+
+numerics:
+  cfl: 0.32
+  ion_crossings: 2.0
+  t_min: 23.0e-6         # [s] ~3 trapping times at nu_ee = 1.00e6 s^-1
+  ppc: 16
+  random_seed: 42
+  initial_fill: empty
+  ee_coulomb_log: 13183  # scaled from 8090 to hold nu_ee = 1.00e6 s^-1
+  ee_ndt: 20
+  ee_correct_energy: true
+
+diagnostics:
+  ledger_period: 200
+  n_field_frames: 40
+  steady_window_frac: 0.3
+
+compute:
+  gpu_arena_bytes: 1500000000
+
+scenarios:
+  - name: 4p4V
+    body: {bias: 4.4}
+    geometry: {r_max: 48.0e-3, z_half: 48.0e-3}
+    numerics: {ion_crossings: 2.0, t_min: 23.0e-6}
+  - name: 14V
+    body: {bias: 14.0}
+    geometry: {r_max: 80.0e-3, z_half: 80.0e-3}
+    numerics: {ion_crossings: 2.0, t_min: 23.0e-6}
+  - name: 40V
+    body: {bias: 40.0}
+    geometry: {r_max: 128.0e-3, z_half: 128.0e-3}
+    numerics: {ion_crossings: 2.0, t_min: 23.0e-6}

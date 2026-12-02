@@ -1,6 +1,6 @@
 # Thruster characterization: parameter-only spokes off the RZ capstone
 
-The RZ concept-validation ladder ([`../ladder/`](../ladder/README.md)) ends at the 200 V capstone (`capstone.floating_body`). Every folder here is a **parameter-only characterization spoke**: it moves one physics parameter axis (or the explicit 2×2 voltage × geometry corner) while executing the **exact** ladder capstone code ([`../ladder/capstone/2_chipsat_thruster/`](../ladder/capstone/2_chipsat_thruster/)).
+The RZ concept-validation ladder ([`../ladder/`](../ladder/README.md)) ends at the 200 V capstone (`capstone.floating_body`). Every folder here is a **parameter-only characterization spoke**: it moves one physics parameter axis (or the explicit 2×2 voltage × geometry corner) while executing the **exact** code of one ladder rung: the capstone ([`../ladder/capstone/2_chipsat_thruster/`](../ladder/capstone/2_chipsat_thruster/)) for the thruster spokes, and the vacuum gun ([`../ladder/electron_gun/3_voltage_bracket/`](../ladder/electron_gun/3_voltage_bracket/)) for `gun_from_rest`.
 
 No spoke under `characterization/` is permitted to contain private `simulation.py`, `helpers.py`, or `analyze.py` files — enforced by `../run_ladder.py --check` and `../tests/test_characterization.py`. Each folder holds only `config.yaml`, `acceptance.yaml`, `README.md`, optional `viz/`, and committed evidence under `reference_results/`.
 
@@ -13,9 +13,13 @@ Studies requiring genuinely new physics (such as the Cartesian 3D transverse-fie
 | [`350V_400km/`](350V_400km/README.md) | drive voltage 350 V, $I = 0.793$ mA | `characterization.350V_400km` | PASS — φ 48.29 V, F 40.48 nN |
 | [`slender_body/`](slender_body/README.md) | geometry: `z_bot` −30 mm, `cathode_standoff` 4.7 mm ($L/r = 6$) | `characterization.slender_body` | PASS — φ 4.38 V, F 14.22 nN |
 | [`350V_400km_slender/`](350V_400km_slender/README.md) | 350 V + slender geometry (2×2 factorial corner) | `characterization.350V_400km_slender` | PASS — φ 14.00 V, F 43.33 nN (laws compose) |
+| [`500V_slender/`](500V_slender/README.md) | drive voltage 500 V, $I = 1.355$ mA (slender $L/r = 6$) | `characterization.500V_slender` | PASS (policy `v2`, curr. bal. ≤ 5.5 %; `v1` ≤ 5 % FAIL at 5.06 %) — φ 33.67 V, F 86.93 nN, esc 99.33 % |
 | [`thin_plasma/`](thin_plasma/README.md) | density $n_0/3$, `rmax` 40 mm, $t_{\mathrm{end}}$ 2.4 µs | `characterization.thin_plasma` | PASS — φ 42.5 V, F 12.39 nN (law conservative along density) |
+| [`slender_450km_night/`](slender_450km_night/README.md) | slender, plasma row = 450 km 2024 night median ($n_0$ 5.918·10¹¹, Tₑ 1220 K, Tᵢ 1086 K); `rmax` 40 mm, 2.4 µs as `thin_plasma` | `characterization.slender_450km_night` | not run (first attempt stopped at step 4,113, ~21 ns of 2.4 µs; not evidence); pre-registered: settled φ 23–47 V, F 12.6–13.5 nN |
+| [`slender_450km_day/`](slender_450km_day/README.md) | slender, plasma row = 450 km 2024 day median ($n_0$ 1.433·10¹², Tₑ 1678 K, Tᵢ 1289 K); `rmax` 40 mm, 2.4 µs as `thin_plasma` | `characterization.slender_450km_day` | not run; pre-registered: settled φ 12–15 V, F 13.8–14.0 nN |
 | [`magnetized_1x/`](magnetized_1x/README.md) | axial $B_z = 30\ \mu\text{T}$ ($1\times$ LEO) | `characterization.magnetized_1x` | PASS — null: φ 17.2 V, F 13.64 nN |
 | [`magnetized_10x/`](magnetized_10x/README.md) | axial $B_z = 300\ \mu\text{T}$ ($10\times$) | `characterization.magnetized_10x` | PASS — collection tax: φ +33 V, F −11 % |
+| [`gun_from_rest/`](gun_from_rest/README.md) | gun only (`emitter.voltage_bracket` code): 4.7 mm gap, launch 0.05 mm above the cathode, 200 / 500 V at 1.46× planar $I_{CL}$ + a 2× headroom point | `characterization.gun_from_rest` | PASS — 0 cathode return at 1.46× (200 and 500 V) and at 2.92× (2× headroom); collector ≥ 99.99 % |
 
 The `350V_400km_slender` spoke is the one deliberate exception to the one-axis rule: both single-axis legs (`slender_body` at 200 V and `350V_400km` at 350 V) are measured, so together with the anchor it completes a 2×2 voltage × geometry factorial testing that the committed laws compose.
 
@@ -27,7 +31,7 @@ conda activate warpx-cpu-mpich-dev
 # via the root runner (invokes ladder/capstone/2_chipsat_thruster with the spoke's config)
 python ../run_ladder.py --stages characterization.slender_body
 
-# or run all 8 characterization spokes
+# or run all 12 characterization spokes
 python ../run_ladder.py --group characterization
 ```
 

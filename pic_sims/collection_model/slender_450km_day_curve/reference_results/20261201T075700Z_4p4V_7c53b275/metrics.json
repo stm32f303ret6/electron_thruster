@@ -1,0 +1,258 @@
+{
+  "run_id": "20261201T075700Z_4p4V_7c53b275",
+  "stage_id": "collection.slender_450km_day_curve",
+  "scenario": "4p4V",
+  "cohort_analysis": "joint_b1371582/20261201T205739Z_c63287a8",
+  "metrics": [
+    {
+      "id": "electron_current_A",
+      "status": "OK",
+      "value": 0.00016743374698047951,
+      "unit": "A",
+      "uncertainty": 2.490397330222135e-07,
+      "sample_count": null,
+      "window": {
+        "start_s": 1.620411209e-05,
+        "end_s": 2.312444118e-05
+      },
+      "source": "ledger: electrons absorbed on the EB (full body)"
+    },
+    {
+      "id": "ion_current_A",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "A",
+      "uncertainty": 0.0,
+      "sample_count": null,
+      "window": {
+        "start_s": 1.620411209e-05,
+        "end_s": 2.312444118e-05
+      },
+      "source": "ledger: ions absorbed on the EB (full body)"
+    },
+    {
+      "id": "electron_current_over_oml",
+      "status": "OK",
+      "value": 0.3270199819118682,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": {
+        "start_s": 1.620411209e-05,
+        "end_s": 2.312444118e-05
+      },
+      "source": "I_e / I_th(1+chi)"
+    },
+    {
+      "id": "electron_current_over_law800",
+      "status": "OK",
+      "value": 0.6705788102929409,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": {
+        "start_s": 1.620411209e-05,
+        "end_s": 2.312444118e-05
+      },
+      "source": "I_e / the mission model's 800 ns law (beta=0.705, alpha=0.8931)"
+    },
+    {
+      "id": "settle_drift_per_crossing",
+      "status": "OK",
+      "value": 0.00038792801258121613,
+      "unit": "-",
+      "uncertainty": 0.0004489530992425051,
+      "sample_count": null,
+      "window": null,
+      "source": "late OLS slope of I_e x t_cross / I_e (t_cross = r_max/c_s)"
+    },
+    {
+      "id": "settle_drift_per_crossing_abs",
+      "status": "OK",
+      "value": 0.00038792801258121613,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "|settle_drift_per_crossing|"
+    },
+    {
+      "id": "supply_S",
+      "status": "OK",
+      "value": 0.2639366056181545,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": {
+        "start_s": 1.620411209e-05,
+        "end_s": 2.312444118e-05
+      },
+      "source": "I_body(simulated part) / e*Gamma_th*A_injecting_faces"
+    },
+    {
+      "id": "injection_measured_over_analytic",
+      "status": "OK",
+      "value": 1.0010219572074581,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": {
+        "start_s": 1.620411209e-05,
+        "end_s": 2.312444118e-05
+      },
+      "source": "(dN_e/dt + all electron losses) / e*Gamma_th*A_inj"
+    },
+    {
+      "id": "face_x_hi_outflow_over_inflow",
+      "status": "OK",
+      "value": 0.7312917939677284,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": {
+        "start_s": 1.620411209e-05,
+        "end_s": 2.312444118e-05
+      },
+      "source": "electron outflow through x_hi / its injection"
+    },
+    {
+      "id": "face_z_hi_outflow_over_inflow",
+      "status": "OK",
+      "value": 0.7485552189909221,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": {
+        "start_s": 1.620411209e-05,
+        "end_s": 2.312444118e-05
+      },
+      "source": "electron outflow through z_hi / its injection"
+    },
+    {
+      "id": "phi_far_mean_over_kTe",
+      "status": "OK",
+      "value": 0.42735104955173187,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": {
+        "start_s": 1.620411209e-05,
+        "end_s": 2.312444118e-05
+      },
+      "source": "mean phi at (r = r_max/2, z = 0) / (kTe/e)"
+    },
+    {
+      "id": "phi_far_rms_over_kTe",
+      "status": "OK",
+      "value": 0.06958909656462416,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": {
+        "start_s": 1.620411209e-05,
+        "end_s": 2.312444118e-05
+      },
+      "source": "rms phi fluctuation at (r_max/2, 0) / (kTe/e): the ringing"
+    },
+    {
+      "id": "edge_phi_over_kTe",
+      "status": "OK",
+      "value": 0.06794873194867163,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "max |phi| 3 cells inside the open faces / (kTe/e), last 4 averaged frames"
+    },
+    {
+      "id": "far_density_e_over_n0",
+      "status": "OK",
+      "value": 0.8906414455141524,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "volume-weighted n_e in the outer shell / n0"
+    },
+    {
+      "id": "quasineutrality",
+      "status": "OK",
+      "value": 0.0019179810893489946,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "outer-shell |n_e - n_i| / n0"
+    },
+    {
+      "id": "boltzmann_ratio_mean",
+      "status": "OK",
+      "value": 1.012204321569144,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "mean over phi bins (0.25-3 kTi/e) of n_i / (n0 exp(-e phi/kTi))"
+    },
+    {
+      "id": "boltzmann_ratio_maxdev",
+      "status": "OK",
+      "value": 0.0419937857642636,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "max |n_i/(n0 exp(-e phi/kTi)) - 1| over the phi bins"
+    },
+    {
+      "id": "bound_electron_fraction",
+      "status": "OK",
+      "value": 0.019553937711491696,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "census: weight with KE - e*phi < 0 / all electrons, last frame"
+    },
+    {
+      "id": "bound_fraction_in_sheath",
+      "status": "OK",
+      "value": 0.1276511842621506,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "census: bound / all electrons where phi > kTe/e, last frame"
+    },
+    {
+      "id": "bound_fraction_instantaneous",
+      "status": "OK",
+      "value": 0.018207603008222422,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "census against the instantaneous phi (ringing-contaminated)"
+    },
+    {
+      "id": "run_ion_crossings",
+      "status": "OK",
+      "value": 15.365727472356724,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "last ledger time / t_cross"
+    },
+    {
+      "id": "fraction_of_planned_run",
+      "status": "OK",
+      "value": 1.000000000178524,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "last ledger time / planned t_end (1 for a finished run or chain)"
+    }
+  ]
+}

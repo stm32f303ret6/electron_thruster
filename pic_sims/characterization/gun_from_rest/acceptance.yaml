@@ -1,0 +1,93 @@
+# ----------------------------------------------------------------------
+# Acceptance policy for characterization.gun_from_rest
+# (the thruster gun -- 4.7 mm gap, 0.5 mm spot, 2.0 mm slit -- emitting
+# from <= ~1 % of V above the cathode instead of the capstone's ~19 %).
+#
+# Pre-registered on 2026-11-30, BEFORE any run of this spoke.
+#
+# REQUIRED (scenarios A and B, the thruster's own loading 1.46 x planar I_CL):
+#   - collector fraction >= 0.96   (the beam clears the slit; the capstone
+#                                   escape gates use the same floor)
+#   - cathode fraction <= 0.01     (the from-rest test: no virtual cathode,
+#                                   at most 1 % turned back by space charge)
+#   - collector KE conserved within 1.5 eV, particle budget within 0.1 %
+#                                  (the parent stage's numerics checks)
+# REPORTED, NOT REQUIRED (scenario C, 2 x the anchor current, 2.92 x planar):
+#   - collector fraction >= 0.96 and cathode fraction <= 0.01
+#     A miss here measures the headroom, it does not invalidate A/B.
+#   C's numerics checks stay required (they test the run, not the physics).
+#
+# Changing any tolerance requires a new policy_id; every verdict records
+# this file's SHA-256.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: characterization.gun_from_rest.v1
+stage_id: characterization.gun_from_rest
+evidence_kind: operating_point_extension
+gates:
+  - id: A_collector_transmits
+    required: true
+    metric: A_200v_anchor_from_rest__collector_fraction
+    comparison: at_least
+    minimum: 0.96
+  - id: A_no_space_charge_return
+    required: true
+    metric: A_200v_anchor_from_rest__cathode_fraction
+    comparison: at_most
+    maximum: 0.01
+  - id: A_collector_ke_conserved
+    required: true
+    metric: A_200v_anchor_from_rest__ke_error_eV
+    comparison: abs_within
+    target: 0.0
+    tolerance: 1.5
+  - id: A_budget_closure
+    required: true
+    metric: A_200v_anchor_from_rest__budget_closure_pct
+    comparison: abs_within
+    target: 0.0
+    tolerance: 0.1
+  - id: B_collector_transmits
+    required: true
+    metric: B_500v_frontier_from_rest__collector_fraction
+    comparison: at_least
+    minimum: 0.96
+  - id: B_no_space_charge_return
+    required: true
+    metric: B_500v_frontier_from_rest__cathode_fraction
+    comparison: at_most
+    maximum: 0.01
+  - id: B_collector_ke_conserved
+    required: true
+    metric: B_500v_frontier_from_rest__ke_error_eV
+    comparison: abs_within
+    target: 0.0
+    tolerance: 1.5
+  - id: B_budget_closure
+    required: true
+    metric: B_500v_frontier_from_rest__budget_closure_pct
+    comparison: abs_within
+    target: 0.0
+    tolerance: 0.1
+  - id: C_headroom_collector_transmits
+    required: false
+    metric: C_200v_2x_headroom__collector_fraction
+    comparison: at_least
+    minimum: 0.96
+  - id: C_headroom_no_space_charge_return
+    required: false
+    metric: C_200v_2x_headroom__cathode_fraction
+    comparison: at_most
+    maximum: 0.01
+  - id: C_collector_ke_conserved
+    required: true
+    metric: C_200v_2x_headroom__ke_error_eV
+    comparison: abs_within
+    target: 0.0
+    tolerance: 1.5
+  - id: C_budget_closure
+    required: true
+    metric: C_200v_2x_headroom__budget_closure_pct
+    comparison: abs_within
+    target: 0.0
+    tolerance: 0.1

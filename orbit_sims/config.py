@@ -56,6 +56,12 @@ DEFAULTS = {
         "mass_kg": 0.010,
         "cylinder_radius_m": 0.005,
         "cylinder_height_m": 0.030,
+        # Optional edge-on mid-wings (—o—): total exposed span outside cylinder,
+        # chord parallel to flow, and thickness perpendicular to flow.
+        # All 0.0 by default -> byte-identical bare cylinder.
+        "wing_span_m": 0.0,
+        "wing_chord_m": 0.0,
+        "wing_thickness_m": 0.0,
         "cd": 2.2,                    # free-molecular drag coefficient, end-cap ram
         "cr": 1.2,                    # radiation-pressure coefficient
         "sigma_t": 0.9,               # tangential momentum accommodation for parallel
@@ -86,6 +92,13 @@ class Config:
         if s.cylinder_radius_m <= 0.0 or s.cylinder_height_m <= 0.0:
             raise SystemExit(
                 "spacecraft.cylinder_radius_m and cylinder_height_m must both be positive")
+        wing_vals = (s.wing_span_m, s.wing_chord_m, s.wing_thickness_m)
+        if any(v < 0.0 for v in wing_vals):
+            raise SystemExit("spacecraft wing dimensions must be non-negative")
+        if any(v > 0.0 for v in wing_vals) and not all(v > 0.0 for v in wing_vals):
+            raise SystemExit(
+                "spacecraft.wing_span_m, wing_chord_m, and wing_thickness_m must "
+                "all be positive when wings are enabled")
         if s.mass_kg <= 0.0:
             raise SystemExit("spacecraft.mass_kg must be positive")
         if not (0.0 < s.sigma_t <= 1.0):

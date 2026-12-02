@@ -426,24 +426,24 @@ Computed from the committed mission CSVs near solar maximum (2024,
 
 | power demand per m² of S_ref | 400 km | 450 km | 500 km | 550 km |
 |---|---|---|---|---|
-| at 100 V | 1367 W | 643 W | 315 W | 160 W |
+| at 100 V | 1227 W | 577 W | 283 W | 143 W |
 
 | body | skin/S_ref | 450 km | 500 km | 550 km |
 |---|---|---|---|---|
-| Ø10 mm can, squat (measured) | 3.8 | 0.2× | 0.4× | 0.8× |
-| 1U cube, face-on | 5.3 | 0.3× | 0.6× | 1.1× |
-| **Ø10 mm can, slender (measured)** | **10.2** | **0.5×** | **1.1×** | **2.2×** |
-| **3U CubeSat, end-on (10×10×30 cm)** | **10.2** | **0.5×** | **1.1×** | **2.2×** |
-| 6U CubeSat, end-on (10×20×30 cm) | 8.6 | 0.5× | 0.9× | 1.8× |
-| 12U CubeSat, end-on (20×20×30 cm) | 6.7 | 0.4× | 0.7× | 1.4× |
+| Ø10 mm can, squat (measured) | 3.8 | 0.2× | 0.5× | 0.9× |
+| 1U cube, face-on | 5.3 | 0.3× | 0.6× | 1.3× |
+| **Ø10 mm can, slender (measured)** | **10.2** | **0.6×** | **1.2×** | **2.4×** |
+| **3U CubeSat, end-on (10×10×30 cm)** | **10.2** | **0.6×** | **1.2×** | **2.4×** |
+| 6U CubeSat, end-on (10×20×30 cm) | 8.6 | 0.5× | 1.0× | 2.0× |
+| 12U CubeSat, end-on (20×20×30 cm) | 6.7 | 0.4× | 0.8× | 1.6× |
 
 The slender can and the 3U CubeSat return the same margins (computed against
 the example solar supply). The 400 km demand near solar maximum exceeds the
 example supply at every size. In absolute terms a 3U end-on needs
-22 mA / 2.2 W at 550 km, 43 mA / 4.3 W at 500 km and 88 mA / 8.8 W at
-450 km near solar maximum. Near solar minimum (2019) drag is ~15–20× lower:
-scaled from the slender mission cases, a 3U-size body needs ~0.6 W at
-450 km, ~0.2 W at 500 km, and ~85 mW at 550 km.
+20 mA / 2.0 W at 550 km, 39 mA / 3.9 W at 500 km and 79 mA / 7.9 W at
+450 km near solar maximum (κ = 1, a cathode emitting at cathode potential). Near solar minimum (2019) drag is ~15–20× lower:
+scaled from the slender mission cases, a 3U-size body needs ~0.5 W at
+450 km, ~0.2 W at 500 km, and ~75 mW at 550 km.
 
 Mass is the one quantity that is not scale-free. It never enters the demand;
 it sets how fast a craft sinks while thrust falls short of drag

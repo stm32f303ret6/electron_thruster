@@ -35,10 +35,12 @@ The concept paper uses the ideal law only:
 
 ```
 F [nN] = c_F · I [mA] · sqrt(kappa · V [V])
-P [mW] = F · sqrt(V) / c_eff              c_eff = c_F · sqrt(kappa) = 2.934
+P [mW] = F · sqrt(V) / c_eff              c_eff = c_F · sqrt(kappa) = 3.267  (kappa = 1)
 ```
 
-Validated to 4–6 % against the three PIC frontier anchors (100/200/300 V).
+Validated to 4–6 % against the three PIC frontier anchors (100/200/300 V),
+using their own launch (PIC-measured kappa = 0.806, c_eff = 2.934); the
+mission uses kappa = 1 since 2026-11-30 ([`CATHODE_LAUNCH_PLAN.md`](CATHODE_LAUNCH_PLAN.md)).
 See [`model/mission_model.py`](../model/mission_model.py) (`--closed-form`) and
 [`model/README.md`](../model/README.md).
 
@@ -127,6 +129,13 @@ than to a universal electron-gun limit.
    power, collimation (single-gate angular spread is appreciable; double-gate
    collimation is only demonstrated at 20 keV), and downstream space-charge
    limits in ambient plasma.
+7. Mission analysis (2026-12-01), [`mission_analysis/`](mission_analysis/README.md):
+   spacecraft-level design beyond the concept paper. The winged `—o—` can
+   family (spec, 500 V coast-and-recover report, OpenSCAD model), altitude
+   limits below 400 km, size vs shape, Sun geometry (β) and edge-on panel
+   layouts, and an orbit comparison (equatorial, ISS-like, SSO 10:30,
+   dawn–dusk) with drag, plasma, power and supply. Includes the T-shape
+   ChipSat plan and GPU-hour estimates for a thin-plasma collection curve.
 
 ## The adaptive controller (distilled from the 2026-08-08 control review)
 

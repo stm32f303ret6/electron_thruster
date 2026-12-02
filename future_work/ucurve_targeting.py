@@ -66,7 +66,9 @@ def fixed_thrust_point(cal: Calibration, V: float, F_nN: float = F_DEMAND_NN,
 
 
 def main() -> None:
-    cal = Calibration()
+    # Targets PIC runs (launch 2 cells up): the PIC-measured kappa, not the
+    # launch-corrected mission value.
+    cal = Calibration(launch_corrected=False)
     print(f"fixed-thrust targeting at F = {F_DEMAND_NN} nN "
           f"(alpha = {cal.alpha:.4f}, c_F = {cal.cF:.4f}, "
           f"kappa = {cal.kappa:.4f}, betaA = {cal.betaA*1e4:.3f} cm^2)")

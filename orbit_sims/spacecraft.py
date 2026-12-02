@@ -83,26 +83,46 @@ def grazing_cd(sigma_t, T_K, mass_amu, altitude_km):
 
 
 def from_dims(*, radius_m, height_m, mass_kg, cd, cr, altitude_km,
-              sigma_t=0.9, exospheric_T_K=1000.0, mean_mass_amu=16.0):
-    """Build an axially flown cylindrical Spacecraft from primitives."""
+              sigma_t=0.9, exospheric_T_K=1000.0, mean_mass_amu=16.0,
+              wing_span_m=0.0, wing_chord_m=0.0, wing_thickness_m=0.0):
+    """Build an axially flown cylindrical (optionally edge-on winged) Spacecraft.
+
+    When wing_span_m == wing_chord_m == wing_thickness_m == 0.0, reproduces the
+    bare axial cylinder bit-for-bit.  With edge-on mid-wings (—o—), `wing_span_m`
+    is the total exposed span outside the cylinder (left + right wings):
+      - ram area adds W_exp * t_p (thin leading edge at broadside Cd)
+      - parallel area adds 2 * W_exp * L_p (both flat faces at grazing Cd_side;
+        outer wingtip edges +2*t_p*L_p cancel the cylinder wing-root seam).
+    """
     if radius_m <= 0.0 or height_m <= 0.0:
         raise ValueError("cylinder radius and height must both be positive")
     if mass_kg <= 0.0:
         raise ValueError("mass must be positive")
+    wing_vals = (wing_span_m, wing_chord_m, wing_thickness_m)
+    if any(v < 0.0 for v in wing_vals):
+        raise ValueError("wing dimensions must be non-negative")
+    if any(v > 0.0 for v in wing_vals) and not all(v > 0.0 for v in wing_vals):
+        raise ValueError("wing_span_m, wing_chord_m, and wing_thickness_m must all be positive")
 
-    lateral = 2.0 * math.pi * radius_m * height_m
+    lateral_cyl = 2.0 * math.pi * radius_m * height_m
     caps = 2.0 * math.pi * radius_m * radius_m
-    external = lateral + caps
+    wing_parallel = 2.0 * wing_span_m * wing_chord_m
+    wing_ram = wing_span_m * wing_thickness_m
+    lateral = lateral_cyl + wing_parallel
+    external = lateral_cyl + caps + wing_parallel + 2.0 * wing_ram
     cauchy = cauchy_mean_area(external)
 
-    ram = math.pi * radius_m ** 2          # end cap meets the flow head-on
+    ram = math.pi * radius_m ** 2 + wing_ram
     cd_side = grazing_cd(sigma_t, exospheric_T_K, mean_mass_amu, altitude_km)
     s_ref = ram + (cd_side / cd) * lateral
 
     meta = {
-        "shape": "cylinder",
+        "shape": "winged_cylinder" if wing_span_m > 0.0 else "cylinder",
         "cylinder_radius_m": radius_m,
         "cylinder_height_m": height_m,
+        "wing_span_m": wing_span_m,
+        "wing_chord_m": wing_chord_m,
+        "wing_thickness_m": wing_thickness_m,
         "orientation": "axial",
         "sigma_t": sigma_t,
         "cd_side": cd_side,
@@ -125,7 +145,9 @@ def build(cfg):
         radius_m=s.cylinder_radius_m, height_m=s.cylinder_height_m,
         mass_kg=s.mass_kg, cd=s.cd, cr=s.cr,
         altitude_km=cfg.orbit.initial_altitude_km, sigma_t=s.sigma_t,
-        exospheric_T_K=s.exospheric_T_K, mean_mass_amu=s.mean_mass_amu)
+        exospheric_T_K=s.exospheric_T_K, mean_mass_amu=s.mean_mass_amu,
+        wing_span_m=s.wing_span_m, wing_chord_m=s.wing_chord_m,
+        wing_thickness_m=s.wing_thickness_m)
 
 
 def orbital_period_s(cfg, mu=MU_EARTH):

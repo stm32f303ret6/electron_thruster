@@ -1,0 +1,32 @@
+stage_id: characterization.gun_from_rest
+scenario: B_500v_frontier_from_rest
+geometry:
+  r_max: 0.004
+  z_min: -0.0047
+  z_max: 0.0025
+  n_r: 80
+  n_z: 144
+electrodes:
+  v_cathode: -500.0
+  v_collector: 0.0
+  v_anode: 0.0
+anode:
+  z_front: 0.0
+  thickness: 0.0004
+  hole_radius: 0.002
+emission:
+  radius: 0.0005
+  u_th: 0.0007
+  current: 0.001355
+numerics:
+  time_step: 1.0e-12
+  max_steps: 10000
+  beam_ppc: 128
+  random_seed: 42
+diagnostics:
+  field_period: 100
+  reduced_period: 100
+  scrape_period: 100
+  ke_max_ev: 520.0
+compute:
+  gpu_arena_bytes: 1000000000

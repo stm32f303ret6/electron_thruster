@@ -223,7 +223,8 @@ class Config:
 def _build(raw: Mapping[str, Any], scenario: Optional[str],
            beam_current: float, hole_radius: float,
            scenarios: tuple[dict, ...],
-           v_cathode_override: Optional[float] = None) -> Config:
+           v_cathode_override: Optional[float] = None,
+           expected_stage_id: Optional[str] = STAGE_ID) -> Config:
     geo, ele, ano = raw["geometry"], raw["electrodes"], raw["anode"]
     emi, num = raw["emission"], raw["numerics"]
     dia, com = raw["diagnostics"], raw["compute"]
@@ -245,8 +246,9 @@ def _build(raw: Mapping[str, Any], scenario: Optional[str],
         gpu_arena_bytes=_i(com, "gpu_arena_bytes"),
         scenario=scenario, beam_current=beam_current, hole_radius=hole_radius,
         _scenarios=scenarios)
-    if cfg.stage_id != STAGE_ID:
-        raise ConfigError(f"stage_id {cfg.stage_id!r} != expected {STAGE_ID!r}")
+    if expected_stage_id is not None and cfg.stage_id != expected_stage_id:
+        raise ConfigError(
+            f"stage_id {cfg.stage_id!r} != expected {expected_stage_id!r}")
     cfg.validate()
     return cfg
 
@@ -257,11 +259,14 @@ def scenario_names(path: Path | str) -> list[str]:
     return [str(s["name"]) for s in (raw.get("scenarios") or [])]
 
 
-def load_config(path: Path | str, scenario: str | None = None) -> Config:
+def load_config(path: Path | str, scenario: str | None = None,
+                expected_stage_id: str | None = STAGE_ID) -> Config:
     """Load a source study (needs ``scenario``) or a frozen scenario config.
 
     A source study has a ``scenarios`` list and requires ``scenario`` to select
-    one; a frozen ``config_used.yaml`` carries the resolved scenario inline."""
+    one; a frozen ``config_used.yaml`` carries the resolved scenario inline.
+    Pass ``expected_stage_id=None`` to load a parameter-only characterization
+    spoke that executes this stage's code under its own stage id."""
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     if not isinstance(raw, Mapping):
         raise ConfigError(f"config {path} is not a mapping")
@@ -286,7 +291,8 @@ def load_config(path: Path | str, scenario: str | None = None) -> Config:
         sc = next(s for s in table if str(s["name"]) == scenario)
         v_ov = _f(sc, "v_cathode") if "v_cathode" in sc else None
         return _build(raw, scenario, _f(sc, "current"), _f(sc, "hole_radius"),
-                      tuple(table), v_cathode_override=v_ov)
+                      tuple(table), v_cathode_override=v_ov,
+                      expected_stage_id=expected_stage_id)
 
     # frozen effective scenario config
     _check_shared(raw, extra_top={"scenario"})
@@ -299,4 +305,5 @@ def load_config(path: Path | str, scenario: str | None = None) -> Config:
         raise ConfigError(
             f"requested scenario {scenario!r} != frozen {frozen_scn!r}")
     return _build(raw, frozen_scn, _f(raw["emission"], "current"),
-                  _f(raw["anode"], "hole_radius"), ())
+                  _f(raw["anode"], "hole_radius"), (),
+                  expected_stage_id=expected_stage_id)

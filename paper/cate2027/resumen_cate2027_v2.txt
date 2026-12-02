@@ -1,0 +1,25 @@
+Propulsor de electrones para mantenimiento orbital de satélites pequeños en LEO
+
+Autor: Ricardo Sebastián Casimiro (ORCID 0009-0008-5188-1326)
+Institución de pertenencia: Independiente (sin afiliación institucional)
+Dirección postal: Salta, Argentina
+Correo electrónico: stm32f303ret6@gmail.com
+Sesión temática propuesta: A) Propulsión y Vehículos Lanzadores
+
+Introducción. Este trabajo presenta un nuevo concepto de propulsor electrico para pequeños satelites en LEO. Emite electrones para producir un empuje que compenza el drag atmosférico, los electrones emitidos dejan el satelite cargado positivamente, esto atrae electrones del plasma ionosferico ambiente hacia el satelite, volviendolo nuevamente neutro, entonces ahora se pueden seguir emitiendo electrones para generar empuje, hasta que alcanza un equilibrio donde la corriente colectada es igual a la corriente emitida, permitiendo un empuje continuo, sin necesidad de usar tanques ni combustible.
+
+Motivación. Los propulsores iónicos mas pequeños de hoy en dia requieren un volumen de 1U, pesan casi 1kg y cuestan miles de euros, porque llevan tanque presurizado, combustible y neutralizador. Para un cubesat 3U eso represanta el 33% del volumen y peso, y son imposibles de usar para satelites aun mas pequeños, como los cansat, pocketqube y chipsats, entonces la motivacion es innovar en esta seccion para que satelites mas pequeños y baratos puedan acceder a propulsion y puedan mantener su orbita. 
+
+
+Componentes. Una fuente HV de 500V, un catodo para emitir electrones y la propia estructura del satelite para colectar corriente del ambiente. No necesita tanque, propelente, neutralizador, etc.
+
+Funcionamiento. La fuente HV mantiene el cátodo a -500 V respecto a la estructura del satelite. El catodo emite electrones y produce un empuje, la estructura queda cargada positivamente, electrones del ambiente llegan a la estructura del satelite, estos electrons son enviados al catodo mediante la fuente HV, los electrones son emitidos nuevamente. El potencial de la estructura del satelite es φ, el potencial del catodo es V, la energia de los electrones emitidos es K = e(V-φ), por lo tanto el empuje generado es F= (poner ecuacion). Ya que la energia de los electrones emitidos es mayor que corriente que se colecta entonces los electrones no vuelven al satelite (demostradoo por simulacion) 
+
+Emitir iones para generar empuje es 200 veces mas eficiente que emitir electrones, porque su masa es mayor y acelerarlos cuesta lo mismo, pero los electrones tienen otra ventaja cuando se trata de pequeños satelites: el drag en pequeños satelites a 400-550km es de 5-42 nN en maximo solar, compensar este drag usando electrones solo cuesta 20-110 mW, y si usamos iones esto nos costaria en el orden de ~1 mW. A nivel de ingeneria la diferencia de eficiencia se compenza con un pequeño panel solar, y esto nos permite tener un propulsor simple, economico, liviano y pequeño, apto para satelites mas pequeños que un cubesat.
+
+Simulaciones. Simulaciones Particle-In-Cell (PIC) en WarpX validan este concepto mediante 11 etapas, cada etapa valida cada componente del propulsor y se compara con la teoria analitica y tambien se validan los parametros de simulacion, que luego se usaran para demostrar el concepto completo, de esta manera nos aseguramos que la simulacion tiene los parametros correctos. Se construye un modelo de coleccion de corriente ionosferica tomando los parametros caracteristicos de una orbita cerca del ecuador a 450km, se usa el modelo IRI-2020 para obtener parametros de plasma ionosferico como densidad y temperatura de plasma ionosferico, luego se toma el promedio para dia y noche y se corren simulacione pic para diferentes φ y con eso se construye el modelo de collecion de corriente
+
+Tambien hice simulaciones de mision orbital, de un satelite pequeño cerca del ecuador a 450km de altitud, se tomo la posicion del mismo cada 5 minutos y luego se uso un modelo de drag NRLMSISE-00 que nos dice el drag en esa instance. Para que el satelite mantenga la orbita el propulsor de electrones simplemente debe emitir un empuje constante de igual magnitud en direccion contraria. Mediante estas simulaciones orbitales y PIC se demostro que un satelite pequenio puede mantener la orbita durante mas de 1 anio, donde el voltaje de la fuente varia entre 100 y 500V dependiendo de la densidad y temperatura del plasma, el propulsor genera 3,4-87 nN consumiendo una potencia de12-678 mW, escape de 96-99 %. Tambien se realizaron 9 simulaciones PIC de caracterizacion que usan la misma simulacion del concepto completo pero cambiando diferentes parametros, lo que nos muestra como funciona el propulsor para diferentes voltajes de aceleracion, como aumenta la coleccion de corriente aumentando el largo del satelite, etc. 
+
+Código y datos: https://github.com/stm32f303ret6/electron_thruster
+DOI Zenodo: https://doi.org/10.5281/zenodo.22115923

@@ -11,11 +11,12 @@ Four groups share one contract and one runner:
   (``1_boris_numerics`` -> ``2_transverse_thruster``).  Contains genuinely new
   3D physics (transverse B-field, prescribed lid beam, GPU Lorentz-force
   ledger), so it lives inside ``ladder/`` rather than ``characterization/``.
-- ``characterization``: parameter-only thruster-characterization spokes off the
-  RZ capstone (voltage, geometry, plasma density, axial Bz).  Every spoke sets
-  ``code_stage="capstone.floating_body"`` and carries NO private simulation or
-  analysis code -- only ``config.yaml``, ``acceptance.yaml``, ``README.md``,
-  and curated ``reference_results/``.
+- ``characterization``: parameter-only thruster-characterization spokes off a
+  ladder rung (voltage, geometry, plasma density, axial Bz off the RZ capstone;
+  the gun emitting from rest off ``emitter.voltage_bracket``).  Every spoke
+  sets ``code_stage`` to the ladder rung it executes, depends on that rung, and
+  carries NO private simulation or analysis code -- only ``config.yaml``,
+  ``acceptance.yaml``, ``README.md``, and curated ``reference_results/``.
 - ``collection``: settled closed-cylinder current-collection calibration
   (``collection_model/``): ``fixed_bias_can`` owns the RZ closed-cylinder deck,
   and ``ion_mass_equivalence`` and ``slender_curve`` are parameter-only studies
@@ -105,8 +106,8 @@ STAGES: tuple[Stage, ...] = (
           group="ladder_3d"),
 
     # ---- parameter-only RZ characterization spokes ---------------------
-    # Every spoke executes ladder/capstone/2_chipsat_thruster's exact code
-    # with only config.yaml and acceptance.yaml changed (zero new physics).
+    # Every spoke executes one ladder rung's exact code (the capstone, unless
+    # noted) with only config.yaml and acceptance.yaml changed (zero new physics).
     Stage("capstone.high_thrust",
           Path("characterization/high_thrust"),
           requires=("capstone.floating_body",),
@@ -147,6 +148,31 @@ STAGES: tuple[Stage, ...] = (
           requires=("capstone.floating_body",),
           group="characterization",
           code_stage="capstone.floating_body"),
+    Stage("characterization.500V_slender",
+          Path("characterization/500V_slender"),
+          requires=("capstone.floating_body",),
+          group="characterization",
+          code_stage="capstone.floating_body"),
+    Stage("characterization.slender_450km_day",
+          Path("characterization/slender_450km_day"),
+          requires=("capstone.floating_body",),
+          group="characterization",
+          code_stage="capstone.floating_body"),
+    Stage("characterization.slender_450km_night",
+          Path("characterization/slender_450km_night"),
+          requires=("capstone.floating_body",),
+          group="characterization",
+          code_stage="capstone.floating_body"),
+    # Gun-only spoke: executes ladder/electron_gun/3_voltage_bracket's exact
+    # code at the thruster gun's geometry, launching from rest.
+    Stage("characterization.gun_from_rest",
+          Path("characterization/gun_from_rest"),
+          requires=("emitter.voltage_bracket",),
+          scenarios=("A_200v_anchor_from_rest",
+                     "B_500v_frontier_from_rest",
+                     "C_200v_2x_headroom"),
+          group="characterization",
+          code_stage="emitter.voltage_bracket"),
 
     # ---- settled current-collection calibration (collection_model/) ----
     # Dedicated closed-cylinder deck (fixed_bias_can) + two parameter-only
@@ -163,6 +189,34 @@ STAGES: tuple[Stage, ...] = (
           code_stage="collection.fixed_bias_can"),
     Stage("collection.slender_curve",
           Path("collection_model/slender_curve"),
+          requires=("collection.fixed_bias_can",
+                    "collection.ion_mass_equivalence"),
+          scenarios=("4p4V", "14V", "40V"),
+          group="collection",
+          code_stage="collection.fixed_bias_can"),
+    Stage("collection.can_15x90_curve",
+          Path("collection_model/can_15x90_curve"),
+          requires=("collection.fixed_bias_can",
+                    "collection.ion_mass_equivalence"),
+          scenarios=("4p4V", "14V", "40V"),
+          group="collection",
+          code_stage="collection.fixed_bias_can"),
+    Stage("collection.can_20x120_curve",
+          Path("collection_model/can_20x120_curve"),
+          requires=("collection.fixed_bias_can",
+                    "collection.ion_mass_equivalence"),
+          scenarios=("4p4V", "14V", "40V"),
+          group="collection",
+          code_stage="collection.fixed_bias_can"),
+    Stage("collection.slender_450km_day_curve",
+          Path("collection_model/slender_450km_day_curve"),
+          requires=("collection.fixed_bias_can",
+                    "collection.ion_mass_equivalence"),
+          scenarios=("4p4V", "14V", "40V"),
+          group="collection",
+          code_stage="collection.fixed_bias_can"),
+    Stage("collection.slender_450km_night_curve",
+          Path("collection_model/slender_450km_night_curve"),
           requires=("collection.fixed_bias_can",
                     "collection.ion_mass_equivalence"),
           scenarios=("4p4V", "14V", "40V"),

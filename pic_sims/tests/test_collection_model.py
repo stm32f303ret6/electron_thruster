@@ -37,11 +37,18 @@ def test_collection_model_layout_and_parameter_only_invariant():
         "collection.fixed_bias_can",
         "collection.ion_mass_equivalence",
         "collection.slender_curve",
+        "collection.can_15x90_curve",
+        "collection.can_20x120_curve",
+        "collection.slender_450km_day_curve",
+        "collection.slender_450km_night_curve",
     )
     deck = STAGE_BY_ID["collection.fixed_bias_can"]
     assert deck.code_stage is None
 
-    for sid in ("collection.ion_mass_equivalence", "collection.slender_curve"):
+    for sid in ("collection.ion_mass_equivalence", "collection.slender_curve",
+                "collection.can_15x90_curve", "collection.can_20x120_curve",
+                "collection.slender_450km_day_curve",
+                "collection.slender_450km_night_curve"):
         stage = STAGE_BY_ID[sid]
         assert stage.code_stage == "collection.fixed_bias_can", sid
         for forbidden in ("simulation.py", "helpers.py", "analyze.py"):
@@ -98,3 +105,65 @@ def test_slender_curve_scenarios_and_committed_evidence():
     assert len(verdicts) == 3
     for vp in verdicts:
         assert json.loads(vp.read_text())["status"] == lc.V_PASS
+
+
+@pytest.mark.parametrize("sid,exp_r,exp_h", [
+    ("collection.can_15x90_curve", 7.5e-3, 45.0e-3),
+    ("collection.can_20x120_curve", 10.0e-3, 60.0e-3),
+])
+def test_scaled_can_curve_scenarios_validate(sid, exp_r, exp_h):
+    stage = STAGE_BY_ID[sid]
+    pol = lc.load_policy(stage.path / "acceptance.yaml")
+    assert pol.stage_id == stage.id
+    assert pol.evidence_kind == "calibration_curve"
+
+    biases = {}
+    for scn in stage.scenarios:
+        cfg = _deck_helpers.load_config(
+            stage.path / "config.yaml", scenario=scn, expected_stage_id=None)
+        assert cfg.stage_id == stage.id
+        assert cfg.body_radius == pytest.approx(exp_r)
+        assert cfg.body_half_length == pytest.approx(exp_h)
+        assert cfg.ion_mass_me == pytest.approx(25.0)
+        biases[scn] = cfg.bias
+    assert biases == {"4p4V": 4.4, "14V": 14.0, "40V": 40.0}
+
+
+@pytest.mark.parametrize("sid,exp_n0,exp_te,exp_ti", [
+    ("collection.slender_450km_day_curve", 1.433e12, 1678.0, 1289.0),
+    ("collection.slender_450km_night_curve", 5.918e11, 1220.0, 1086.0),
+])
+def test_slender_450km_plasma_curves_validate(sid, exp_n0, exp_te, exp_ti):
+    stage = STAGE_BY_ID[sid]
+    pol = lc.load_policy(stage.path / "acceptance.yaml")
+    assert pol.stage_id == stage.id
+    assert pol.evidence_kind == "calibration_curve"
+
+    biases = {}
+    for scn in stage.scenarios:
+        cfg = _deck_helpers.load_config(
+            stage.path / "config.yaml", scenario=scn, expected_stage_id=None)
+        assert cfg.stage_id == stage.id
+        assert cfg.body_radius == pytest.approx(5.0e-3)
+        assert cfg.body_half_length == pytest.approx(15.25e-3)
+        assert cfg.n0 == pytest.approx(exp_n0)
+        assert cfg.Te_K == pytest.approx(exp_te)
+        assert cfg.Ti_K == pytest.approx(exp_ti)
+        assert cfg.ion_mass_me == pytest.approx(25.0)
+        assert cfg.cell == pytest.approx(0.5e-3)
+        assert cfg.supply_S_law <= 0.52
+        assert cfg.nu_ee == pytest.approx(1.0e6, rel=0.01)
+        biases[scn] = cfg.bias
+    assert biases == {"4p4V": 4.4, "14V": 14.0, "40V": 40.0}
+
+    if sid == "collection.slender_450km_day_curve":
+        joint_v = json.loads(
+            (stage.path / "reference_results" / "joint_b1371582" / "verdict.json").read_text())
+        assert joint_v["status"] == lc.V_PASS
+    elif sid == "collection.slender_450km_night_curve":
+        joint_v = json.loads(
+            (stage.path / "reference_results" / "joint_3c9ad96d" / "verdict.json").read_text())
+        assert joint_v["status"] == lc.V_PASS
+
+
+

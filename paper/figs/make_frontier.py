@@ -16,7 +16,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "model"))
 from mission_model import Calibration, R_EMIT, i_cl_mA, j_the, K_PER_EV
 
-cal = Calibration()
+# The frontier figure compares the law with the PIC runs themselves, whose beams
+# are launched 2 cells above the cathode: use the PIC-measured kappa.
+cal = Calibration(launch_corrected=False)
 A = cal.anchors
 V_m = np.array([a["V"] for a in A])
 F_m = np.array([a["F_nN"] for a in A])

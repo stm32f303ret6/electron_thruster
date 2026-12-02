@@ -48,7 +48,12 @@ def test_config_rejects_lateral_or_rotation_key(tmp_path):
 
 def test_slender_can_cases_cover_400_450_500_550_both_modes_and_epochs():
     geoms = sorted(p.name for p in CASES_DIR.iterdir() if p.is_dir())
-    assert geoms == ["slender_can"]
+    assert geoms == [
+        "can_10x30_winged",
+        "can_15x90_winged",
+        "can_20x120_winged",
+        "slender_can",
+    ]
 
     slender_dir = CASES_DIR / "slender_can"
     expected = {
@@ -66,6 +71,7 @@ def test_slender_can_cases_cover_400_450_500_550_both_modes_and_epochs():
         assert cfg.orbit.inclination_deg == pytest.approx(0.5)
         assert cfg.spacecraft.cylinder_radius_m == pytest.approx(0.005)
         assert cfg.spacecraft.cylinder_height_m == pytest.approx(0.030)
+        assert cfg.spacecraft.wing_span_m == 0.0
         assert cfg.spacecraft.mass_kg == pytest.approx(0.010)
         assert cfg.spacecraft.cd == pytest.approx(2.2)
         if "free_fall" in name:
@@ -74,3 +80,36 @@ def test_slender_can_cases_cover_400_450_500_550_both_modes_and_epochs():
             assert cfg.mission.thruster == "cancel"
         craft = sc_mod.build(cfg)
         assert craft.ram_area_m2 == pytest.approx(math.pi * 0.005 ** 2)
+
+
+def test_winged_midwing_drag_and_48_cases():
+    craft = sc_mod.from_dims(
+        radius_m=0.0075, height_m=0.090, mass_kg=0.0328,
+        cd=2.2, cr=1.2, altitude_km=500.0, sigma_t=0.9,
+        wing_span_m=0.040, wing_chord_m=0.080, wing_thickness_m=0.00045,
+    )
+    ram = math.pi * 0.0075 ** 2 + 0.040 * 0.00045
+    par = 2.0 * math.pi * 0.0075 * 0.090 + 2.0 * 0.040 * 0.080
+    cd_side = sc_mod.grazing_cd(0.9, 1000.0, 16.0, 500.0)
+    assert craft.ram_area_m2 == pytest.approx(ram)
+    assert craft.lateral_area_m2 == pytest.approx(par)
+    assert craft.reference_area_m2 == pytest.approx(ram + (cd_side / 2.2) * par)
+    assert craft.meta["shape"] == "winged_cylinder"
+
+    expected = {
+        f"{alt}km_{mode}_{year}"
+        for alt in (400, 450, 500, 550)
+        for mode in ("station_keeping", "free_fall")
+        for year in ("2024", "2019")
+    }
+    for geom in ("can_10x30_winged", "can_15x90_winged", "can_20x120_winged"):
+        gdir = CASES_DIR / geom
+        actual = {p.name for p in gdir.iterdir() if p.is_dir()}
+        assert actual == expected, geom
+        for name in sorted(actual):
+            cfg = config_mod.load(gdir / name / "inputs" / "config.yaml")
+            assert cfg.spacecraft.wing_span_m > 0.0
+            assert cfg.spacecraft.wing_chord_m > 0.0
+            assert cfg.spacecraft.wing_thickness_m > 0.0
+            c = sc_mod.build(cfg)
+            assert c.reference_area_m2 > c.ram_area_m2

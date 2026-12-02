@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "analysis_id": "20261130T155154Z_38ee27de",
+  "stage_id": "collection.can_20x120_curve",
+  "status": "COMPLETE",
+  "created_at_utc": "2026-11-30T15:51:54Z",
+  "completed_at_utc": "2026-11-30T15:51:55Z",
+  "policy_id": "collection.can_20x120_curve.v2",
+  "policy_sha256": "38ee27de2d62fac8f446f77921b954fab25381f02f64abc51b34594060cebe76",
+  "evidence_kind": "calibration_curve",
+  "members": [
+    {
+      "run_id": "20261129T140137Z_4p4V_6f32eff2",
+      "scenario": "4p4V",
+      "manifest_sha256": "975d18cf42e3ab892d504c610cff974d504262740d77c2032fe4f54540eecae0"
+    },
+    {
+      "run_id": "20261129T150658Z_14V_103e528c",
+      "scenario": "14V",
+      "manifest_sha256": "122b1e8e240bd0c63c9e2b8b1834edd6ac54ffd4840e95f5060c720d1a2f1243"
+    },
+    {
+      "run_id": "20261129T170548Z_40V_a7f69e08",
+      "scenario": "40V",
+      "manifest_sha256": "7382a27236c31c8e06cc5377bfc7ba4605e65d8a50865acef804096974426eea"
+    }
+  ],
+  "analyzer_git_commit": "d20e78de4ee994ad0633dc9264b82e8d968da278",
+  "analyzer_git_dirty": true,
+  "verdict_status": "PASS",
+  "exit_code": 0,
+  "error": null
+}

@@ -1,0 +1,101 @@
+{
+  "20261130T202554Z_A_200v_anchor_from_rest_251e99cc": {
+    "schema_version": 1,
+    "run_id": "20261130T202554Z_A_200v_anchor_from_rest_251e99cc",
+    "stage_id": "characterization.gun_from_rest",
+    "scenario": "A_200v_anchor_from_rest",
+    "status": "COMPLETE",
+    "created_at_utc": "2026-11-30T20:25:54Z",
+    "completed_at_utc": "2026-11-30T20:36:34Z",
+    "case_sha256": "251e99ccca051455c4f861a8641a56caa6db108a3538ea67131db9aa8340770e",
+    "study_sha256": "75108089046a8679e2489845f2e4265c6929faf110ed1284ff075ae46b743c07",
+    "git_commit": "d20e78de4ee994ad0633dc9264b82e8d968da278",
+    "git_dirty": true,
+    "python_version": "3.12.13",
+    "warpx_version": "26.5",
+    "mpi_ranks": 1,
+    "omp_threads": null,
+    "random_seed": 42,
+    "expected_final_iteration": 10000,
+    "observed_final_iteration": 10000,
+    "artifacts": [
+      {
+        "path": "diags/fields/*.h5",
+        "bytes": 54380824,
+        "files": 101
+      },
+      {
+        "path": "diags/reducedfiles/beam_n.txt",
+        "bytes": 11217,
+        "files": 1
+      }
+    ],
+    "error": null
+  },
+  "20261130T203634Z_B_500v_frontier_from_rest_eb74c54b": {
+    "schema_version": 1,
+    "run_id": "20261130T203634Z_B_500v_frontier_from_rest_eb74c54b",
+    "stage_id": "characterization.gun_from_rest",
+    "scenario": "B_500v_frontier_from_rest",
+    "status": "COMPLETE",
+    "created_at_utc": "2026-11-30T20:36:34Z",
+    "completed_at_utc": "2026-11-30T20:47:48Z",
+    "case_sha256": "eb74c54b4c516469ae911fa55f0ea73dc368e880374fdfd61caebd7b6ba872a9",
+    "study_sha256": "75108089046a8679e2489845f2e4265c6929faf110ed1284ff075ae46b743c07",
+    "git_commit": "d20e78de4ee994ad0633dc9264b82e8d968da278",
+    "git_dirty": true,
+    "python_version": "3.12.13",
+    "warpx_version": "26.5",
+    "mpi_ranks": 1,
+    "omp_threads": null,
+    "random_seed": 42,
+    "expected_final_iteration": 10000,
+    "observed_final_iteration": 10000,
+    "artifacts": [
+      {
+        "path": "diags/fields/*.h5",
+        "bytes": 54380824,
+        "files": 101
+      },
+      {
+        "path": "diags/reducedfiles/beam_n.txt",
+        "bytes": 11217,
+        "files": 1
+      }
+    ],
+    "error": null
+  },
+  "20261130T204748Z_C_200v_2x_headroom_cd6bfd99": {
+    "schema_version": 1,
+    "run_id": "20261130T204748Z_C_200v_2x_headroom_cd6bfd99",
+    "stage_id": "characterization.gun_from_rest",
+    "scenario": "C_200v_2x_headroom",
+    "status": "COMPLETE",
+    "created_at_utc": "2026-11-30T20:47:48Z",
+    "completed_at_utc": "2026-11-30T20:59:44Z",
+    "case_sha256": "cd6bfd991809e73b951921449da2d3282935245a04aea986c27f1992356a33f0",
+    "study_sha256": "75108089046a8679e2489845f2e4265c6929faf110ed1284ff075ae46b743c07",
+    "git_commit": "d20e78de4ee994ad0633dc9264b82e8d968da278",
+    "git_dirty": true,
+    "python_version": "3.12.13",
+    "warpx_version": "26.5",
+    "mpi_ranks": 1,
+    "omp_threads": null,
+    "random_seed": 42,
+    "expected_final_iteration": 10000,
+    "observed_final_iteration": 10000,
+    "artifacts": [
+      {
+        "path": "diags/fields/*.h5",
+        "bytes": 54380824,
+        "files": 101
+      },
+      {
+        "path": "diags/reducedfiles/beam_n.txt",
+        "bytes": 11217,
+        "files": 1
+      }
+    ],
+    "error": null
+  }
+}

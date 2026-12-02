@@ -1,0 +1,82 @@
+{
+  "stage_id": "characterization.500V_slender",
+  "policy_id": "characterization.500V_slender.v1",
+  "status": "FAIL",
+  "exit_code": 1,
+  "detail": "1 required gate(s) failed",
+  "gates": [
+    {
+      "id": "beam_escapes",
+      "status": "PASS",
+      "required": true,
+      "metric": "escape_fraction_pct",
+      "comparison": "at_least",
+      "value": 99.32826016260162,
+      "detail": "99.3283 >= 95"
+    },
+    {
+      "id": "body_floats_benign",
+      "status": "PASS",
+      "required": true,
+      "metric": "phi_body_V",
+      "comparison": "at_most",
+      "value": 33.66718109756098,
+      "detail": "33.6672 <= 50"
+    },
+    {
+      "id": "steady_current_balance",
+      "status": "FAIL",
+      "required": true,
+      "metric": "current_balance",
+      "comparison": "at_most",
+      "value": 0.0506389300372795,
+      "detail": "0.0506389 <= 0.05"
+    },
+    {
+      "id": "momentum_sanity_bound",
+      "status": "PASS",
+      "required": true,
+      "metric": "f_net_over_f_beam",
+      "comparison": "at_most",
+      "value": 0.0004382274034087219,
+      "detail": "0.000438227 <= 1"
+    },
+    {
+      "id": "sheath_and_plume_contained",
+      "status": "PASS",
+      "required": true,
+      "metric": "edge_phi_max_V",
+      "comparison": "at_most",
+      "value": 0.21346660100619222,
+      "detail": "0.213467 <= 1"
+    },
+    {
+      "id": "scrape_ledger_consistent_with_dumps",
+      "status": "PASS",
+      "required": true,
+      "metric": "scrape_charge_consistency",
+      "comparison": "at_most",
+      "value": 2.6743102641782737e-10,
+      "detail": "2.67431e-10 <= 0.02"
+    },
+    {
+      "id": "beam_escape_ledger_consistent_with_dumps",
+      "status": "PASS",
+      "required": true,
+      "metric": "scrape_charge_consistency_beam_escape",
+      "comparison": "at_most",
+      "value": 1.8601895643765802e-09,
+      "detail": "1.86019e-09 <= 0.02"
+    },
+    {
+      "id": "delivers_500V_frontier_thrust",
+      "status": "PASS",
+      "required": false,
+      "metric": "f_beam_nN",
+      "comparison": "at_least",
+      "value": 86.93013591463414,
+      "detail": "86.9301 >= 80"
+    }
+  ],
+  "analysis_id": "20261130T133330Z_f5f8a52f"
+}

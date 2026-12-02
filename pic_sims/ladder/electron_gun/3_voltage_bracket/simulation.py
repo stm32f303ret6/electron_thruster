@@ -32,7 +32,7 @@ sys.path.insert(0, str(_pic_root))
 sys.path.insert(0, str(CASE_DIR))             # this stage's helpers.py
 
 import ladder_contract as lc  # noqa: E402
-from helpers import STAGE_ID, SPECIES_NAME, Config, load_config  # noqa: E402
+from helpers import SPECIES_NAME, Config, load_config  # noqa: E402
 
 DEFAULT_CONFIG = CASE_DIR / "config.yaml"
 OUTPUTS_ROOT = CASE_DIR / "outputs"
@@ -169,6 +169,9 @@ def banner(cfg: Config, run: lc.Run) -> None:
 def parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="voltage-bracket gun PIC run")
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    ap.add_argument("--outputs-dir", type=Path, default=OUTPUTS_ROOT,
+                    help="directory under which outputs/<run-id>/ is created "
+                         "(parameter-only spokes pass their own)")
     ap.add_argument("--scenario", required=True,
                     help="scenario name from config.yaml (one per process)")
     return ap.parse_args(argv)
@@ -176,10 +179,14 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 def main(argv=None) -> int:
     args = parse_args(argv)
-    cfg = load_config(args.config, scenario=args.scenario)
+    # expected_stage_id=None: a parameter-only characterization spoke runs this
+    # exact code under its own stage id (its config.yaml carries it).
+    cfg = load_config(args.config, scenario=args.scenario,
+                      expected_stage_id=None)
 
     run = lc.begin_run(
-        run_root=OUTPUTS_ROOT, stage_id=STAGE_ID, config=cfg.effective_config(),
+        run_root=args.outputs_dir, stage_id=cfg.stage_id,
+        config=cfg.effective_config(),
         scenario=cfg.scenario, study_config=cfg.study_config(),
         random_seed=cfg.random_seed, expected_final_iteration=cfg.max_steps,
         source_files=[CASE_DIR / "simulation.py", CASE_DIR / "helpers.py"],

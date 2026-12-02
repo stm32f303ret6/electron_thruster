@@ -1,0 +1,55 @@
+{
+  "stage_id": "collection.can_20x120_curve",
+  "policy_id": "collection.can_20x120_curve.v1",
+  "status": "FAIL",
+  "exit_code": 1,
+  "detail": "1 required gate(s) failed",
+  "gates": [
+    {
+      "id": "members_supply_safe",
+      "status": "PASS",
+      "required": true,
+      "metric": "members_supply_S_max",
+      "comparison": "at_most",
+      "value": 0.1631958975648714,
+      "detail": "0.163196 <= 0.5"
+    },
+    {
+      "id": "members_settled",
+      "status": "FAIL",
+      "required": true,
+      "metric": "members_drift_max",
+      "comparison": "at_most",
+      "value": 0.0657424364586331,
+      "detail": "0.0657424 <= 0.03"
+    },
+    {
+      "id": "members_below_oml_ceiling",
+      "status": "PASS",
+      "required": true,
+      "metric": "members_oml_max",
+      "comparison": "at_most",
+      "value": 0.1547638130560326,
+      "detail": "0.154764 <= 1.05"
+    },
+    {
+      "id": "members_injection_matches_analytic",
+      "status": "PASS",
+      "required": true,
+      "metric": "members_injection_maxdev",
+      "comparison": "at_most",
+      "value": 0.0003255263985455503,
+      "detail": "0.000325526 <= 0.05"
+    },
+    {
+      "id": "power_law_fit_residual",
+      "status": "PASS",
+      "required": false,
+      "metric": "curve_max_resid_pct",
+      "comparison": "at_most",
+      "value": 0.451902714045089,
+      "detail": "0.451903 <= 5"
+    }
+  ],
+  "analysis_id": "20261129T211011Z_aa9c0c47"
+}

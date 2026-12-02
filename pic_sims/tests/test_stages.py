@@ -38,11 +38,12 @@ def test_default_order_is_ladder_group_only():
         [s.id for s in STAGES if s.group == "ladder"]
 
 
-def test_characterization_spokes_depend_only_on_the_anchor():
+def test_characterization_spokes_depend_only_on_their_code_stage():
     for stage in STAGES:
         if stage.group == "characterization":
-            assert stage.requires == ("capstone.floating_body",), stage.id
-            assert stage.code_stage == "capstone.floating_body", stage.id
+            assert stage.code_stage in ("capstone.floating_body",
+                                        "emitter.voltage_bracket"), stage.id
+            assert stage.requires == (stage.code_stage,), stage.id
 
 
 def test_ladder_3d_branch_is_self_contained_inside_ladder():
@@ -69,7 +70,10 @@ def test_topology_detects_cycle(monkeypatch):
 
 def test_declared_scenarios_match_stage_configs():
     for sid in ("emitter.holed_anode", "collection.ion_mass_equivalence",
-                "collection.slender_curve"):
+                "collection.slender_curve", "collection.can_15x90_curve",
+                "collection.can_20x120_curve",
+                "collection.slender_450km_day_curve",
+                "collection.slender_450km_night_curve"):
         stage = STAGE_BY_ID[sid]
         raw = yaml.safe_load((stage.path / "config.yaml").read_text())
         names = tuple(str(s["name"]) for s in raw["scenarios"])
