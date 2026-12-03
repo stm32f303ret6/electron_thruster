@@ -1,0 +1,68 @@
+{
+ "20261203T165350Z_A_50v_2x_floor_corner_03087a72": {
+  "schema_version": 1,
+  "run_id": "20261203T165350Z_A_50v_2x_floor_corner_03087a72",
+  "stage_id": "characterization.gun_floor_ceiling",
+  "scenario": "A_50v_2x_floor_corner",
+  "status": "COMPLETE",
+  "created_at_utc": "2026-12-03T16:53:50Z",
+  "completed_at_utc": "2026-12-03T17:06:48Z",
+  "case_sha256": "03087a72198c59eb1bfaa7b15611e0178157c7b5d5aa0b9c2edbfe2ff631b406",
+  "study_sha256": "92dff1b5fa034cf0613d94ff530d6f7e793046cd9651af19a001bf86e08876a3",
+  "git_commit": "ff1de7a36b1dcd7e053eba282719cfa79742f291",
+  "git_dirty": true,
+  "python_version": "3.12.13",
+  "warpx_version": "26.5",
+  "mpi_ranks": 1,
+  "omp_threads": null,
+  "random_seed": 42,
+  "expected_final_iteration": 10000,
+  "observed_final_iteration": 10000,
+  "artifacts": [
+   {
+    "path": "diags/fields/*.h5",
+    "bytes": 54380824,
+    "files": 101
+   },
+   {
+    "path": "diags/reducedfiles/beam_n.txt",
+    "bytes": 11217,
+    "files": 1
+   }
+  ],
+  "error": null
+ },
+ "20261203T170648Z_B_500v_2x_ceiling_top_50e83229": {
+  "schema_version": 1,
+  "run_id": "20261203T170648Z_B_500v_2x_ceiling_top_50e83229",
+  "stage_id": "characterization.gun_floor_ceiling",
+  "scenario": "B_500v_2x_ceiling_top",
+  "status": "COMPLETE",
+  "created_at_utc": "2026-12-03T17:06:48Z",
+  "completed_at_utc": "2026-12-03T17:15:57Z",
+  "case_sha256": "50e8322947255b42570783148a0c648c80f4aa1c660a06644cceeb514d522823",
+  "study_sha256": "92dff1b5fa034cf0613d94ff530d6f7e793046cd9651af19a001bf86e08876a3",
+  "git_commit": "ff1de7a36b1dcd7e053eba282719cfa79742f291",
+  "git_dirty": true,
+  "python_version": "3.12.13",
+  "warpx_version": "26.5",
+  "mpi_ranks": 1,
+  "omp_threads": null,
+  "random_seed": 42,
+  "expected_final_iteration": 10000,
+  "observed_final_iteration": 10000,
+  "artifacts": [
+   {
+    "path": "diags/fields/*.h5",
+    "bytes": 54380824,
+    "files": 101
+   },
+   {
+    "path": "diags/reducedfiles/beam_n.txt",
+    "bytes": 11217,
+    "files": 1
+   }
+  ],
+  "error": null
+ }
+}

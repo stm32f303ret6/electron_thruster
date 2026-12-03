@@ -3,7 +3,7 @@
 Enforces the architectural invariant:
 - Every characterization spoke executes one ladder rung's exact simulation and
   analysis code -- ladder/capstone/2_chipsat_thruster, or
-  ladder/electron_gun/3_voltage_bracket for the gun-only spoke -- with no
+  ladder/electron_gun/3_voltage_bracket for the gun-only spokes -- with no
   private simulation.py, helpers.py, or analyze.py inside characterization/.
 - Every spoke's config.yaml and acceptance.yaml validate strictly against
   its code stage's schema and the shared ladder_contract.
@@ -51,6 +51,8 @@ CAPSTONE_SPOKE_IDS = tuple(
     sid for sid in CHARACTERIZATION_STAGE_IDS
     if STAGE_BY_ID[sid].code_stage == "capstone.floating_body")
 GUN_SPOKE_ID = "characterization.gun_from_rest"
+FLOOR_SPOKE_ID = "characterization.gun_floor_ceiling"
+GUN_SPOKE_IDS = (GUN_SPOKE_ID, FLOOR_SPOKE_ID)
 
 
 # ----------------------------------------------------------------------
@@ -58,8 +60,9 @@ GUN_SPOKE_ID = "characterization.gun_from_rest"
 # ----------------------------------------------------------------------
 
 def test_characterization_spokes_have_no_private_physics_code():
-    assert len(CHARACTERIZATION_STAGE_IDS) == 12
+    assert len(CHARACTERIZATION_STAGE_IDS) == 13
     assert len(CAPSTONE_SPOKE_IDS) == 11
+    assert set(CHARACTERIZATION_STAGE_IDS) - set(CAPSTONE_SPOKE_IDS) == set(GUN_SPOKE_IDS)
     for sid in CHARACTERIZATION_STAGE_IDS:
         stage = STAGE_BY_ID[sid]
         assert stage.code_stage in SPOKE_CODE_STAGES, sid
@@ -231,15 +234,16 @@ def test_capstone_analyze_cli_runs_for_characterization_stage(tmp_path, monkeypa
 # gun-only spoke: characterization.gun_from_rest on emitter.voltage_bracket
 # ----------------------------------------------------------------------
 
-def _gun_cfgs():
-    stage = STAGE_BY_ID[GUN_SPOKE_ID]
+def _gun_cfgs(sid: str = GUN_SPOKE_ID):
+    stage = STAGE_BY_ID[sid]
     return {s: _gun_helpers.load_config(stage.path / "config.yaml", scenario=s,
                                         expected_stage_id=None)
             for s in stage.scenarios}
 
 
-def test_gun_spoke_config_and_policy_validate_against_voltage_bracket_code(tmp_path):
-    stage = STAGE_BY_ID[GUN_SPOKE_ID]
+@pytest.mark.parametrize("sid", GUN_SPOKE_IDS)
+def test_gun_spoke_config_and_policy_validate_against_voltage_bracket_code(sid, tmp_path):
+    stage = STAGE_BY_ID[sid]
     assert stage.code_stage == "emitter.voltage_bracket"
     # The registry's scenario tuple is the config's scenario table, in order.
     assert tuple(_gun_helpers.scenario_names(stage.path / "config.yaml")) == \
@@ -249,15 +253,15 @@ def test_gun_spoke_config_and_policy_validate_against_voltage_bracket_code(tmp_p
     with pytest.raises(_gun_helpers.ConfigError):
         _gun_helpers.load_config(stage.path / "config.yaml",
                                  scenario=stage.scenarios[0])
-    for name, cfg in _gun_cfgs().items():
-        assert cfg.stage_id == GUN_SPOKE_ID and cfg.scenario == name
+    for name, cfg in _gun_cfgs(sid).items():
+        assert cfg.stage_id == sid and cfg.scenario == name
         frozen = cfg.effective_config()
         rt = tmp_path / f"{name}.yaml"
         rt.write_text(yaml.safe_dump(frozen, sort_keys=False), encoding="utf-8")
-        again = _gun_helpers.load_config(rt, expected_stage_id=GUN_SPOKE_ID)
+        again = _gun_helpers.load_config(rt, expected_stage_id=sid)
         assert again.effective_config() == frozen
     pol = lc.load_policy(stage.path / "acceptance.yaml")
-    assert pol.stage_id == GUN_SPOKE_ID
+    assert pol.stage_id == sid
     suffixes = {"collector_fraction", "anode_fraction", "ke_error_eV",
                 "budget_closure_pct", "cathode_fraction"}
     for g in pol.gates:
@@ -294,6 +298,25 @@ def test_gun_spoke_matches_the_thruster_gun():
     assert load["A"] == pytest.approx(1.46, abs=0.01)
     assert load["B"] == pytest.approx(1.46, abs=0.01)
     assert load["C"] == pytest.approx(2.92, abs=0.02)
+
+
+def test_floor_ceiling_spoke_is_gun_from_rest_with_new_scenarios():
+    """Same deck as gun_from_rest; only the scenario table moves, to twice the
+    commanded ratio (2.92 x planar I_CL) at 50 V and at 500 V."""
+    ref = next(iter(_gun_cfgs(GUN_SPOKE_ID).values())).effective_config()
+    cfgs = _gun_cfgs(FLOOR_SPOKE_ID)
+    for cfg in cfgs.values():
+        eff = cfg.effective_config()
+        per_scenario = {"anode": "hole_radius", "emission": "current"}
+        for key in ("geometry", "anode", "emission", "numerics", "diagnostics", "compute"):
+            drop = per_scenario.get(key)
+            assert {k: v for k, v in eff[key].items() if k != drop} == \
+                {k: v for k, v in ref[key].items() if k != drop}, key
+        assert cfg.hole_radius == pytest.approx(2.0e-3)
+    a, b = (cfgs[s] for s in STAGE_BY_ID[FLOOR_SPOKE_ID].scenarios)
+    assert (abs(a.v_cathode), abs(b.v_cathode)) == (50.0, 500.0)
+    for x in (a, b):
+        assert x.beam_current * 1e6 / x.child_langmuir_uA() == pytest.approx(2.92, abs=0.01)
 
 
 def test_gun_spoke_policy_wiring_on_synthetic_metrics():

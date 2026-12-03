@@ -11,11 +11,12 @@ LAWS
               electron leaving the cathode at rest; all of the beam is taken to
               escape (the PIC runs measure 96-99 %, plus ~1 % divergence and
               energy spread: this law is 2-5 % optimistic on thrust per current).
-  ceiling     I <= K_EMIT * V^1.5              K_EMIT = 1.2115e-4 mA/V^1.5
-              The 1.46 x planar Child-Langmuir ratio the full-device PIC runs
-              were driven at, as one perveance (4.7 mm gap, 0.5 mm spot).  The
-              gun transmits 2.92 x from rest (characterization.gun_from_rest),
-              so this is conservative.
+  ceiling     I <= K_EMIT * V^1.5              K_EMIT = 2.423e-4 mA/V^1.5
+              2.92 x planar Child-Langmuir (4.7 mm gap, 0.5 mm spot), twice the
+              ratio the full-device PIC runs were driven at.  The gun transmits
+              it from rest at 50 V and at 500 V with no cathode return
+              (characterization.gun_floor_ceiling; 2.92 x at 200 V in
+              characterization.gun_from_rest).
   collection  I = betaA * j_the(n, Te) * (1 + chi)^alpha(x)
               chi = e phi / kTe,  x = r / lambda_D,
               alpha(x) = ALPHA0 * (max(x, x_min) / X_REF)^P
@@ -24,7 +25,7 @@ LAWS
               is held out as the test.  Below the thinnest calibrated plasma
               (x_min = 1.60) alpha is held at its x_min value: the measured trend
               would keep raising it, so holding it is the conservative side.
-  operating   per row, the least P = V*I that delivers the thrust, with V >= 100 V
+  operating   per row, the least P = V*I that delivers the thrust, with V >= 50 V
   point       and the ceiling.  Explicit in the current:
                   phi(I) from the collection law,  V(I) = phi + (F / (C I))^2,  P = V I
               scanned on a fine log grid of I: no fixed-point iteration.
@@ -61,9 +62,9 @@ KB = 1.380649e-23
 EPS0 = 8.8541878128e-12
 
 C_THRUST = math.sqrt(2.0 * ME / QE) * 1e6      # 3.3721 nN per (mA sqrt(eV))
-K_EMIT = 1.2115e-4                              # mA / V^1.5
+K_EMIT = 2.423e-4                               # mA / V^1.5: 2.92 x planar (gun_floor_ceiling)
 
-V_FLOOR = 100.0      # escape collapses below ~100 V in the can geometry: the search starts here
+V_FLOOR = 50.0       # lowest supply voltage: the gun transmits 2.92 x planar at 50 V (gun_floor_ceiling)
 V_TESTED = 500.0     # top of the PIC-tested supply voltage: the default cap of the schedule
 I_GRID_MA = np.geomspace(1e-5, 20.0, 4000)     # 0.36 % steps: P resolved to < 0.4 %
 
@@ -331,7 +332,7 @@ def report(col: Collection) -> str:
     tr, te = col.residuals_pct(col.train), col.residuals_pct(col.test)
     L = ["SIMPLIFIED MODEL -- constants",
          f"  thrust     C      = {C_THRUST:.4f} nN/(mA sqrt(eV))   (sqrt(2 m_e/e); kappa = 1, escape = 1)",
-         f"  ceiling    K_EMIT = {K_EMIT:.4e} mA/V^1.5             (1.46 x planar Child-Langmuir)",
+         f"  ceiling    K_EMIT = {K_EMIT:.4e} mA/V^1.5             (2.92 x planar Child-Langmuir)",
          f"  collection alpha(x) = {col.alpha0:.4f} * (max(x, {col.x_min:.2f}) / {X_REF:g})^{col.p:+.4f},"
          f"  betaA = {col.betaA*1e4:.3f} cm^2",
          f"             alpha at night (x {col.x_min:.2f}) {float(col.alpha(col.x_min)):.4f}, "

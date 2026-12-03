@@ -173,6 +173,13 @@ STAGES: tuple[Stage, ...] = (
                      "C_200v_2x_headroom"),
           group="characterization",
           code_stage="emitter.voltage_bracket"),
+    Stage("characterization.gun_floor_ceiling",
+          Path("characterization/gun_floor_ceiling"),
+          requires=("emitter.voltage_bracket",),
+          scenarios=("A_50v_2x_floor_corner",
+                     "B_500v_2x_ceiling_top"),
+          group="characterization",
+          code_stage="emitter.voltage_bracket"),
 
     # ---- settled current-collection calibration (collection_model/) ----
     # Dedicated closed-cylinder deck (fixed_bias_can) + two parameter-only

@@ -9,7 +9,7 @@ Requires only numpy.
 
 ```
 thrust      F = C · I · √(V − φ)                  C = √(2mₑ/e) = 3.3721 nN/(mA·√eV)
-ceiling     I ≤ K · V^1.5                         K = 1.2115·10⁻⁴ mA/V^1.5
+ceiling     I ≤ K · V^1.5                         K = 2.423·10⁻⁴ mA/V^1.5 (2.92× planar I_CL)
 collection  I = βA · j_the(n, Tₑ) · (1 + χ)^α(x)   χ = eφ/kTₑ,  x = r/λ_D
             α(x) = 0.7375 · (max(x, 1.60) / 2)^−0.2195,   βA = 9.237 cm²
 closed form P = F·√V / C = ½·F·v   (φ ≪ V: the jet power)
@@ -17,7 +17,7 @@ schedule    T = drag, never above the 500 V limit; clipped impulse refilled with
 ```
 
 Per orbit row, the operating point is the least beam power `P = V·I` that
-delivers the thrust, with `100 V ≤ V ≤ 500 V` and the ceiling respected. The
+delivers the thrust, with `50 V ≤ V ≤ 500 V` and the ceiling respected. The
 solver uses the current as its free variable: `φ(I)` comes straight from the
 collection law, `V = φ + (F/(C·I))²`, `P = V·I`. One scan over a log grid of
 I gives the optimum, with no fixed-point iteration.
@@ -46,7 +46,7 @@ which cancels drag exactly.
 | fitted thrust slope c_F = 3.2675 (gun runs) | C = √(2mₑ/e), no fit |
 | κ: launch-corrected 1.0 or PIC-measured 0.806 (`--kappa-measured`) | none: KE = e(V − φ) is energy conservation |
 | escape fraction interpolated from 3 runs | all of the beam escapes |
-| ceiling from gap, spot and the 1.46 ratio | one perveance K |
+| ceiling from gap, spot and the 1.46 ratio, floor 100 V | one perveance K at 2.92×, floor 50 V, both measured (`characterization.gun_floor_ceiling`) |
 | squat body fitted on 800 ns snapshots (`--alpha-settled`, settled-φ table) | removed: no mission uses it |
 | slender collection from `slender_curve` at one plasma row, density-band flag | α depends on r/λ_D, fitted on the 450 km day and night curves; `slender_curve` kept as a held-out test |
 | voltage grid × 80 damped fixed-point iterations | explicit in I |
@@ -81,6 +81,11 @@ row (r/λ_D > 2.54) follow the power law downward, which is also conservative.
 - Thrust: all six full gun-in-can runs (100–500 V) give
   c_F / (C · escape) = 0.988–0.992. The ideal law is therefore optimistic by
   the escape loss (1–4 %) plus about 1 % divergence and energy spread.
+- Floor and ceiling: `pic_sims/characterization/gun_floor_ceiling/` runs the
+  thruster gun at 2.92× planar I_CL (K) at 50 V (the floor) and at 500 V (the
+  cap): collector 98.26 % and 99.999 %, no current back to the cathode
+  (8/8 gates). `gun_from_rest` C covers 2.92× at 200 V. The earlier 100 V floor
+  came from gun-in-can runs driven at 8–15× planar, not from low voltage.
 - κ = 1 is not tested here. The evidence is `future_work/CATHODE_LAUNCH_PLAN.md`
   (the launch offset accounts for the whole 0.806 deficit) and
   `pic_sims/characterization/gun_from_rest/` (the gun draws its commanded
@@ -97,15 +102,17 @@ Year-mean beam-supply power for the bare `slender_can`, flown with the 500 V sch
 
 | altitude | 2024 P mean (mW) | `mission_model.py` | 2019 P mean (mW) | `mission_model.py` |
 |---|---|---|---|---|
-| 400 km | 260 | 288 | 19.4 | 22.7 |
-| 450 km | 100 | 110 | 5.37 | 5.96 |
-| 500 km | 41.5 | 45.7 | 1.84 | 1.96 |
-| 550 km | 18.2 | 20.1 | 0.715 | 0.748 |
+| 400 km | 241 | 288 | 18.1 | 22.7 |
+| 450 km | 90.5 | 110 | 4.64 | 5.96 |
+| 500 km | 37.2 | 45.7 | 1.42 | 1.96 |
+| 550 km | 16.2 | 20.1 | 0.529 | 0.748 |
 
-About −4 % comes from the ideal thrust law and the rest from the plasma-aware
-collection law. The largest change, −15 % at 400 km in 2019, is on the
-thin-plasma rows that need high voltage. The schedule changes mean power by
-less than 0.2 % from matching drag with the voltage free.
+Against `mission_model.py` (16–29 % lower), two steps add up:
+
+- **Ideal thrust law and plasma-aware collection law:** −4 to −15 % together (about −4 % of it from the thrust law), the largest on the thin-plasma rows that need high voltage.
+- **50 V floor and 2.92× ceiling:** −7 to −11 % at solar max and −7 to −26 % at solar min, against the earlier 100 V / 1.46×. The largest gains are at 500–550 km in 2019, where the median voltage drops to the 50 V floor.
+
+The schedule changes mean power by less than 0.2 % from matching drag with the voltage free.
 
 The orbit runs are reused unchanged: they hold altitude with an ideal
 drag-cancelling thruster and contain no thruster model.
@@ -113,14 +120,15 @@ drag-cancelling thruster and contain no thruster model.
 ### What the schedule does
 
 Matching drag in every row with the voltage free would need more than 500 V
-on a few rows. Two things cause it: storm drag beyond what 500 V delivers
-(about 100 nN; 119 nN peak at 400 km in 2024), and thin night plasma, where
-the body floats high to collect its return current (400 km in 2019 needs up
-to 1771 V for at most 12.9 nN). The schedule holds every row at or below 500 V:
+on a few rows. The cause is thin night plasma, where the body floats high to
+collect its return current (400 km in 2019 needs up to 1771 V for at most
+12.9 nN). Storm drag no longer outruns the gun: at 400 km in 2024 the 500 V
+limit is 148 nN on the median row, above the 119 nN peak drag. The schedule
+holds every row at or below 500 V:
 
 | altitude, year | rows above 500 V if matched (peak V) | rows clipped | max dip | orbits short |
 |---|---|---|---|---|
-| 400 km, 2024 | 2.98 % (2759) | 1.67 % | 12.5 m | 23 |
+| 400 km, 2024 | 1.82 % (2759) | 0.57 % | 3.0 m | 0 |
 | 450 km, 2024 | 0.11 % (830) | 0.03 % | 0.4 m | 0 |
 | 500 km, 2024 | 0.01 % (642) | < 0.01 % | < 0.1 m | 0 |
 | 550 km, 2024 | 0 (533) | 0 | 0 | 0 |
@@ -133,17 +141,18 @@ Fewer rows are clipped than exceed 500 V when matched: on the rest, 500 V
 still delivers the drag at a higher current, which costs a little more power
 than the higher voltage would have. At 450–550 km the schedule clips at
 most 0.06 % of rows and the altitude moves by under half a metre. At 400 km
-in 2024 the storm days exceed the 500 V limit for whole orbits: 23 orbits run
-at the limit and carry a deficit, the craft sinks by up to 12.5 m and climbs
-back once the storm passes. Peak power there drops from 1133 mW (matched) to
-677 mW, the 500 V ceiling.
+every orbit absorbs its own clipped impulse, so no orbit ends short; the
+altitude swings by up to 3.0 m (2024) within an orbit. Peak power at 400 km in
+2024 drops from 1133 mW (matched) to 899 mW: the ceiling lets 500 V deliver
+the storm drag, where the 1.46× ceiling held it to 677 mW and fell behind
+(23 orbits short, 12.5 m dip).
 
 ## Caveats
 
 - The thrust law ignores the escape and divergence losses (2–5 % optimistic).
 - The rows the cap binds float far above the 40 V (χ ≤ 380) of the
-  calibration runs: at 400 km, 97–100 % of the rows held at 500 V are beyond
-  χ = 380, with median φ of 156 V (2024) and 301 V (2019). The 500 V limit,
+  calibration runs: at 400 km, all of the rows held at 500 V (0.7 % in 2024,
+  2.3 % in 2019) are beyond χ = 380, with median φ of about 300 V. The 500 V limit,
   the clipped rows and the dips rest on the collection law extrapolated in
   χ. A +100 V point on the day and night curves (already planned in the
   night-curve README) would test this directly.

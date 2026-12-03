@@ -25,11 +25,11 @@ def test_thrust_constant_is_the_electron_momentum_energy_relation():
     assert S.C_THRUST == pytest.approx(3.3721, abs=1e-4)
 
 
-def test_ceiling_is_146_times_planar_child_langmuir_over_the_emission_spot():
+def test_ceiling_is_292_times_planar_child_langmuir_over_the_emission_spot():
     gap, spot = 4.7e-3, 0.5e-3
     planar_mA = ((4.0 / 9.0) * S.EPS0 * math.sqrt(2.0 * S.QE / S.ME) / gap**2
                  * math.pi * spot**2 * 1e3)
-    assert S.K_EMIT == pytest.approx(1.46 * planar_mA, rel=1e-4)
+    assert S.K_EMIT == pytest.approx(2.92 * planar_mA, rel=1e-3)
 
 
 def test_closed_form_is_half_thrust_times_exhaust_speed():

@@ -1,0 +1,69 @@
+# ----------------------------------------------------------------------
+# Acceptance policy for characterization.gun_floor_ceiling
+# (the thruster gun -- 4.7 mm gap, 0.5 mm spot, 2.0 mm slit -- at 2.92 x
+# planar I_CL, twice the commanded ratio, at 50 V and at 500 V).
+#
+# Recorded on 2026-12-03, BEFORE any run of this spoke.  Not blind: the two
+# points were chosen from an exploratory pass on a private copy of this deck
+# (deleted; summarized in README.md), which put A at ~98 % collector.
+#
+# REQUIRED (both scenarios):
+#   - collector fraction >= 0.96   (the beam clears the slit; the gate the
+#                                   capstone escape and gun_from_rest use)
+#   - cathode fraction <= 0.01     (no virtual cathode: at most 1 % turned
+#                                   back by space charge)
+#   - collector KE conserved within 1.5 eV, particle budget within 0.1 %
+#                                  (the parent stage's numerics checks)
+#
+# Changing any tolerance requires a new policy_id; every verdict records
+# this file's SHA-256.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: characterization.gun_floor_ceiling.v1
+stage_id: characterization.gun_floor_ceiling
+evidence_kind: operating_point_extension
+gates:
+  - id: A_collector_transmits
+    required: true
+    metric: A_50v_2x_floor_corner__collector_fraction
+    comparison: at_least
+    minimum: 0.96
+  - id: A_no_space_charge_return
+    required: true
+    metric: A_50v_2x_floor_corner__cathode_fraction
+    comparison: at_most
+    maximum: 0.01
+  - id: A_collector_ke_conserved
+    required: true
+    metric: A_50v_2x_floor_corner__ke_error_eV
+    comparison: abs_within
+    target: 0.0
+    tolerance: 1.5
+  - id: A_budget_closure
+    required: true
+    metric: A_50v_2x_floor_corner__budget_closure_pct
+    comparison: abs_within
+    target: 0.0
+    tolerance: 0.1
+  - id: B_collector_transmits
+    required: true
+    metric: B_500v_2x_ceiling_top__collector_fraction
+    comparison: at_least
+    minimum: 0.96
+  - id: B_no_space_charge_return
+    required: true
+    metric: B_500v_2x_ceiling_top__cathode_fraction
+    comparison: at_most
+    maximum: 0.01
+  - id: B_collector_ke_conserved
+    required: true
+    metric: B_500v_2x_ceiling_top__ke_error_eV
+    comparison: abs_within
+    target: 0.0
+    tolerance: 1.5
+  - id: B_budget_closure
+    required: true
+    metric: B_500v_2x_ceiling_top__budget_closure_pct
+    comparison: abs_within
+    target: 0.0
+    tolerance: 0.1

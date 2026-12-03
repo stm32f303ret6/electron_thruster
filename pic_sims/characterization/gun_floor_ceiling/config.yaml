@@ -1,0 +1,56 @@
+# ----------------------------------------------------------------------
+# characterization.gun_floor_ceiling -- parameter-only spoke off
+# emitter.voltage_bracket (ladder/electron_gun/3_voltage_bracket).
+#
+# Question: can the thruster gun run with a 50 V supply floor (the mission
+# model's V_FLOOR is 100 V) and a current ceiling of 2.92 x planar I_CL
+# (the model's K_EMIT is 1.46 x)?  The pair is tested at its two ends:
+#   A: the hardest corner -- the doubled ceiling at the lowest voltage.  From
+#      rest, the optics at a fixed I/V^1.5 are voltage-independent except for
+#      the thermal launch spread, which matters most at low voltage, so if A
+#      transmits, every voltage above it does.
+#   B: the doubled ceiling at the 500 V supply cap (gun_from_rest tested
+#      2.92 x only at 200 V).
+#
+# Same deck as characterization.gun_from_rest (thruster gun: 4.7 mm gap,
+# 0.5 mm spot, 0.4 mm lid with a 2.0 mm hole, launch 0.05 mm above the
+# cathode); only the scenario table changes.  No new physics.
+# ----------------------------------------------------------------------
+stage_id: characterization.gun_floor_ceiling
+geometry:
+  r_max: 4.0e-3          # radial extent [m]            (80 cells, dr = 0.05 mm)
+  z_min: -4.7e-3         # cathode plane [m]
+  z_max: 2.5e-3          # collector plane [m]          (144 cells, dz = 0.05 mm)
+  n_r: 80
+  n_z: 144
+electrodes:
+  v_cathode: -200.0      # overridden per scenario
+  v_collector: 0.0
+  v_anode: 0.0           # holed plate = the can lid at body potential
+anode:
+  z_front: 0.0           # accel gap d = z_front - z_min = 4.7 mm (capstone standoff)
+  thickness: 4.0e-4      # capstone lid thickness (8 axial cells)
+emission:                # disc source one cell (0.05 mm) above the cathode, firing +z
+  radius: 5.0e-4         # capstone emission spot r < 0.5 mm
+  u_th: 7.0e-4           # cold launch (normalized rms momentum), as the parent stage
+scenarios:
+  - name: A_50v_2x_floor_corner
+    v_cathode: -50.0
+    current: 8.567e-5    # doubled model ceiling 2.423e-4 mA/V^1.5 x 50^1.5 = 2.92 x planar I_CL(50 V)
+    hole_radius: 2.0e-3  # capstone lid slit r_slit
+  - name: B_500v_2x_ceiling_top
+    v_cathode: -500.0
+    current: 2.71e-3     # 2 x the 500V_slender command = 2.92 x planar I_CL(500 V)
+    hole_radius: 2.0e-3
+numerics:
+  time_step: 1.0e-12     # [s]  (v_max*dt ~ 0.28 dz at 500 V, the fastest scenario)
+  max_steps: 10000       # 10 ns total; steady window = last 40 % (6-10 ns)
+  beam_ppc: 128
+  random_seed: 42
+diagnostics:
+  field_period: 100
+  reduced_period: 100
+  scrape_period: 100
+  ke_max_ev: 520.0       # energy-axis ceiling for plots [eV] (500 V beam)
+compute:
+  gpu_arena_bytes: 1000000000

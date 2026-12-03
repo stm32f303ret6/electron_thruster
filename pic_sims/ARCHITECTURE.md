@@ -19,7 +19,7 @@ characterization restructure. This file states what applies now.
    (`ladder/capstone/2_chipsat_thruster/{simulation,helpers,analyze}.py`) for
    the thruster spokes, or the vacuum gun
    (`ladder/electron_gun/3_voltage_bracket/`) for the gun-only
-   `gun_from_rest` spoke, with only `config.yaml` and `acceptance.yaml`
+   `gun_from_rest` and `gun_floor_ceiling` spokes, with only `config.yaml` and `acceptance.yaml`
    changed. A code-owning rung that hosts spokes accepts
    `--config`/`--outputs-dir` (simulation) and `--policy`/`--results-dir`
    (analysis) and takes the stage id from the spoke. Spokes are forbidden from
@@ -54,11 +54,12 @@ pic_sims/
 |   |-- current_collection/        # 1_thermal, 2_biased_3v, 3_biased_10v, 4_floating
 |   |-- capstone/                  # 1_two_node_laplace, 2_chipsat_thruster (200 V RZ anchor)
 |   `-- magnetized_3d/             # 1_boris_numerics, 2_transverse_thruster (3D Cartesian)
-|-- characterization/              # 10 parameter-only RZ spokes
+|-- characterization/              # 13 parameter-only RZ spokes
 |   |-- low_power/  high_thrust/  350V_400km/        # off capstone.floating_body
 |   |-- slender_body/  350V_400km_slender/  500V_slender/
 |   |-- thin_plasma/  magnetized_1x/  magnetized_10x/
-|   `-- gun_from_rest/                                # off emitter.voltage_bracket
+|   |-- slender_450km_day/  slender_450km_night/
+|   `-- gun_from_rest/  gun_floor_ceiling/            # off emitter.voltage_bracket
 `-- collection_model/              # settled closed-cylinder collection calibration (5 stages)
     |-- fixed_bias_can/            # RZ closed-cylinder deck (+14 V anchor)
     |-- ion_mass_equivalence/      # parameter-only: 25 / 100 / 400 me proof
@@ -69,7 +70,7 @@ pic_sims/
 
 1. The RZ ladder (`group="ladder"`) is a DAG terminating at `capstone.floating_body`.
 2. The 3D transverse-B branch (`group="ladder_3d"`) lives inside `ladder/magnetized_3d/` with an explicit DAG edge `1_boris_numerics` → `2_transverse_thruster`.
-3. Characterization spokes (`group="characterization"`) each depend only on their `code_stage` (`capstone.floating_body`, or `emitter.voltage_bracket` for `gun_from_rest`).
+3. Characterization spokes (`group="characterization"`) each depend only on their `code_stage` (`capstone.floating_body`, or `emitter.voltage_bracket` for `gun_from_rest` and `gun_floor_ceiling`).
 4. Collection-model studies (`group="collection"`) live under `collection_model/`: `fixed_bias_can` owns the code; `ion_mass_equivalence` and `slender_curve` set `code_stage="collection.fixed_bias_can"`.
 5. `run_ladder.py` runs `ladder` by default; pass `--group ladder_3d`, `--group characterization`, `--group collection`, `--group all`, or `--stages ...`.
 6. Stage ids embedded in committed manifests are frozen. Folders may move, ids never change.

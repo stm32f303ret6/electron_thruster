@@ -1,0 +1,82 @@
+{
+  "stage_id": "characterization.gun_floor_ceiling",
+  "policy_id": "characterization.gun_floor_ceiling.v1",
+  "status": "PASS",
+  "exit_code": 0,
+  "detail": "all 8 required gate(s) passed",
+  "gates": [
+    {
+      "id": "A_collector_transmits",
+      "status": "PASS",
+      "required": true,
+      "metric": "A_50v_2x_floor_corner__collector_fraction",
+      "comparison": "at_least",
+      "value": 0.9825975161792024,
+      "detail": "0.982598 >= 0.96"
+    },
+    {
+      "id": "A_no_space_charge_return",
+      "status": "PASS",
+      "required": true,
+      "metric": "A_50v_2x_floor_corner__cathode_fraction",
+      "comparison": "at_most",
+      "value": 0.0,
+      "detail": "0 <= 0.01"
+    },
+    {
+      "id": "A_collector_ke_conserved",
+      "status": "PASS",
+      "required": true,
+      "metric": "A_50v_2x_floor_corner__ke_error_eV",
+      "comparison": "abs_within",
+      "value": 0.04760789321283454,
+      "detail": "0.0476079 |x - 0| <= 1.5"
+    },
+    {
+      "id": "A_budget_closure",
+      "status": "PASS",
+      "required": true,
+      "metric": "A_50v_2x_floor_corner__budget_closure_pct",
+      "comparison": "abs_within",
+      "value": -0.0012673234290242119,
+      "detail": "-0.00126732 |x - 0| <= 0.1"
+    },
+    {
+      "id": "B_collector_transmits",
+      "status": "PASS",
+      "required": true,
+      "metric": "B_500v_2x_ceiling_top__collector_fraction",
+      "comparison": "at_least",
+      "value": 0.9999916768641456,
+      "detail": "0.999992 >= 0.96"
+    },
+    {
+      "id": "B_no_space_charge_return",
+      "status": "PASS",
+      "required": true,
+      "metric": "B_500v_2x_ceiling_top__cathode_fraction",
+      "comparison": "at_most",
+      "value": 0.0,
+      "detail": "0 <= 0.01"
+    },
+    {
+      "id": "B_collector_ke_conserved",
+      "status": "PASS",
+      "required": true,
+      "metric": "B_500v_2x_ceiling_top__ke_error_eV",
+      "comparison": "abs_within",
+      "value": -0.2105977429426389,
+      "detail": "-0.210598 |x - 0| <= 1.5"
+    },
+    {
+      "id": "B_budget_closure",
+      "status": "PASS",
+      "required": true,
+      "metric": "B_500v_2x_ceiling_top__budget_closure_pct",
+      "comparison": "abs_within",
+      "value": -0.0012673234290337327,
+      "detail": "-0.00126732 |x - 0| <= 0.1"
+    }
+  ],
+  "analysis_id": "20261203T171557Z_ca6a4490"
+}
