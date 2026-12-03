@@ -22,3 +22,6 @@ CLAUDE.md
 CLAUDE.local.md
 **/CLAUDE.local.md
 .mcp.json
+
+# Legacy validation results archive (217 MB, over GitHub's 100 MB limit); kept locally only
+orbit_sims/validation_cases_results_legacy_20261126.tar.gz
