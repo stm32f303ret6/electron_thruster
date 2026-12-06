@@ -50,7 +50,7 @@ Gates: [`acceptance.yaml`](acceptance.yaml) (`characterization.gun_floor_ceiling
 | A, 50 V, 0.0857 mA | 2.92 | 98.26 % | 1.74 % | 0 |
 | B, 500 V, 2.71 mA | 2.92 | 99.999 % | 0 | 0 |
 
-The prediction held. The gun carries 2.92× planar $I_{CL}$ from 50 V to 500 V with no current turned back to the cathode. The 1.7 % lost at 50 V lands on the lid. This supports `V_FLOOR = 50 V` and `K_EMIT = 2.423·10⁻⁴ mA/V^1.5` in [`model/simple/simple_model.py`](../../../model/simple/simple_model.py). The parent chain reran in the same suite and passed. Evidence: [`reference_results/joint_3e8c10db/`](reference_results/joint_3e8c10db/REFERENCE.md).
+The prediction held. The gun carries 2.92× planar $I_{CL}$ from 50 V to 500 V with no current turned back to the cathode. The 1.7 % lost at 50 V lands on the lid. This supported `V_FLOOR = 50 V` and `K_EMIT = 2.423·10⁻⁴ mA/V^1.5` in [`model/simple/simple_model.py`](../../../model/simple/simple_model.py) until 2026-12-05, when the model moved to the 1.5 mm-gap gun of [`gun_short_gap`](../gun_short_gap/README.md) (4× this ceiling, 30 V floor). The parent chain reran in the same suite and passed. Evidence: [`reference_results/joint_3e8c10db/`](reference_results/joint_3e8c10db/REFERENCE.md).
 
 ## Commands
 

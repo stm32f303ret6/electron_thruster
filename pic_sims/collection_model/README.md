@@ -16,7 +16,7 @@ Everything needed to build and verify the settled return-current collection law 
 
 ## Why a dedicated closed-cylinder deck?
 
-The full gun-in-can thruster runs ([`../characterization/slender_body/`](../characterization/slender_body/README.md) and [`../characterization/350V_400km_slender/`](../characterization/350V_400km_slender/README.md)) validate beam optics, escape (`98.4–99.1 %`), and thrust (`14.22 / 43.33 nN`) on the ~100–200 ns electron clock, but their `800 ns` duration at `400 mₑ` is a finite-time snapshot on the ion clock. Holding the closed slender cylinder at fixed bias in a supply-sized open domain (`no reservoir`, `empty start`, `mirror symmetry`, energy-corrected weak e–e collisions, `23 µs` settled) isolates the return-current law cleanly and feeds [`model/mission_model.py`](../../model/mission_model.py).
+The full gun-in-can thruster runs ([`../characterization/slender_body/`](../characterization/slender_body/README.md) and [`../characterization/350V_400km_slender/`](../characterization/350V_400km_slender/README.md)) validate beam optics, escape (`98.4–99.1 %`), and thrust (`14.22 / 43.33 nN`) on the ~100–200 ns electron clock, but their `800 ns` duration at `400 mₑ` is a finite-time snapshot on the ion clock. Holding the closed slender cylinder at fixed bias in a supply-sized open domain (`no reservoir`, `empty start`, `mirror symmetry`, energy-corrected weak e–e collisions, `23 µs` settled) isolates the return-current law cleanly. The 450 km day and night curves fit the mission model's plasma-aware law in [`model/simple/simple_model.py`](../../model/simple/simple_model.py), with `slender_curve` held out as its test (the legacy [`model/mission_model.py`](../../model/mission_model.py) read `slender_curve` alone).
 
 ## Commands
 

@@ -7,6 +7,13 @@ number below is labelled either measured (from a committed
 `reference_results/*/metrics.json`) or predicted (a scaling extrapolation
 awaiting its run).
 
+Mission numbers (power to hold altitude, schedule, dips) come from
+`model/simple/simple_model.py` (`model/simple/README.md`): κ = 1, the ideal
+thrust law, the plasma-aware collection law α(r/λ_D) and the 1.5 mm-gap gun
+(30–500 V). Where this file cites `model/mission_model.py`, the number is a
+legacy result of the older model (fitted c_F, 1.46× / 100 V gun), kept for
+history or for bodies the simple model does not cover.
+
 The single measured anchor throughout is the committed
 `capstone.floating_body` reference (float200 parity run, PASS on all 8
 gates): 200 V, 0.342 mA → 13.65 nN, φ_body = +16.98 V, escape 98.44 %,
@@ -215,6 +222,10 @@ uses the ideal law only: at fixed thrust,
 P [mW] = F [nN] · √(V [V]) / c_eff        c_eff = c_F·√κ = 2.93
 ```
 
+(PIC launch plane, κ = 0.81. The mission model takes κ = 1 and the ideal
+constant, c_eff = C = √(2mₑ/e) = 3.372: 3.0 mW per nN at 100 V and 6.6 mW per
+nN at 500 V.)
+
 so the minimum-power throttle uses the largest feasible escaped current
 and the lowest acceleration voltage that satisfies the thrust command.
 The feasible current is bounded by the emitter, ambient return-current
@@ -389,8 +400,10 @@ settled over $23\ \mu\mathrm{s}$) close that gap:
   exponent `0.704` sits squarely between sphere OML (`1.0`) and infinite-cylinder
   OML (`0.5`). At the 200 V and 350 V slender beam currents (`0.337` and `0.786 mA`),
   settled floats are `11.3 V` and `38.1 V` rather than the `4.4` and `14.0 V`
-  800 ns snapshots. `model/mission_model.py` uses this settled law directly for
-  all slender mission calculations.
+  800 ns snapshots. The mission model (`model/simple/simple_model.py`) goes one
+  step further: its exponent depends on r/λ_D, fitted on the settled 450 km day
+  and night curves (α 0.731 and 0.773), with this curve held out as its test
+  (within 2.8 %).
 
 Still extrapolation: L/r beyond 6, where the cylinder limit must eventually
 bite, and radii approaching λ_D, which converge on bare-tether collection
@@ -441,7 +454,9 @@ The slender can and the 3U CubeSat return the same margins (computed against
 the example solar supply). The 400 km demand near solar maximum exceeds the
 example supply at every size. In absolute terms a 3U end-on needs
 20 mA / 2.0 W at 550 km, 39 mA / 3.9 W at 500 km and 79 mA / 7.9 W at
-450 km near solar maximum (κ = 1, a cathode emitting at cathode potential). Near solar minimum (2019) drag is ~15–20× lower:
+450 km near solar maximum (κ = 1, a cathode emitting at cathode potential;
+legacy `scale_analysis.py` estimate at 100 V nominal drive, not regenerated
+with `simple_model.py`, which covers only the slender can). Near solar minimum (2019) drag is ~15–20× lower:
 scaled from the slender mission cases, a 3U-size body needs ~0.5 W at
 450 km, ~0.2 W at 500 km, and ~75 mW at 550 km.
 

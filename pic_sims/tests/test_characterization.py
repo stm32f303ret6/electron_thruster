@@ -52,7 +52,8 @@ CAPSTONE_SPOKE_IDS = tuple(
     if STAGE_BY_ID[sid].code_stage == "capstone.floating_body")
 GUN_SPOKE_ID = "characterization.gun_from_rest"
 FLOOR_SPOKE_ID = "characterization.gun_floor_ceiling"
-GUN_SPOKE_IDS = (GUN_SPOKE_ID, FLOOR_SPOKE_ID)
+SHORT_GAP_SPOKE_ID = "characterization.gun_short_gap"
+GUN_SPOKE_IDS = (GUN_SPOKE_ID, FLOOR_SPOKE_ID, SHORT_GAP_SPOKE_ID)
 
 
 # ----------------------------------------------------------------------
@@ -60,7 +61,7 @@ GUN_SPOKE_IDS = (GUN_SPOKE_ID, FLOOR_SPOKE_ID)
 # ----------------------------------------------------------------------
 
 def test_characterization_spokes_have_no_private_physics_code():
-    assert len(CHARACTERIZATION_STAGE_IDS) == 13
+    assert len(CHARACTERIZATION_STAGE_IDS) == 14
     assert len(CAPSTONE_SPOKE_IDS) == 11
     assert set(CHARACTERIZATION_STAGE_IDS) - set(CAPSTONE_SPOKE_IDS) == set(GUN_SPOKE_IDS)
     for sid in CHARACTERIZATION_STAGE_IDS:
@@ -318,6 +319,31 @@ def test_floor_ceiling_spoke_is_gun_from_rest_with_new_scenarios():
     for x in (a, b):
         assert x.beam_current * 1e6 / x.child_langmuir_uA() == pytest.approx(2.92, abs=0.01)
 
+
+
+def test_short_gap_spoke_moves_only_the_gap():
+    """Same deck as gun_floor_ceiling except the accelerating gap, 4.7 -> 1.5 mm
+    (z_min, and n_z so the cell size stays 0.05 mm), and the scenario table:
+    4 x the earlier 2.92 x ceiling at 30 V and 500 V, and 5 x at 30 V."""
+    ref = next(iter(_gun_cfgs(FLOOR_SPOKE_ID).values())).effective_config()
+    cfgs = _gun_cfgs(SHORT_GAP_SPOKE_ID)
+    for cfg in cfgs.values():
+        eff = cfg.effective_config()
+        per_scenario = {"anode": "hole_radius", "emission": "current",
+                        "geometry": ("z_min", "n_z"), "diagnostics": None}
+        for key in ("geometry", "anode", "emission", "numerics", "compute"):
+            drop = per_scenario.get(key)
+            drop = drop if isinstance(drop, tuple) else (drop,)
+            assert {k: v for k, v in eff[key].items() if k not in drop} == \
+                {k: v for k, v in ref[key].items() if k not in drop}, key
+        assert cfg.anode_z_front - cfg.z_min == pytest.approx(1.5e-3)
+        assert cfg.hole_radius == pytest.approx(2.0e-3)
+        assert cfg.emit_z - cfg.z_min == pytest.approx(0.05e-3)
+    a, b, c = (cfgs[s] for s in STAGE_BY_ID[SHORT_GAP_SPOKE_ID].scenarios)
+    assert (abs(a.v_cathode), abs(b.v_cathode), abs(c.v_cathode)) == (30.0, 500.0, 30.0)
+    k_old = 2.423e-4   # mA/V^1.5, the 4.7 mm gun at 2.92 x planar
+    for x, mult in ((a, 4.0), (b, 4.0), (c, 5.0)):
+        assert x.beam_current * 1e3 == pytest.approx(mult * k_old * abs(x.v_cathode)**1.5, rel=1e-3)
 
 def test_gun_spoke_policy_wiring_on_synthetic_metrics():
     """The parent analyzer's per-scenario metric ids satisfy the spoke policy

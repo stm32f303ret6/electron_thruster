@@ -299,7 +299,12 @@ cd orbit_sims && python3 run_station_keeping.py slender_can/500km_station_keepin
 python3 run_station_keeping.py slender_can/500km_free_fall_2024                            # thruster off
 python3 run_station_keeping.py --list          # 16 slender_can cases (400/450/500/550 km, eq 0.5 deg)
 
-# model: calibrate from committed reference_results, sweep every mission
+# mission model (numpy only): constants + validation, then every bare slender_can mission
+python model/simple/simple_model.py                       # collection fit, held-out test, gun check
+python model/simple/simple_model.py --all                 # -> model/simple/results/SUMMARY.md (~3 min)
+python -m pytest model/simple/tests
+
+# legacy model (mission_model.py: squat body, CubeSat scaling, power-capped replay)
 conda activate warpx-cpu-mpich-dev
 python model/mission_model.py --calibrate --closed-form   # constants, residuals, phi<<V law
 python model/mission_model.py --all                       # -> model/results/
@@ -308,7 +313,8 @@ python model/altitude_hold.py --jobs 8                    # real thruster vs fre
                                                           # free-fall CSVs) -> results/ALTITUDE_HOLD.md
 
 # paper figures (read committed calibration + summaries; no hand-typed numbers;
-# make_missions.py also reads the slender_can 2024 free-fall CSVs)
+# make_missions.py reads model/simple/results/summary.json and the slender_can
+# 2024 free-fall CSVs)
 cd paper/figs && python make_frontier.py && python make_missions.py && python make_ladder.py && python make_fpplane.py
 
 # paper

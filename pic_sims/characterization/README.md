@@ -1,6 +1,6 @@
 # Thruster characterization: parameter-only spokes off the RZ capstone
 
-The RZ concept-validation ladder ([`../ladder/`](../ladder/README.md)) ends at the 200 V capstone (`capstone.floating_body`). Every folder here is a **parameter-only characterization spoke**: it moves one physics parameter axis (or the explicit 2×2 voltage × geometry corner) while executing the **exact** code of one ladder rung: the capstone ([`../ladder/capstone/2_chipsat_thruster/`](../ladder/capstone/2_chipsat_thruster/)) for the thruster spokes, and the vacuum gun ([`../ladder/electron_gun/3_voltage_bracket/`](../ladder/electron_gun/3_voltage_bracket/)) for `gun_from_rest` and `gun_floor_ceiling`.
+The RZ concept-validation ladder ([`../ladder/`](../ladder/README.md)) ends at the 200 V capstone (`capstone.floating_body`). Every folder here is a **parameter-only characterization spoke**: it moves one physics parameter axis (or the explicit 2×2 voltage × geometry corner) while executing the **exact** code of one ladder rung: the capstone ([`../ladder/capstone/2_chipsat_thruster/`](../ladder/capstone/2_chipsat_thruster/)) for the thruster spokes, and the vacuum gun ([`../ladder/electron_gun/3_voltage_bracket/`](../ladder/electron_gun/3_voltage_bracket/)) for `gun_from_rest`, `gun_floor_ceiling` and `gun_short_gap`.
 
 No spoke under `characterization/` is permitted to contain private `simulation.py`, `helpers.py`, or `analyze.py` files — enforced by `../run_ladder.py --check` and `../tests/test_characterization.py`. Each folder holds only `config.yaml`, `acceptance.yaml`, `README.md`, optional `viz/`, and committed evidence under `reference_results/`.
 
@@ -21,6 +21,7 @@ Studies requiring genuinely new physics (such as the Cartesian 3D transverse-fie
 | [`magnetized_10x/`](magnetized_10x/README.md) | axial $B_z = 300\ \mu\text{T}$ ($10\times$) | `characterization.magnetized_10x` | PASS — collection tax: φ +33 V, F −11 % |
 | [`gun_from_rest/`](gun_from_rest/README.md) | gun only (`emitter.voltage_bracket` code): 4.7 mm gap, launch 0.05 mm above the cathode, 200 / 500 V at 1.46× planar $I_{CL}$ + a 2× headroom point | `characterization.gun_from_rest` | PASS — 0 cathode return at 1.46× (200 and 500 V) and at 2.92× (2× headroom); collector ≥ 99.99 % |
 | [`gun_floor_ceiling/`](gun_floor_ceiling/README.md) | gun only, `gun_from_rest` deck: 2.92× planar $I_{CL}$ (twice the command) at 50 V and at 500 V: the mission model's 50 V floor and doubled current ceiling | `characterization.gun_floor_ceiling` | PASS: 2.92× transmits at 50 V (collector 98.3 %, lid 1.7 %) and at 500 V (99.999 %), 0 cathode return |
+| [`gun_short_gap/`](gun_short_gap/README.md) | gun only, `gun_floor_ceiling` deck with the gap shortened 4.7 → 1.5 mm: 4× the 2.92× ceiling (9.692·10⁻⁴ mA/V^1.5, 1.19× planar at 1.5 mm) at 30 V and 500 V, 5× at 30 V reported: the mission model's current ceiling and 30 V floor | `characterization.gun_short_gap` | PASS (10/10 + 2/2 reported): collector 100.007 % (30 V) and 99.998 % (500 V), 99.996 % at 5×; lid 0, 0 cathode return |
 
 The `350V_400km_slender` spoke is the one deliberate exception to the one-axis rule: both single-axis legs (`slender_body` at 200 V and `350V_400km` at 350 V) are measured, so together with the anchor it completes a 2×2 voltage × geometry factorial testing that the committed laws compose.
 
@@ -32,7 +33,7 @@ conda activate warpx-cpu-mpich-dev
 # via the root runner (invokes ladder/capstone/2_chipsat_thruster with the spoke's config)
 python ../run_ladder.py --stages characterization.slender_body
 
-# or run all 13 characterization spokes
+# or run all 14 characterization spokes
 python ../run_ladder.py --group characterization
 ```
 

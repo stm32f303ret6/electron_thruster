@@ -6,8 +6,13 @@ the manuscript, its three figure assets and `orcidlink.sty` for source submissio
 
 The slender body is the main simulation and station-keeping case. The compact
 body is retained as the verification-ladder reference and geometry comparison;
-both use the same 4.7 mm acceleration gap. The mission model uses a 30 mm
-approximation of the 30.5 mm slender PIC body and its own collection calibration.
+both use the same 4.7 mm acceleration gap. The mission model
+(`model/simple/simple_model.py`) uses a 30 mm approximation of the 30.5 mm
+slender PIC body, its own collection calibration, and the 1.5 mm-gap gun of
+`pic_sims/characterization/gun_short_gap/` (vacuum-gun run only).
+
+`arxiv_submission.zip` predates the 2026-12-05 switch to `simple_model.py`;
+rebuild it before submitting.
 
 Build from this directory:
 

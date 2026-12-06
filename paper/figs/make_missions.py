@@ -3,13 +3,15 @@
 
 (a) The slender can (10 g) on the near-equatorial (0.5 deg) orbit in 2024,
     thruster off: daily-mean altitude until re-entry, from the orbit_sims
-    free-fall runs; dashed lines are the same orbits held by the thruster,
-    labelled with the year-mean beam power.
+    free-fall runs; dashed lines are the same orbits held by the thruster
+    (model/simple/simple_model.py, 500 V schedule), labelled with the
+    year-mean beam power.
 (b) Year-mean beam power to hold altitude across 400-550 km, solar maximum
     (2024) vs solar minimum (2019), near-equatorial (0.5 deg) orbit.
 
-Reads model/results/{mission_summary,altitude_hold}.json and the free-fall CSVs
-under orbit_sims/validation_cases/slender_can/.
+Reads model/simple/results/summary.json (beam power, from simple_model.py),
+model/results/altitude_hold.json (free-fall lifetimes, mass, the body-mounted
+solar budget) and the free-fall CSVs under orbit_sims/validation_cases/slender_can/.
 Writes missions.pdf (paper) and ../imgs/missions.png (README).
 """
 import csv
@@ -24,7 +26,7 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
 CASES = REPO / "orbit_sims" / "validation_cases" / "slender_can"
-S = {s["mission"]: s for s in json.loads((REPO / "model/results/mission_summary.json").read_text())}
+S = {s["mission"]: s for s in json.loads((REPO / "model/simple/results/summary.json").read_text())}
 HOLD = json.loads((REPO / "model/results/altitude_hold.json").read_text())
 
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
@@ -63,7 +65,7 @@ for alt, c in RAMP.items():
     ax.plot(yr, h, color=c, lw=1.6, label=f"{alt} km")
     ax.plot(yr[-1], h[-1], "o", color=c, ms=4.5, mec="white", mew=0.8)
     s = S[sk_id]
-    if s["duty_cycle_needed_pct"] <= 95.0:     # held within 350 V capability
+    if s["orbits_short"] == 0:                 # every orbit delivers its impulse at <= 500 V
         ax.hlines(h[0], 0, x_max, colors=c, linestyles=(0, (4, 2)), lw=1.0)
         ax.text(x_max - 0.05, h[0] + 6, f"held, {s['P_mean_mW']:.0f} mW", ha="right", va="bottom",
                 fontsize=6.5, color=INK2)
@@ -90,13 +92,13 @@ for ep, c, name in (("2024", MAX_C, "2024 (solar max)"), ("2019", MIN_C, "2019 (
     P = np.array([S[f"slender_can/{a}km_station_keeping_{ep}"]["P_mean_mW"] for a in ALTS])
     bx.plot(ALTS, P, "-o", color=c, lw=1.6, ms=4.5, mec="white", mew=0.8, label=name)
     for a, p in zip(ALTS, P):
-        if S[f"slender_can/{a}km_station_keeping_{ep}"]["duty_cycle_needed_pct"] > 95.0:
+        if S[f"slender_can/{a}km_station_keeping_{ep}"]["orbits_short"] > 0:
             bx.plot(a, p, "o", ms=7.5, mfc="none", mec=INK, mew=0.8)
-            bx.text(a + 4, p * 1.45, "needs >350 V", fontsize=6.5, color=INK, ha="left")
+            bx.text(a + 4, p * 1.45, "falls behind at 500 V", fontsize=6.5, color=INK, ha="left")
 
 budget = HOLD["budget_mW"]
 bx.axhline(budget, color=INK2, lw=0.8, ls=(0, (1, 2)))
-bx.text(396, budget * 1.18, f"body-mounted solar, {budget:.0f} mW", ha="left",
+bx.text(396, budget / 1.22, f"body-mounted solar, {budget:.0f} mW", ha="left", va="top",
         fontsize=6.5, color=INK2)
 bx.set_yscale("log")
 bx.set_xticks(ALTS)

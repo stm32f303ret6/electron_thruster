@@ -2,6 +2,8 @@
 
 Parameter-only bias sweep executing [`../fixed_bias_can/`](../fixed_bias_can/README.md) verbatim (zero private physics code) for the closed slender cylinder (`Ø10 × 30.5 mm`, $L/r = 6.1$, $A_{\mathrm{geom}} = 11.15\ \mathrm{cm}^2$) at $+4.4, +14.0, +40.0\ \mathrm{V}$ ($25\,m_e$, $23\ \mu\mathrm{s}$, `cell = 0.5 mm`, empty start, supply-sized open mirror domains) in the **450 km 2024 day-side median ionosphere** (`06–18 h` local solar time). Companion: [`../slender_450km_night_curve/`](../slender_450km_night_curve/README.md).
 
+**Used by the mission model.** With the night-side curve, these three points fit the plasma-aware collection law of [`model/simple/simple_model.py`](../../../model/simple/simple_model.py) ($\alpha(r/\lambda_D) = 0.7375\,(\max(r/\lambda_D, 1.60)/2)^{-0.2195}$, $\beta A = 9.237\ \mathrm{cm}^2$; train residuals −1.3 to +2.2 %), the law behind every mission number in the README and the paper.
+
 ## Plasma state moved (vs `collection.slender_curve`)
 
 | Parameter | `slender_curve` (capstone) | this stage (450 km day median) | source |
@@ -42,7 +44,7 @@ Executed sequentially on the RTX 3060 (`13.01 GPU-h` total: `1.65 + 3.39 + 7.97 
 - **Physics reading vs pre-registered predictions:**
   - Measured currents sit **+13.6 to +20.6 % above P1** (`0.1473 / 0.3275 / 0.6826 mA`) and land squarely on **P2 ($r/\lambda_D$ similarity)** (`0.1659 / 0.3836 / 0.8287 mA`, within `+0.9 / −3.0 / −0.7 %`).
   - $\beta A$ barely changes (`8.91 → 9.14 cm²`, `+2.7 %`), while **$\alpha$ rises `0.7039 → 0.7305`** (`+0.027`, matching P2's `0.7384`) as $r/\lambda_D$ drops `2.54 → 2.12`.
-  - Consequence for the paper's `mission_model.py` law (P1): **conservative on the 450 km day side** — implied day-median floats at the 200 / 350 / 500 V slender currents (`0.337 / 0.786 / 1.346 mA`) are **11.8 / 38.1 / 79.8 V** vs P1's `14.6 / 48.9 / 105.2 V` (`−19 to −24 %`), virtually canceling the +27 % $T_e$ penalty relative to the capstone row (`11.3 / 38.1 / 81.9 V`).
+  - Consequence for the legacy `mission_model.py` law (P1, the paper's law when this ran): **conservative on the 450 km day side** — implied day-median floats at the 200 / 350 / 500 V slender currents (`0.337 / 0.786 / 1.346 mA`) are **11.8 / 38.1 / 79.8 V** vs P1's `14.6 / 48.9 / 105.2 V` (`−19 to −24 %`), virtually canceling the +27 % $T_e$ penalty relative to the capstone row (`11.3 / 38.1 / 81.9 V`).
 - Curated evidence: [`reference_results/`](reference_results/).
 
 ## Running

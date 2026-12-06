@@ -1,7 +1,10 @@
 # Simplified mission model (bare slender can)
 
-`simple_model.py` is a stripped-down companion to `../mission_model.py`. It
-imports nothing from that file and changes nothing in it. It covers the bare
+`simple_model.py` is the project's mission model: every mission number in the
+README, the paper and `PROJECT_CONTEXT.md` comes from it (since 2026-12-05).
+It started as a stripped-down companion to `../mission_model.py`, which is kept
+as the legacy model for the bodies this one refuses. It imports nothing from
+that file and changes nothing in it. It covers the bare
 `slender_can` only (`Ø10 × 30.5 mm`, `L/r = 6.1`); other bodies are refused.
 Requires only numpy.
 
@@ -9,7 +12,7 @@ Requires only numpy.
 
 ```
 thrust      F = C · I · √(V − φ)                  C = √(2mₑ/e) = 3.3721 nN/(mA·√eV)
-ceiling     I ≤ K · V^1.5                         K = 2.423·10⁻⁴ mA/V^1.5 (2.92× planar I_CL)
+ceiling     I ≤ K · V^1.5                         K = 9.692·10⁻⁴ mA/V^1.5 (1.5 mm gap: 1.19× planar I_CL)
 collection  I = βA · j_the(n, Tₑ) · (1 + χ)^α(x)   χ = eφ/kTₑ,  x = r/λ_D
             α(x) = 0.7375 · (max(x, 1.60) / 2)^−0.2195,   βA = 9.237 cm²
 closed form P = F·√V / C = ½·F·v   (φ ≪ V: the jet power)
@@ -17,7 +20,7 @@ schedule    T = drag, never above the 500 V limit; clipped impulse refilled with
 ```
 
 Per orbit row, the operating point is the least beam power `P = V·I` that
-delivers the thrust, with `50 V ≤ V ≤ 500 V` and the ceiling respected. The
+delivers the thrust, with `30 V ≤ V ≤ 500 V` and the ceiling respected. The
 solver uses the current as its free variable: `φ(I)` comes straight from the
 collection law, `V = φ + (F/(C·I))²`, `P = V·I`. One scan over a log grid of
 I gives the optimum, with no fixed-point iteration.
@@ -46,7 +49,7 @@ which cancels drag exactly.
 | fitted thrust slope c_F = 3.2675 (gun runs) | C = √(2mₑ/e), no fit |
 | κ: launch-corrected 1.0 or PIC-measured 0.806 (`--kappa-measured`) | none: KE = e(V − φ) is energy conservation |
 | escape fraction interpolated from 3 runs | all of the beam escapes |
-| ceiling from gap, spot and the 1.46 ratio, floor 100 V | one perveance K at 2.92×, floor 50 V, both measured (`characterization.gun_floor_ceiling`) |
+| ceiling from gap, spot and the 1.46 ratio, floor 100 V | the 1.5 mm-gap gun: one perveance K (4× the 4.7 mm gun's 2.92×), floor 30 V, both measured in the vacuum gun (`characterization.gun_short_gap`) |
 | squat body fitted on 800 ns snapshots (`--alpha-settled`, settled-φ table) | removed: no mission uses it |
 | slender collection from `slender_curve` at one plasma row, density-band flag | α depends on r/λ_D, fitted on the 450 km day and night curves; `slender_curve` kept as a held-out test |
 | voltage grid × 80 damped fixed-point iterations | explicit in I |
@@ -81,11 +84,15 @@ row (r/λ_D > 2.54) follow the power law downward, which is also conservative.
 - Thrust: all six full gun-in-can runs (100–500 V) give
   c_F / (C · escape) = 0.988–0.992. The ideal law is therefore optimistic by
   the escape loss (1–4 %) plus about 1 % divergence and energy spread.
-- Floor and ceiling: `pic_sims/characterization/gun_floor_ceiling/` runs the
-  thruster gun at 2.92× planar I_CL (K) at 50 V (the floor) and at 500 V (the
-  cap): collector 98.26 % and 99.999 %, no current back to the cathode
-  (8/8 gates). `gun_from_rest` C covers 2.92× at 200 V. The earlier 100 V floor
-  came from gun-in-can runs driven at 8–15× planar, not from low voltage.
+- Floor and ceiling: `pic_sims/characterization/gun_short_gap/` runs the
+  thruster gun with its gap shortened from 4.7 to 1.5 mm at K (1.19× planar
+  I_CL at 1.5 mm) at 30 V (the floor) and at 500 V (the cap): collector
+  100.007 % and 99.998 %, nothing on the lid, no current back to the cathode
+  (10/10 gates; 5× at 30 V also transmits, 99.996 %). It is a vacuum-gun run:
+  no full floating-thruster run uses the 1.5 mm gap yet. Before 2026-12-05 the
+  model used the 4.7 mm gun at 2.92× with a 50 V floor
+  (`characterization.gun_floor_ceiling`). The earlier 100 V floor came from
+  gun-in-can runs driven at 8–15× planar, not from low voltage.
 - κ = 1 is not tested here. The evidence is `future_work/CATHODE_LAUNCH_PLAN.md`
   (the launch offset accounts for the whole 0.806 deficit) and
   `pic_sims/characterization/gun_from_rest/` (the gun draws its commanded
@@ -100,17 +107,19 @@ row (r/λ_D > 2.54) follow the power law downward, which is also conservative.
 
 Year-mean beam-supply power for the bare `slender_can`, flown with the 500 V schedule:
 
-| altitude | 2024 P mean (mW) | `mission_model.py` | 2019 P mean (mW) | `mission_model.py` |
-|---|---|---|---|---|
-| 400 km | 241 | 288 | 18.1 | 22.7 |
-| 450 km | 90.5 | 110 | 4.64 | 5.96 |
-| 500 km | 37.2 | 45.7 | 1.42 | 1.96 |
-| 550 km | 16.2 | 20.1 | 0.529 | 0.748 |
+| altitude | 2024 P mean (mW) | 4.7 mm gun, 2.92× / 50 V | `mission_model.py` | 2019 P mean (mW) | 4.7 mm gun, 2.92× / 50 V | `mission_model.py` |
+|---|---|---|---|---|---|---|
+| 400 km | 236 | 241 | 288 | 17.6 | 18.1 | 22.7 |
+| 450 km | 85.6 | 90.5 | 110 | 4.48 | 4.64 | 5.96 |
+| 500 km | 34.5 | 37.2 | 45.7 | 1.29 | 1.42 | 1.96 |
+| 550 km | 15.1 | 16.2 | 20.1 | 0.444 | 0.529 | 0.748 |
 
-Against `mission_model.py` (16–29 % lower), two steps add up:
+Against `mission_model.py` (18–41 % lower), two steps add up:
 
 - **Ideal thrust law and plasma-aware collection law:** −4 to −15 % together (about −4 % of it from the thrust law), the largest on the thin-plasma rows that need high voltage.
-- **50 V floor and 2.92× ceiling:** −7 to −11 % at solar max and −7 to −26 % at solar min, against the earlier 100 V / 1.46×. The largest gains are at 500–550 km in 2019, where the median voltage drops to the 50 V floor.
+- **1.5 mm gun (4× ceiling, 30 V floor):** −9 to −17 % at solar max and −9 to −38 % at solar min, against the earlier 1.46× / 100 V. The largest gains are at 500–550 km in 2019, where the median voltage drops to the floor (33 V and 30 V). Against the 4.7 mm gun at 2.92× / 50 V it is −2 to −7 % at solar max and −3 to −16 % at solar min.
+
+With this gun the ceiling and the floor barely bind: on six of the eight missions the power is within 0.04 % of a gun with no ceiling and no floor. The exceptions are 500 km (+1.3 %) and 550 km (+9 %) in 2019, where the 30 V floor still holds 42 % and 74 % of the rows. The rest of the power is set by the collection law: the body must float high enough to collect the beam current back.
 
 The schedule changes mean power by less than 0.2 % from matching drag with the voltage free.
 
@@ -123,7 +132,9 @@ Matching drag in every row with the voltage free would need more than 500 V
 on a few rows. The cause is thin night plasma, where the body floats high to
 collect its return current (400 km in 2019 needs up to 1771 V for at most
 12.9 nN). Storm drag no longer outruns the gun: at 400 km in 2024 the 500 V
-limit is 148 nN on the median row, above the 119 nN peak drag. The schedule
+limit is 152 nN on the median row, above the 119 nN peak drag. The limit
+at 500 V is set by collection, not by the gun's ceiling, so the clipped rows
+and the dips below are the same as with the 4.7 mm gun. The schedule
 holds every row at or below 500 V:
 
 | altitude, year | rows above 500 V if matched (peak V) | rows clipped | max dip | orbits short |
@@ -143,16 +154,19 @@ than the higher voltage would have. At 450–550 km the schedule clips at
 most 0.06 % of rows and the altitude moves by under half a metre. At 400 km
 every orbit absorbs its own clipped impulse, so no orbit ends short; the
 altitude swings by up to 3.0 m (2024) within an orbit. Peak power at 400 km in
-2024 drops from 1133 mW (matched) to 899 mW: the ceiling lets 500 V deliver
-the storm drag, where the 1.46× ceiling held it to 677 mW and fell behind
-(23 orbits short, 12.5 m dip).
+2024 drops from 1133 mW (matched) to 912 mW: 500 V delivers the storm drag,
+where the 1.46× ceiling held it to 677 mW and fell behind (23 orbits short,
+12.5 m dip).
 
 ## Caveats
 
 - The thrust law ignores the escape and divergence losses (2–5 % optimistic).
+- The gun is the 1.5 mm-gap design, measured in the vacuum gun only
+  (`characterization.gun_short_gap`); escape past the floating body is taken
+  from the 4.7 mm full-thruster runs (96–99.3 %).
 - The rows the cap binds float far above the 40 V (χ ≤ 380) of the
-  calibration runs: at 400 km, all of the rows held at 500 V (0.7 % in 2024,
-  2.3 % in 2019) are beyond χ = 380, with median φ of about 300 V. The 500 V limit,
+  calibration runs: at 400 km, all of the rows run at 500 V (1.5 % in 2024,
+  3.5 % in 2019) are beyond χ = 380, with median φ of 230 V and 300 V. The 500 V limit,
   the clipped rows and the dips rest on the collection law extrapolated in
   χ. A +100 V point on the day and night curves (already planned in the
   night-curve README) would test this directly.

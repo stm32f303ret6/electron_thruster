@@ -53,7 +53,7 @@ See [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for the full contract. In brief:
 ```bash
 conda activate warpx-cpu-mpich-dev
 
-# contract + topology check across all 22 stages
+# contract + topology check across all 32 stages
 python ../run_ladder.py --check --group all
 
 # run + analyze the 9-stage RZ ladder (default)

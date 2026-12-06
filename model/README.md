@@ -1,5 +1,14 @@
 # Model: the electron thruster concept feasibility model
 
+> **Legacy model.** Since 2026-12-05 every mission number in the README, the
+> paper and `PROJECT_CONTEXT.md` comes from
+> [`simple/simple_model.py`](simple/README.md) (κ = 1, ideal thrust law,
+> plasma-aware collection, the 1.5 mm-gap gun at 30–500 V). This file documents
+> `mission_model.py` (fitted c_F, 1.46× / 100 V gun), kept for what the simple
+> model does not cover: the squat body, CubeSat scaling (`scale_analysis.py`),
+> the winged cans, the power-capped replay (`altitude_hold.py`) and history.
+> Its numbers below are not the project's current mission numbers.
+
 The model lives in `mission_model.py`. It is the per-row
 mission model (self-consistent floating potential, collection law, emission
 ceiling, envelope flags) and, as its φ ≪ V limit, the one-equation power law
