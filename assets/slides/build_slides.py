@@ -183,25 +183,17 @@ def render_slender_curve_plot(tmp_dir: Path) -> Path:
     import matplotlib.pyplot as plt
 
     sys.path.insert(0, str(REPO / "model"))
-    from mission_model import Calibration, j_the
+    from simple_model import load_curve
 
-    cal = Calibration()
-    j0 = float(j_the(cal.n0, cal.Te0_K))
-    a_s = cal.alpha_body["slender"]
-    bA_s = cal.betaA_body["slender"]
-
-    def load_I_mA(rel: str) -> float:
-        d = json.loads((COLLECTION / "slender_curve/reference_results" / rel / "metrics.json").read_text())
-        vals = {m["id"]: m["value"] for m in d["metrics"]}
-        return float(vals["electron_current_A"]) * 1e3
-
-    Vs = np.array([4.4, 14.0, 40.0])
-    chis = Vs / cal.kTe0_eV
-    Is = np.array([
-        load_I_mA("20261125T080206Z_curve_4p4V_m25_mirror_nu1e6_c6268458"),
-        load_I_mA("20261122T220908Z_coll_14V_m25_mirror_empty_8x_nu1e6_ec_6002e179"),
-        load_I_mA("20261123T084848Z_cmass_40V_m25_mirror_nu1e6_50f06b75"),
-    ])
+    # The stage's own two-parameter fit of its three settled points:
+    # ln(I / j_th) = ln(betaA) + alpha ln(1 + chi).  (The mission model fits the
+    # 450 km day and night curves instead and keeps this curve as a held-out test.)
+    pts = sorted(load_curve("slender_curve"), key=lambda q: q["bias_V"])
+    j0 = pts[0]["j"]
+    chis = np.array([q["chi"] for q in pts])
+    Is = np.array([q["I_A"] for q in pts]) * 1e3
+    a_s, ln_bA = np.polyfit(np.log1p(chis), np.log(Is * 1e-3 / j0), 1)
+    bA_s = float(np.exp(ln_bA))
 
     chi_g = np.geomspace(28.0, 460.0, 200)
     I_fit = bA_s * j0 * (1.0 + chi_g) ** a_s * 1e3
@@ -231,7 +223,7 @@ def render_slender_curve_plot(tmp_dir: Path) -> Path:
     for sp in ("left", "bottom"):
         ax.spines[sp].set_color("#9CA3AF")
     ax.legend(frameon=False, fontsize=8.5, loc="lower right")
-    ax.text(33, 0.92, rf"$\beta A = {bA_s*1e4:.2f}\ \mathrm{{cm}}^2$" + "\nmax residual 1.2 %",
+    ax.text(33, 0.92, rf"$\beta A = {bA_s*1e4:.3f}\ \mathrm{{cm}}^2$" + "\nmax residual 1.2 %",
             fontsize=9.2, color=TEAL, fontweight="bold")
     fig.tight_layout(pad=0.5)
     out = tmp_dir / "slender_curve_fit.png"
@@ -462,7 +454,7 @@ def collection_overview_svg() -> str:
     parts.append(
         f'<text x="{cx}" y="{y_end + 74}" text-anchor="middle" '
         f'font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="700" '
-        f'fill="{INK}">→ model/mission_model.py  (α = 0.7039, βA = 8.91 cm²)</text>'
+        f'fill="{INK}">→ held-out test of model/simple_model.py</text>'
     )
 
     parts.append("</svg>")
@@ -535,7 +527,7 @@ def growing_collection_svg(active_idx: int) -> str:
             f'font-size="17" fill="{scol}">{html.escape(sub)}</text>'
         )
 
-    # On Step 3, show output arrow into model/mission_model.py
+    # On Step 3, show output arrow into model/simple_model.py
     if n_show == 3:
         y_end = ys[2] + bh
         parts.append(f'<line x1="{cx}" y1="{y_end}" x2="{cx}" y2="{y_end + 42}" stroke="{TEAL}" stroke-width="2.8"/>')
@@ -547,7 +539,7 @@ def growing_collection_svg(active_idx: int) -> str:
         parts.append(
             f'<text x="{cx}" y="{y_end + 91}" text-anchor="middle" '
             f'font-family="DejaVu Sans Mono, monospace" font-size="16" font-weight="700" '
-            f'fill="{TEAL}">→ model/mission_model.py (α = 0.7039, βA = 8.91 cm²)</text>'
+            f'fill="{TEAL}">→ held-out test of model/simple_model.py</text>'
         )
 
     parts.append("</svg>")
@@ -805,7 +797,7 @@ COLLECTION_SLIDES = [
             "Parameter-only sweep at +4.4, +14.0, +40.0 V (χ = 38.7–352.0), 48–128 mm boxes",
             "Settled I_e: 0.1758, 0.3852, 0.8186 mA (all S ≤ 0.275, all gates PASS)",
             "Fit: α = 0.7039 (between 0.5 cylinder and 1.0 sphere OML), βA = 8.91 cm²",
-            "Fit residuals within ±1.2 %; directly calibrates model/mission_model.py",
+            "Fit residuals within ±1.2 %; held out to test model/simple_model.py's law",
         ],
         "result": "α = 0.7039  ·  βA = 8.91 cm²  ·  residuals ≤ 1.2 %  ·  PASS",
         "img_mode": "coll_curve",

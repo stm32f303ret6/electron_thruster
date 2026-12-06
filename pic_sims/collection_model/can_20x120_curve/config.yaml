@@ -6,7 +6,7 @@
 # and +40.0 V using 25 me ions (validated mass-independent to 0.48 % in
 # collection.ion_mass_equivalence) and cell = 1.0 mm (lambda_D/cell = 1.97).
 # Executes fixed_bias_can/simulation.py verbatim; committed reference_results/
-# calibrate model/mission_model.py for can_20x120_winged.
+# measure the collection law at the can_20x120_winged body size.
 # ----------------------------------------------------------------------
 stage_id: collection.can_20x120_curve
 

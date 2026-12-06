@@ -1,5 +1,5 @@
 // spacecraft_family.scad
-// Real-size (mm) models of the four can spacecraft evaluated in model/ and orbit_sims/
+// Real-size (mm) models of the four can spacecraft evaluated in orbit_sims/
 // (the PocketQube is a separate design, see future_work/pocketqube_pic_stages/).
 // Sources: orbit_sims/validation_cases/*/inputs/config.yaml,
 //          future_work/mission_analysis/WINGED_CANS_SPEC.md.

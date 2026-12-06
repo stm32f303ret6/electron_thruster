@@ -4,7 +4,7 @@ Parameter-only spoke off [`emitter.voltage_bracket`](../../ladder/electron_gun/3
 
 ## Why
 
-In [`gun_floor_ceiling`](../gun_floor_ceiling/README.md), driving the `4.7 mm`-gap, `0.5 mm`-spot gun harder raised [`model/simple/simple_model.py`](../../../model/simple/simple_model.py)'s current ceiling to `K_EMIT = 2.423·10⁻⁴ mA/V^1.5` (2.92× planar $I_{CL}$, 87 % of Lau's 3.35× 2D patch limit) at `V_FLOOR = 50 V`; pushing that fixed geometry further (`4.38×` at 50 V) failed (`92.8 %` transmission).
+In [`gun_floor_ceiling`](../gun_floor_ceiling/README.md), driving the `4.7 mm`-gap, `0.5 mm`-spot gun harder raised [`model/simple_model.py`](../../../model/simple_model.py)'s current ceiling to `K_EMIT = 2.423·10⁻⁴ mA/V^1.5` (2.92× planar $I_{CL}$, 87 % of Lau's 3.35× 2D patch limit) at `V_FLOOR = 50 V`; pushing that fixed geometry further (`4.38×` at 50 V) failed (`92.8 %` transmission).
 
 Yet in `simple_model.py` (2.92×, 50 V), `65–74 %` of the 2024 rows at `400–550 km` sit on the `K_EMIT` ceiling, and the `50 V` floor binds on `23 %` of the 2019 rows at `450 km`, `74 %` at `500 km` and `85 %` at `550 km` (`23.5 %` of all rows of the eight bare-can missions). A row counts as bound when relaxing that limit alone (ceiling +20 %, floor 45 V) lowers its power. *(Corrected 2026-12-05: this paragraph first read "25–30 %" and "22–23 % of rows at 500–550 km", which a recount did not reproduce.)* Sweeping `(K_EMIT, V_FLOOR)` across the mission trajectories shows that **`4×` today's `K_EMIT` (`9.692·10⁻⁴ mA/V^1.5`) paired with `V_FLOOR = 30 V`** comes within `0.04 %` of the unconstrained float-limited optimum ($V_{\mathrm{opt}}/\varphi \approx 2 + 1/\alpha \approx 3.4$) on six of the eight bare-can missions. At `500 km` and `550 km` in 2019 the `30 V` floor still binds (on `42 %` and `74 %` of rows), leaving them `1.3 %` and `9–11 %` above it:
 
@@ -55,7 +55,7 @@ Gates: [`acceptance.yaml`](acceptance.yaml) (`characterization.gun_short_gap.v1`
 
 All pre-registered predictions held (`27.2 min` total on RTX 3060, suite `20261205T004838Z`). Shortening the gap to `1.5 mm` eliminates the `1.74 %` low-voltage lid scrape seen at `50 V` in the `4.7 mm` gun, carries `4×` `simple_model`'s `K_EMIT` cleanly from `30 V` to `500 V` with zero space-charge return, and retains full transmission even at `5×` (`30 V`). Evidence: [`reference_results/joint_8c8e0095/`](reference_results/joint_8c8e0095/REFERENCE.md).
 
-**Used by the model.** Since 2026-12-05 [`model/simple/simple_model.py`](../../../model/simple/simple_model.py) uses this gun: `K_EMIT = 9.692·10⁻⁴ mA/V^1.5` and `V_FLOOR = 30 V`. The bare-can mission results are in [`model/simple/results/SUMMARY.md`](../../../model/simple/results/SUMMARY.md); the `4×`, `30 V` column of the sweep table above matches them within 0.7 %. The table's baseline column sits 0.4–1.1 % above the committed 2.92×, 50 V results (it predates the final schedule), so its percentage savings are slightly larger than the model's (−1.9 % to −16.1 %).
+**Used by the model.** Since 2026-12-05 [`model/simple_model.py`](../../../model/simple_model.py) uses this gun: `K_EMIT = 9.692·10⁻⁴ mA/V^1.5` and `V_FLOOR = 30 V`. The bare-can mission results are in [`model/results/SUMMARY.md`](../../../model/results/SUMMARY.md); the `4×`, `30 V` column of the sweep table above matches them within 0.7 %. The table's baseline column sits 0.4–1.1 % above the committed 2.92×, 50 V results (it predates the final schedule), so its percentage savings are slightly larger than the model's (−1.9 % to −16.1 %).
 
 ## Commands
 

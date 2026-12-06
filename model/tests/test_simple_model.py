@@ -1,4 +1,4 @@
-"""Unit tests for model/simple/simple_model.py."""
+"""Unit tests for model/simple_model.py."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-SIMPLE_DIR = Path(__file__).resolve().parents[1]
-if str(SIMPLE_DIR) not in sys.path:
-    sys.path.insert(0, str(SIMPLE_DIR))
+MODEL_DIR = Path(__file__).resolve().parents[1]
+if str(MODEL_DIR) not in sys.path:
+    sys.path.insert(0, str(MODEL_DIR))
 
 import simple_model as S  # noqa: E402
 
@@ -66,8 +66,7 @@ def test_alpha_is_held_below_the_thinnest_calibrated_plasma(col):
 
 
 def _brute_force_P(col, F, n, Te, r):
-    """Independent check, parametrized the other way (by voltage, as mission_model
-    does): on a fine V grid, bisect the rising branch of F(I) = C I sqrt(V - phi(I))
+    """Independent check, parametrized the other way (by voltage): on a fine V grid, bisect the rising branch of F(I) = C I sqrt(V - phi(I))
     below the ceiling for the current that delivers F; P = min V*I."""
     V = np.geomspace(S.V_FLOOR, 6000.0, 4000)
     kTe = S.KB * Te / S.QE

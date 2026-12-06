@@ -137,8 +137,7 @@ are 3.17 and 11.0 cm², a 3.48× change. With the correct ratio:
 The measurement is 0.08 V (2 %) above the area-only point and ~10× below
 hypothesis B, so collection grows slightly slower than skin area. Fitted to
 both slender runs (this one and `../350V_400km_slender/`), the effective
-collecting area is 3.14× the anchor's; `model/mission_model.py` uses that
-measured value for slender mission cases. The anchor's collection exponent
+collecting area is 3.14× the anchor's. The anchor's collection exponent
 survived a 3.48× area change and an aspect-ratio jump from
 $L/r \approx 1.1$ to 6.
 
@@ -205,8 +204,7 @@ side.
    a thin-sheath regime where the collection mechanism is different
    (enhancement tracks area ratio, not the OML power law). This regime is
    analytically more favorable (lower float for the same current), but it
-   is an estimate, not a calibrated PIC result (`thick_sheath_phi` in
-   `model/scale_analysis.py`).
+   is an estimate, not a calibrated PIC result.
 
 Bottom line: we cannot run a CubeSat-scale PIC simulation (it would take
 days to weeks). The geometry argument is airtight, the collection exponent
@@ -257,7 +255,7 @@ a `geometry.cathode_standoff` parameter that decouples the cathode from
 
 ## What this run opens
 
-- the geometry-split collection law in `model/mission_model.py`, letting the model sweep aspect ratio
+- a collection law that depends on body geometry, letting a mission model sweep aspect ratio
 - slender-body mission rows (rod/plate designs at 400–500 km) move from flagged to measured
 - the $r \lesssim \lambda_D$ end of the axis connects to bare-tether collection (Sanmartín 1993), bridging the device to flown physics
 

@@ -5,7 +5,8 @@
 # (D = 10 mm, L = 30.5 mm, L/r = 6.1) at +4.4, +14.0, and +40.0 V using
 # 25 me ions (validated to 0.48 % against 100 and 400 me in
 # collection.ion_mass_equivalence).  Runs fixed_bias_can/simulation.py
-# verbatim; committed reference_results/ calibrate model/mission_model.py.
+# verbatim; committed reference_results/ are the held-out test of
+# model/simple_model.py's collection law.
 # ----------------------------------------------------------------------
 stage_id: collection.slender_curve
 

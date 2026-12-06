@@ -7,7 +7,7 @@
 # 92.4 V with the beam current commanded for the 200 V anchor's measured
 # thrust (13.65 nN), per the calibrated laws:
 #
-#   model/ucurve_targeting.py (committed constants, H1 branch):
+#   ucurve_targeting.py, since removed (committed constants, H1 branch):
 #   i_beam = 0.601 mA, predicted phi = 32.5 V, P/F = 4.07 mW/nN
 #   I/I_CL(92.4 V) = 8.2  ->  5.6x the validated emission ceiling
 #
@@ -38,7 +38,7 @@ electrical:
 
 beam:
   i_beam: 0.601e-3         # [A] commanded for F = 13.65 nN at 92.4 V by the
-                           #     calibrated laws (model/ucurve_targeting.py,
+                           #     calibrated laws (ucurve_targeting.py, since removed,
                            #     H1 branch; solved 0.6011 mA, rounded to 3 sf).
                            #     8.2x I_CL(92.4 V) -- deliberately past the
                            #     validated perveance; see ../UCURVE_PLAN.md.

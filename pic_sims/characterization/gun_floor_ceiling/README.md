@@ -4,7 +4,7 @@ Parameter-only spoke off [`emitter.voltage_bracket`](../../ladder/electron_gun/3
 
 ## Why
 
-The simplified mission model ([`model/simple/`](../../../model/simple/README.md)) limits the gun with two constants:
+The simplified mission model ([`model/`](../../../model/README.md)) limits the gun with two constants:
 
 - `V_FLOOR = 100 V`, the lowest supply voltage. It came from the gun-in-can escape collapse at 78–92 V, but those runs drove the beam at 8–15× planar $I_{CL}$.
 - `K_EMIT = 1.2115·10⁻⁴ mA/V^1.5`, i.e. 1.46× planar $I_{CL}$ over the 0.5 mm spot: the commanded ratio, not a measured limit. `gun_from_rest` C already transmits 2.92× at 200 V.
@@ -50,7 +50,7 @@ Gates: [`acceptance.yaml`](acceptance.yaml) (`characterization.gun_floor_ceiling
 | A, 50 V, 0.0857 mA | 2.92 | 98.26 % | 1.74 % | 0 |
 | B, 500 V, 2.71 mA | 2.92 | 99.999 % | 0 | 0 |
 
-The prediction held. The gun carries 2.92× planar $I_{CL}$ from 50 V to 500 V with no current turned back to the cathode. The 1.7 % lost at 50 V lands on the lid. This supported `V_FLOOR = 50 V` and `K_EMIT = 2.423·10⁻⁴ mA/V^1.5` in [`model/simple/simple_model.py`](../../../model/simple/simple_model.py) until 2026-12-05, when the model moved to the 1.5 mm-gap gun of [`gun_short_gap`](../gun_short_gap/README.md) (4× this ceiling, 30 V floor). The parent chain reran in the same suite and passed. Evidence: [`reference_results/joint_3e8c10db/`](reference_results/joint_3e8c10db/REFERENCE.md).
+The prediction held. The gun carries 2.92× planar $I_{CL}$ from 50 V to 500 V with no current turned back to the cathode. The 1.7 % lost at 50 V lands on the lid. This supported `V_FLOOR = 50 V` and `K_EMIT = 2.423·10⁻⁴ mA/V^1.5` in [`model/simple_model.py`](../../../model/simple_model.py) until 2026-12-05, when the model moved to the 1.5 mm-gap gun of [`gun_short_gap`](../gun_short_gap/README.md) (4× this ceiling, 30 V floor). The parent chain reran in the same suite and passed. Evidence: [`reference_results/joint_3e8c10db/`](reference_results/joint_3e8c10db/REFERENCE.md).
 
 ## Commands
 

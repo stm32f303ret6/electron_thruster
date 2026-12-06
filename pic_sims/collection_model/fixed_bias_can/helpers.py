@@ -39,7 +39,7 @@ from scipy import constants as scc
 ELECTRONS, IONS = "electrons", "ions"
 STAGE_ID = "collection.fixed_bias_can"
 
-# The mission model's collection law (model/mission_model.py), fitted to the
+# The earlier mission model's collection law (removed 2026-12-05), fitted to the
 # 800 ns floating runs.  Used here only as a SIZING estimate of the current.
 LAW_ALPHA = 0.8931
 LAW_BETA = 0.705

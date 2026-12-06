@@ -5,6 +5,13 @@
 > considerations" at the end, and the stages below are revised against them
 > before anything runs. The numbers in "Preview" are estimates scaled from
 > committed runs, not results of this plan.
+>
+> **Note (2026-12-05):** the preview, the thrust caps and the predictions below
+> were computed with the earlier `mission_model.py` (fitted c_F, 1.46× / 100 V
+> gun), removed on 2026-12-05 (git history up to commit `26cf792`). Revise them
+> against `model/simple_model.py` (κ = 1, C = 3.372, 30 V floor) before
+> anything runs: its closed form alone gives C/√30 = 0.62 µN/W at the floor,
+> about twice the 0.29 µN/W used below.
 
 ## Why
 
@@ -21,7 +28,7 @@ first case they will ask about.
 The environment along an orbit is body-independent (altitude is held), so
 drag and power scale with the drag area S_ref. A 1U flown face-on has ~103×
 the slender can's S_ref. Scaling the committed slender station-keeping cases
-(`model/results/mission_summary.json`; ranges span the three orbit families;
+(the earlier model's mission summary; ranges span the three orbit families;
 450 km is interpolated as the geometric mean of 400 and 500 km, since it has
 not been run):
 
@@ -31,7 +38,7 @@ not been run):
 | 450 km (interpolated) | 11–12 W | ~0.7 W | 17 % / 3× | 215–245 m/day / 16–20 m/day |
 | 500 km | 4.7–4.9 W | ~0.2 W | 42 % / 10× | 105–120 m/day / 6–7 m/day |
 
-(Supply: `model/scale_analysis.py` assumptions — 30 % cells on a third of
+(Supply: the README's worked-example assumptions — 30 % cells on a third of
 the 600 cm² skin, 25 % illumination. Power: slender mission-model means ×
 the S_ref ratio, so it carries the chip-scale float tax, not the 1U's.)
 
@@ -84,10 +91,10 @@ Proposed code change (orbit_sims stays thruster-agnostic):
 - `mission.thruster: capped` with `mission.thrust_cap_N`: thrust =
   min(|drag|, cap) along the airspeed direction, every step.
 - The cap is set by the model, not by orbit_sims: the closed-form law
-  `F/P = c_eff/√V` (`model/mission_model.py --closed-form`) at the 100 V
+  `F/P = c_eff/√V` of the earlier model at its 100 V
   floor gives 0.293 µN/W, so 1 W → 0.29 µN and 2 W → 0.59 µN. This neglects
-  the float tax, so it is optimistic; the thin-sheath float estimate for a
-  1U (`SCALE_ANALYSIS.md` Step 5: 13–40 V at 500–600 km) would lower the cap
+  the float tax, so it is optimistic; the earlier thin-sheath float estimate
+  for a 1U (13–40 V at 500–600 km) would lower the cap
   by 7–23 % at 100 V and should be carried as a sensitivity.
 - Output: the free-fall CSV schema (no IRI), re-entry or 5-year cap.
 
@@ -102,7 +109,7 @@ deadband choice on an osculating element that breathes a few km with J2.
 
 ### Stage 4: analysis
 
-Extend `model/altitude_hold.py` (or a sibling) to tabulate, per altitude ×
+Add a power cap to the schedule in `model/simple_model.py` (or a sibling script) and tabulate, per altitude ×
 year: free-fall lifetime, capped lifetime at 1 W and 2 W, the extension
 factor, and the full-hold power from Stage 1. A figure in the style of
 `paper/figs/make_missions.py` panel (a): 1U altitude vs time, thruster off
@@ -131,7 +138,7 @@ re-enters within months; 500 km near solar minimum survives the 5-year cap.
   sits there, and the collection law is extrapolated (same caveat as the
   3U). The cap mapping neglects the float entirely.
 - Shape. L/r = 1.8 sits between the measured bodies (1.1 and 6), so
-  `mission_model.py` refuses it; 1U power numbers are area-scaled from the
+  `model/simple_model.py` refuses it (slender can only); 1U power numbers are area-scaled from the
   slender body, not a model sweep.
 - Attitude. Face-on is assumed held; a tumbling 1U has a larger mean drag
   area (Cauchy A_ext/4 = 150 cm² vs 112).

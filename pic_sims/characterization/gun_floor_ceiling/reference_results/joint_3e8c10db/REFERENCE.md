@@ -13,7 +13,7 @@ What it shows:
 
 1. The gun carries twice its commanded current ratio (2.92× planar $I_{CL}$) at 50 V, with no electron turned back to the cathode. The 1.7 % it loses lands on the lid. That is the expected cost at low voltage, where the thermal launch spread is largest relative to the beam energy, and it is well inside the 4 % allowance.
 2. At the 500 V supply cap the same ratio transmits fully, so 2.92× holds at both ends of the 50–500 V range. Launched from rest, transmission at a fixed ratio only improves with voltage (only the thermal spread breaks the scaling), so the range in between is covered.
-3. This supports `V_FLOOR = 50 V` and `K_EMIT = 2.423·10⁻⁴ mA/V^1.5` (2.92× planar) in `model/simple/simple_model.py`. Both are inside what this deck tests; see the spoke README for the limits that carry over from `gun_from_rest` (vacuum deck, not the can).
+3. This supports `V_FLOOR = 50 V` and `K_EMIT = 2.423·10⁻⁴ mA/V^1.5` (2.92× planar) in `model/simple_model.py`. Both are inside what this deck tests; see the spoke README for the limits that carry over from `gun_from_rest` (vacuum deck, not the can).
 4. The prediction recorded before the run (A ≈ 98 % from the exploratory pass, B ≈ 100 %, no cathode return) held: A 98.26 %, B 99.999 %.
 
 The same suite reran the parent chain (`emitter.negative_cathode`, `emitter.holed_anode` 12/12, `emitter.voltage_bracket` 11/11 required gates), all PASS (suite `20261203T163119Z`).

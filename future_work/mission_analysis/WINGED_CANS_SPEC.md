@@ -1,6 +1,6 @@
 # Winged Cylindrical Small-Satellite Sizing Spec (`—o—` Mid-Wing Family)
 
-Frozen hardware, geometry, mass, and power specification for the three edge-on mid-wing (`—o—`) cylindrical spacecraft evaluated across `pic_sims/collection_model/`, `orbit_sims/validation_cases/`, and `model/`.
+Frozen hardware, geometry, mass, and power specification for the three edge-on mid-wing (`—o—`) cylindrical spacecraft evaluated across `pic_sims/collection_model/` and `orbit_sims/validation_cases/`.
 
 ---
 
@@ -42,7 +42,7 @@ Front view (ram flow enters page, +z):         Top view (+z flow / thrust aft):
 | Body mass + wing mass (`0.15 g/cm²`) | `10.0 + 3.6 = 13.6 g` | `28.0 + 4.8 = 32.8 g` | `55.0 + 8.3 = 63.3 g` |
 | Effective drag area `S_ref` @ `500 km` | `2.93 cm²` | `5.24 cm²` | `9.10 cm²` |
 | Ballistic coefficient `m/(C_d S_ref)` @ `500 km` | `21.1 kg/m²` | `28.5 kg/m²` | `31.6 kg/m²` |
-| Raw orbit-avg solar (`10.21 mW/cm²`, `scale_analysis` basis) | `245 mW` | `327 mW` | `561 mW` |
+| Raw orbit-avg solar (`10.21 mW/cm²`, `1361 × 0.30 × 0.25` basis) | `245 mW` | `327 mW` | `561 mW` |
 | Housekeeping `P_hk` (MCU + low-duty RF) | `15 mW` | `25 mW` | `35 mW` |
 | **Net beam power cap (conservative: `0.25` duty, `90%` pack, `80%` HV conv)** | **`164 mW`** | **`215 mW`** | **`376 mW`** |
 | **Net beam power cap (eq. zenith `1/π`, `90%` pack, `80%` HV conv)** | **`213 mW`** | **`279 mW`** | **`487 mW`** |
@@ -62,7 +62,7 @@ Front view (ram flow enters page, +z):         Top view (+z flow / thrust aft):
    - Standard `14500` cylindrical Li-ion cell (`Ø14 × 50 mm`, `~3 Wh`, `~20 g`), `16 × 55 mm` avionics + magnetorquer PCB, COTS HV boost module, MEMS cold cathode (with room for multi-tip array if 2+ guns are desired), `0.3 mm` Al shell.
 4. **Solar wings (all three):**
    - Triple-junction GaAs (`30%` EOL, `140 µm` cell + `100 µm` CMG coverglass + `210 µm` polyimide/FR-4 backing = `0.45 mm` total, `0.15 g/cm²`).
-   - Conservative orbit-average solar flux matches `model/scale_analysis.py` (`1361 × 0.30 × 0.25 = 102.1 W/m²`), reduced by `0.90` packing factor and `0.80` HV converter efficiency after subtracting `P_hk`; exact equatorial zenith-pointing geometry (`<cos θ> = 1/π = 0.3183`, `0.90` packing, `0.80` conv) is tracked alongside as the nominal equatorial supply.
+   - Conservative orbit-average solar flux is the README's body-mounted worked example (`1361 × 0.30 × 0.25 = 102.1 W/m²`), reduced by `0.90` packing factor and `0.80` HV converter efficiency after subtracting `P_hk`; exact equatorial zenith-pointing geometry (`<cos θ> = 1/π = 0.3183`, `0.90` packing, `0.80` conv) is tracked alongside as the nominal equatorial supply.
 
 ---
 

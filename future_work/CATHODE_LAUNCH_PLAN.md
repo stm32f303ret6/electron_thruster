@@ -7,10 +7,9 @@
 > remaining condition, that the gun draws its current from rest, is measured
 > by [`characterization.gun_from_rest`](../pic_sims/characterization/gun_from_rest/README.md):
 > 0 cathode return at 1.46× planar I_CL (200 and 500 V) and at 2.92× (2×
-> headroom). Step 3 is applied: `model/mission_model.py` uses κ = 1
-> (`KAPPA_LAUNCH_CORRECTED`; `--kappa-measured` restores 0.806), and the mission
-> numbers in the README, `model/README.md`, the paper and `SCALING_LAWS.md` were
-> regenerated (mission power −11 to −14 %). Step 2 (a direct thrust run) stays
+> headroom). Step 3 is applied: the mission model used κ = 1
+> from 2026-11-30 (mission power −11 to −14 %), and `model/simple_model.py`,
+> the only mission model since 2026-12-05, takes KE = e(V − φ) throughout. Step 2 (a direct thrust run) stays
 > optional, ~300 ns / ~2.5 h.
 
 ## The finding
@@ -209,10 +208,9 @@ settling (the 400 km operating point, `350V_400km_slender`), ~2.5 days.
    Either (a) scale them by 2A's ratio as a stated assumption and carry the
    800 ns fit as the comparison, or (b) run long controls at the other
    voltages first (3–4 more runs, ~1–2 weeks of GPU). **Open.**
-3. Rerun, in order: `mission_model.py --all` (44 cases), `altitude_hold.py`,
-   `scale_analysis.py`, `paper/figs/make_missions.py`, then the numbers in
-   the paper, README, `model/README.md`, `SCALING_LAWS.md` and
-   `ALTITUDE_HOLD.md`. The 1U plan (`1U_LOW_ORBIT_PLAN.md`) uses the
+3. Rerun, in order: `model/simple_model.py --all`,
+   `paper/figs/make_missions.py`, then the numbers in the paper, README,
+   `model/README.md` and `SCALING_LAWS.md`. The 1U plan (`1U_LOW_ORBIT_PLAN.md`) uses the
    recalibrated law from the start.
 4. Expected direction: −13 % mission power from the launch correction, then
    some of that back from settled floats, most at high voltage and in thin

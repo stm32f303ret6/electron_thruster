@@ -1,6 +1,6 @@
 # `collection.slender_curve`: settled slender-can $I(\varphi)$ calibration
 
-Parameter-only bias sweep executing [`../fixed_bias_can/`](../fixed_bias_can/README.md) verbatim (zero private physics code) at $+4.4, +14.0, +40.0\ \mathrm{V}$ ($25\,m_e$, $23\ \mu\mathrm{s}$, supply-sized open mirror domains). Its committed `reference_results/` calibrated the slender-can return-current law in the legacy [`model/mission_model.py`](../../../model/mission_model.py); in the mission model [`model/simple/simple_model.py`](../../../model/simple/simple_model.py) they are the held-out test of the law fitted on the 450 km day and night curves (+1.5 / +2.8 / +0.5 % at 4.4 / 14 / 40 V).
+Parameter-only bias sweep executing [`../fixed_bias_can/`](../fixed_bias_can/README.md) verbatim (zero private physics code) at $+4.4, +14.0, +40.0\ \mathrm{V}$ ($25\,m_e$, $23\ \mu\mathrm{s}$, supply-sized open mirror domains). Its committed `reference_results/` are the held-out test of the mission model [`model/simple_model.py`](../../../model/simple_model.py), whose law is fitted on the 450 km day and night curves (+1.5 / +2.8 / +0.5 % at 4.4 / 14 / 40 V).
 
 ## Committed curve points (all 3 PASS required gates)
 

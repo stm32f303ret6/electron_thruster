@@ -8,11 +8,11 @@ number below is labelled either measured (from a committed
 awaiting its run).
 
 Mission numbers (power to hold altitude, schedule, dips) come from
-`model/simple/simple_model.py` (`model/simple/README.md`): κ = 1, the ideal
+`model/simple_model.py` (`model/README.md`): κ = 1, the ideal
 thrust law, the plasma-aware collection law α(r/λ_D) and the 1.5 mm-gap gun
-(30–500 V). Where this file cites `model/mission_model.py`, the number is a
-legacy result of the older model (fitted c_F, 1.46× / 100 V gun), kept for
-history or for bodies the simple model does not cover.
+(30–500 V). It replaced the earlier `mission_model.py` (fitted c_F, 1.46× /
+100 V gun), removed on 2026-12-05 (git history up to commit `26cf792`); the
+two places below that quote a fit or validation it computed say so.
 
 The single measured anchor throughout is the committed
 `capstone.floating_body` reference (float200 parity run, PASS on all 8
@@ -140,7 +140,7 @@ potential is whatever makes that balance close.
   `future_work/ucurve_pic_stages/`)
   extended the measured (I_esc, φ) price list to a second slice: all six
   committed equilibria fit `(1+χ)^α` with α_all = 0.922 and residuals
-  ≤ 9.3 % (`model/mission_model.py --calibrate`). One caveat
+  ≤ 9.3 % (fit by the earlier `mission_model.py --calibrate`). One caveat
   travels with the comparison: at high χ the sheath equilibrates on the ion
   timescale, so an 800 ns plateau must be checked against its own late slope
   before any α is declared the winner (the late-dφ/dt line every capstone
@@ -213,7 +213,7 @@ real F10.7/Ap):
 | 550 km | 5.0 nN | 21.1 nN | 0.24 nN |
 
 Demand swings 2.5–4.9× over an orbit (diurnal), ~8× across 400–550 km, and
-~10–20× between solar maximum and minimum (`model/results/MISSION_SUMMARY.md`).
+~10–20× between solar maximum and minimum (drag columns of `model/results/SUMMARY.md`).
 
 The throttle principle, the analytical lower bound. The concept argument
 uses the ideal law only: at fixed thrust,
@@ -232,7 +232,7 @@ The feasible current is bounded by the emitter, ambient return-current
 availability, acceptable spacecraft potential, and successful beam escape.
 The concept acknowledges these bounds without optimizing against them. The
 law is validated to 4–6 % against the three gated frontier anchors
-(`model/mission_model.py --closed-form`, `model/results/CLOSED_FORM.md`); the
+(computed by the earlier `mission_model.py --closed-form`); the
 residual is the charging tax `V/(V−φ)` = 1.06–1.14, supplied by the §4
 collection law when a tighter number is wanted.
 
@@ -359,8 +359,7 @@ With the correct ratio the area arithmetic gives 4.30 V at α = 0.893 and
 point, and still ~10× below hypothesis B. Collection grows slightly slower
 than skin area. Fitting the collection prefactor to both slender runs at the
 shared α gives an effective area 3.14× the squat can's (3.4× from the 200 V
-pair, 3.0× from the 350 V pair), against 3.48× geometric; `model/mission_model.py`
-uses that measured value for slender mission cases. The fitted exponent
+pair, 3.0× from the 350 V pair), against 3.48× geometric. The fitted exponent
 survives a 3.48× skin-area change and an aspect-ratio change from L/r = 0.6 to 6.
 
 The scaling rule that follows: at fixed demand, φ falls as skin area rises,
@@ -400,7 +399,7 @@ settled over $23\ \mu\mathrm{s}$) close that gap:
   exponent `0.704` sits squarely between sphere OML (`1.0`) and infinite-cylinder
   OML (`0.5`). At the 200 V and 350 V slender beam currents (`0.337` and `0.786 mA`),
   settled floats are `11.3 V` and `38.1 V` rather than the `4.4` and `14.0 V`
-  800 ns snapshots. The mission model (`model/simple/simple_model.py`) goes one
+  800 ns snapshots. The mission model (`model/simple_model.py`) goes one
   step further: its exponent depends on r/λ_D, fitted on the settled 450 km day
   and night curves (α 0.731 and 0.773), with this curve held out as its test
   (within 2.8 %).
@@ -434,45 +433,35 @@ mass never enters either. The wall term is small on the squat can (+7 %) but
 not on long end-on bodies (+37 % at L/r = 6); the ram face alone would
 understate a 3U's demand by ~29 %.
 
-Computed from the committed mission CSVs near solar maximum (2024,
-`model/scale_analysis.py`, `model/results/SCALE_ANALYSIS.md`):
+The shape ratio of a few bodies:
 
-| power demand per m² of S_ref | 400 km | 450 km | 500 km | 550 km |
-|---|---|---|---|---|
-| at 100 V | 1227 W | 577 W | 283 W | 143 W |
+| body | skin/S_ref |
+|---|---|
+| Ø10 mm can, squat (measured) | 3.8 |
+| 1U cube, face-on | 5.3 |
+| **Ø10 mm can, slender (measured)** | **10.2** |
+| **3U CubeSat, end-on (10×10×30 cm)** | **10.2** |
+| 6U CubeSat, end-on (10×20×30 cm) | 8.6 |
+| 12U CubeSat, end-on (20×20×30 cm) | 6.7 |
 
-| body | skin/S_ref | 450 km | 500 km | 550 km |
-|---|---|---|---|---|
-| Ø10 mm can, squat (measured) | 3.8 | 0.2× | 0.5× | 0.9× |
-| 1U cube, face-on | 5.3 | 0.3× | 0.6× | 1.3× |
-| **Ø10 mm can, slender (measured)** | **10.2** | **0.6×** | **1.2×** | **2.4×** |
-| **3U CubeSat, end-on (10×10×30 cm)** | **10.2** | **0.6×** | **1.2×** | **2.4×** |
-| 6U CubeSat, end-on (10×20×30 cm) | 8.6 | 0.5× | 1.0× | 2.0× |
-| 12U CubeSat, end-on (20×20×30 cm) | 6.7 | 0.4× | 0.8× | 1.6× |
-
-The slender can and the 3U CubeSat return the same margins (computed against
-the example solar supply). The 400 km demand near solar maximum exceeds the
-example supply at every size. In absolute terms a 3U end-on needs
-20 mA / 2.0 W at 550 km, 39 mA / 3.9 W at 500 km and 79 mA / 7.9 W at
-450 km near solar maximum (κ = 1, a cathode emitting at cathode potential;
-legacy `scale_analysis.py` estimate at 100 V nominal drive, not regenerated
-with `simple_model.py`, which covers only the slender can). Near solar minimum (2019) drag is ~15–20× lower:
-scaled from the slender mission cases, a 3U-size body needs ~0.5 W at
-450 km, ~0.2 W at 500 km, and ~75 mW at 550 km.
+The slender can and a 3U flown end-on have the same ratio, so against any
+skin-areal supply they have the same margin. The mission model covers the
+slender can only; to first order a larger body's power is the slender can's
+times the drag-area ratio. A face-on 1U has 104× the slender can's `S_ref`,
+which gives 1.6–3.6 W at 500–550 km near solar maximum and 46–134 mW near
+minimum (`model/results/summary.json` × 104, the paper's estimate).
 
 Mass is the one quantity that is not scale-free. It never enters the demand;
 it sets how fast a craft sinks while thrust falls short of drag
 (`da/dt = 2aF/(mv)`). Because mass grows with volume while drag grows with area,
-the ballistic coefficient grows with size: at 500 km the 10 g slender can sinks
-~154 m/day with the thruster off, and a 4 kg 3U ~49 m/day (`model/results/SCALE_ANALYSIS.md`).
+the ballistic coefficient grows with size, and a larger craft rides through a
+shortfall longer.
 
 Two things get easier with size:
 
 1. The enhancement demanded over bare thermal collection falls as skin
-   grows. A 3U needs 11.8× the thermal flux at 550 km where the Ø10 mm squat
-   anchor needs 31.8×, and the anchor frontier runs at χ ≈ 150–320. Since bare
-   thermal collection is the step validated to ±1 % and the enhancement
-   exponent is the fitted quantity, larger bodies depend on less
+   grows. Since bare thermal collection is the step validated to ±1 % and the
+   enhancement exponent is the fitted quantity, larger bodies depend on less
    extrapolation, not more.
 2. Lower χ means a lower float, which by `KE = κ(V−φ)` returns drive energy
    to the beam.
@@ -480,10 +469,8 @@ Two things get easier with size:
 The regime caveat. Every committed run is at `r/λ_D ≈ 2.5`. CubeSat radii
 are 25–60 λ_D, where OML does not apply: the sheath is thin and grows with φ,
 so enhancement is an area ratio `(r_s/r)²` with `r_s − r ~ λ_D(2χ)^{3/4}`.
-That model, an estimate and not a calibration, puts a 3U at ~35 V (550 km),
-~64 V (500 km), ~105 V (450 km) near solar maximum: at 500–550 km this raises
-the minimum-power drive voltage (`V ≈ 2φ`). The areal power balance above
-does not depend on this; only the floats do.
+No committed run or model covers that regime. The areal power balance above
+does not depend on it; only the floats do.
 
 ## 9. From scaling laws to a model: the plan, and what buys confidence
 

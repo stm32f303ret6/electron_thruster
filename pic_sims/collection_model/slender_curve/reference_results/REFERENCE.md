@@ -1,6 +1,6 @@
 # Reference results: `collection.slender_curve`
 
-All three settled closed-cylinder bias points (**PASS** on all 4 required gates: `supply_margin`, `settled`, `below_oml_ceiling`, `injection_matches_analytic`), directly consumed by [`model/mission_model.py`](../../../../model/mission_model.py):
+All three settled closed-cylinder bias points (**PASS** on all 4 required gates: `supply_margin`, `settled`, `below_oml_ceiling`, `injection_matches_analytic`), the held-out test of [`model/simple_model.py`](../../../../model/simple_model.py)'s collection law:
 
 - `4p4V` (`+4.4 V, 25 mₑ`): `20261125T080206Z_curve_4p4V_m25_mirror_nu1e6_c6268458` — $0.1758 \pm 0.0002\ \mathrm{mA}$
 - `14V` (`+14.0 V, 25 mₑ`): `20261122T220908Z_coll_14V_m25_mirror_empty_8x_nu1e6_ec_6002e179` — $0.3852 \pm 0.0006\ \mathrm{mA}$

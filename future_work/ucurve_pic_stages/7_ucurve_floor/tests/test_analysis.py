@@ -82,7 +82,7 @@ def test_csv_charge_handles_final_partial_window():
 
 def _metrics(**over):
     # Plausible H1 values at 78 V / 0.840 mA: delivered thrust on the 13.65 nN
-    # demand, float near +47.3 V (model/ucurve_targeting.py, pre-registered
+    # demand, float near +47.3 V (ucurve_targeting.py, since removed, pre-registered
     # in ../UCURVE_PLAN.md).
     base = dict(escape_fraction_pct=96.5, f_beam_nN=13.65, phi_body_V=47.3,
                 current_balance=0.01, f_net_over_f_beam=0.1,

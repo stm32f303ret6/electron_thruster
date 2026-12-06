@@ -11,7 +11,7 @@
 | **1. Hardware Sizing** | Fix dimensions & mass of solar T-bar, circuit, and metal bundle | Built ChipSats + SOTA datasheets + preliminary drag/power balance | Python / Markdown | **~15 min** | Frozen T-shape geometry table (`mm`, `g`, `mW`) |
 | **2. Orbit Campaign** | 16 trajectories (`400–550 km` × `SK`/`FF` × `2024`/`2019`, `0.5°` eq.) | **TudatPy + NRLMSISE-00 + IRI-2020** | `tudat-sk` (CPU) | **~35 min** | `orbit_sims/validation_cases/t_chipsat/` (16 CSVs) |
 | **3. 3D PIC Campaign** | Measure T-bar collection shadowing, $\varphi$, $f_{\mathrm{esc}}$, and $F$ | **WarpX 3D Cartesian electrostatic + Boris $B_\perp$** | `warpx-cpu-mpich-dev` (RTX 3060) | **~1.5 h** (3A check) + **~10 h** (3B settled curve, if triggered) | Self-contained 3D PIC stage + `metrics.json` / `verdict.json` |
-| **4. Mission Closure** | Replay 16 TudatPy orbits with PIC-calibrated thruster & solar cap | Coupled `mission_model.py` + `altitude_hold.py` | `warpx-cpu-mpich-dev` (CPU) | **~20 min** | Final T-ChipSat feasibility report, dip table, and plots |
+| **4. Mission Closure** | Replay 16 TudatPy orbits with PIC-calibrated thruster & solar cap | `model/simple_model.py`, extended to the T-shape body | `warpx-cpu-mpich-dev` (CPU) | **~20 min** | Final T-ChipSat feasibility report, dip table, and plots |
 
 ---
 
@@ -96,7 +96,7 @@ Built directly on `pic_sims/ladder/magnetized_3d/2_transverse_thruster/` (`dx = 
 ### Stage 3B: Settled 3D T-Shape Collection Curve (~10 h GPU, conditional)
 Triggered if Stage 3A measures a wing-shadowing shift $|\Delta\varphi_{\mathrm{bundle}}| / \varphi_{\mathrm{bundle}} > 5\,\%$, or if Step 1 sizes $r_b \ne 5\ \mathrm{mm}$:
 - Fixed-bias closed-body 3D sweep at `+4.4 V, +14 V, +40 V` on the metal bundle (with the T-bar floating at $I_{\mathrm{net,wing}} = 0$, $m_i = 25\,m_e$ validated by `collection.ion_mass_equivalence`, settled over ion-sheath time) to fit $(\alpha_T, \beta A_T)$ directly.
-- If Stage 3A shows $\le 5\,\%$ shift on the `r_b = 5 mm` bundle, `mission_model.py` uses the settled 23 µs `slender_curve` law ($\alpha = 0.7039, \beta A = 8.91\ \mathrm{cm}^2$) with Stage 3A's measured 3D wing factor carried as an explicit sensitivity.
+- If Stage 3A shows $\le 5\,\%$ shift on the `r_b = 5 mm` bundle, the mission model uses the settled 23 µs `slender_curve` law ($\alpha = 0.7039, \beta A = 8.91\ \mathrm{cm}^2$) with Stage 3A's measured 3D wing factor carried as an explicit sensitivity.
 
 ### Pre-Registered Predictions & Falsification Bounds (Stage 3A)
 
@@ -114,8 +114,8 @@ Triggered if Stage 3A measures a wing-shadowing shift $|\Delta\varphi_{\mathrm{b
 Combine the TudatPy demand/lifetime CSVs (Step 2), the WarpX collection/thrust calibration (Step 3), and the SOTA ChipSat electrical budget (Step 1).
 
 ### Actions
-1. **Register `t_chipsat` in `model/mission_model.py`:** Add the PIC-measured $(\alpha_T, \beta A_T)$ calibration and sweep all 8 `t_chipsat` station-keeping CSVs (`--all` and `--vmax 350`), flagging any rows outside the tested voltage/density/float envelope.
-2. **Run power- and voltage-capped altitude hold (`model/altitude_hold.py`):**
+1. **Register `t_chipsat` in `model/simple_model.py`:** It accepts the bare slender can only. Add the T-shape body with the PIC-measured $(\alpha_T, \beta A_T)$ calibration and sweep all 8 `t_chipsat` station-keeping CSVs (`--all` and `--vcap 350`), flagging any rows outside the tested voltage/density/float envelope.
+2. **Add a power cap to the schedule and run the power- and voltage-capped altitude hold:**
    - Replace the bare cylinder's `37 mW` example supply with the T-ChipSat's net beam-power budget:
      $$P_{\mathrm{beam,cap}} = \eta_{\mathrm{conv}}\,\big(P_{\mathrm{solar}}(W_p, L_p) - P_{\mathrm{hk}}\big)$$
    - Integrate altitude deficit `da/dt = 2a(F_thrust - F_drag)/(mv)` across `400, 450, 500, 550 km` in `2024` and `2019`, and compare directly against the 8 TudatPy `free_fall.csv` lifetimes.

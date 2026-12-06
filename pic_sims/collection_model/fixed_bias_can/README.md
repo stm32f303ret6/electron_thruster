@@ -5,7 +5,7 @@ Electrostatic RZ WarpX PIC deck for a closed conducting cylinder (`Ø10 × 30.5 
 This folder owns the closed-cylinder PIC and analysis code. Two parameter-only studies inside [`../`](../README.md) execute this exact code with zero private scripts:
 
 - [`../ion_mass_equivalence/`](../ion_mass_equivalence/README.md) — proves lowering $m_i$ from $400 \to 100 \to 25\,m_e$ at $+14\ \mathrm{V}$ changes settled current by **0.48 %** (`PASS`).
-- [`../slender_curve/`](../slender_curve/README.md) — sweeps $+4.4, +14, +40\ \mathrm{V}$ at $25\,m_e$ to calibrate the settled slender-can collection law; it is now the held-out test of the mission model [`model/simple/simple_model.py`](../../../model/simple/simple_model.py), which is fitted on the 450 km day and night curves (it first fed the legacy [`model/mission_model.py`](../../../model/mission_model.py)).
+- [`../slender_curve/`](../slender_curve/README.md) — sweeps $+4.4, +14, +40\ \mathrm{V}$ at $25\,m_e$ to calibrate the settled slender-can collection law; it is now the held-out test of the mission model [`model/simple_model.py`](../../../model/simple_model.py), which is fitted on the 450 km day and night curves.
 
 ## Physics & numerical protocol
 

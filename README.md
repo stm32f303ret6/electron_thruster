@@ -155,7 +155,7 @@ Each traces to a design parameter (see the theory table above); moving the param
 For example, the fitted $\kappa \approx 0.81$ reflects where the simulated beam is born. It is launched 2 cells (0.3 mm) above the cathode, where a vacuum field solve puts the potential 19 % of V above the cathode, so every electron misses that part of the drop. In every run at this loading the missing energy is 17–18 % of V, whatever the float, plasma density or field; the beam's own space charge lowers it slightly, and at higher loading (the U-curve runs) the deficit shrinks to 12 %. Emission at cathode potential increases $\kappa$ to the ideal limit of one. At the 200 V baseline that is about 11 % more thrust at fixed current and floating potential, and $\eta \approx 0.90$ instead of 0.73. The committed runs confirm this bookkeeping: in all 13 runs with saved field maps (100–500 V, both grid resolutions), the potential at the launch plane, read from the run's own field, accounts for the measured deficit to within 0.5–3 V, so no other exhaust-energy loss above ~1 % of V is present ([`launch_deficit_check.py`](future_work/launch_deficit_check.py)). The same artifact explains most of the grid-convergence shift below: the launch sits 2 cells above the cathode, so a finer grid shortens that offset (0.3 → 0.2 mm) and the beam skips less of the drop. A real cathode emits from rest, which is harder on space charge than a launch with 19 % of V in hand; the same gun emitting from 0.05 mm above the cathode ([`gun_from_rest`](pic_sims/characterization/gun_from_rest/README.md)) transmits its full commanded current at 200 and 500 V, and twice that current, with no electron turned back. The mission estimates below therefore use κ = 1; the PIC numbers in this section stay as measured, with κ ≈ 0.81 ([confirmation](future_work/CATHODE_LAUNCH_PLAN.md)).
 Similarly, the slender body already shows $\varphi$ dropping from 17 V to 4.4 V by changing geometry alone.
 
-Outside the measured envelope (other gun loadings, geometries, plasmas), new runs are needed; `model/simple/README.md` is the only sanctioned extrapolation and labels its outputs estimates.
+Outside the measured envelope (other gun loadings, geometries, plasmas), new runs are needed; `model/README.md` is the only sanctioned extrapolation and labels its outputs estimates.
 
 The simulations prescribe beam current; $\eta$ characterizes conversion of beam-supply power into jet power.
 
@@ -164,7 +164,7 @@ The simulations prescribe beam current; $\eta$ characterizes conversion of beam-
 Yes, at 400–550 km near both solar maximum and solar minimum, and the smaller the spacecraft the more it matters.
 Without the thruster, a 10 g chip-scale body in near-equatorial orbit re-enters from 400 km in 118 days, from 450 km in 243 days, from 500 km in 1.2 years, and from 550 km in 4.9 years near solar maximum.
 With it, the same body holds 400–550 km all year on 15–236 mW near solar maximum and 0.44–18 mW near solar minimum, within 3 m of altitude under the tested 500 V cap.
-These mission figures come from [`model/simple/simple_model.py`](model/simple/README.md). They take a cathode emitting at cathode potential (κ = 1, [Reading these numbers](#reading-these-numbers)), all of the beam escaping (the PIC runs measure 96–99.3 %), and the 1.5 mm-gap gun of [`gun_short_gap`](pic_sims/characterization/gun_short_gap/README.md).
+These mission figures come from [`model/simple_model.py`](model/README.md). They take a cathode emitting at cathode potential (κ = 1, [Reading these numbers](#reading-these-numbers)), all of the beam escaping (the PIC runs measure 96–99.3 %), and the 1.5 mm-gap gun of [`gun_short_gap`](pic_sims/characterization/gun_short_gap/README.md).
 
 Mission body and orbit:
 
@@ -190,7 +190,7 @@ Solar activity moves drag ~10–20× across the cycle.
 
 ### With the thruster: voltage-following mode
 
-In flight the voltage can follow the drag. For every 5-minute point along the orbit, the model ([`model/simple/`](model/simple/README.md)) picks the operating point that delivers the thrust for the least beam power: supply 30–500 V, current under the gun's ceiling, and the floating potential solved from the plasma the orbit sees at that moment.
+In flight the voltage can follow the drag. For every 5-minute point along the orbit, the model ([`model/`](model/README.md)) picks the operating point that delivers the thrust for the least beam power: supply 30–500 V, current under the gun's ceiling, and the floating potential solved from the plasma the orbit sees at that moment.
 The thrust follows the drag, except where the drag is more than 500 V can deliver at that point. There the thrust is clipped and the missing impulse is added to the rest of the same orbit, in proportion to each point's spare thrust. The max dip is the altitude drift this leaves.
 
 | altitude | mean power, 2024 | worst 5 min, 2024 | points clipped at 500 V | float, median / 99th | max dip | mean power, 2019 |
@@ -200,7 +200,7 @@ The thrust follows the drag, except where the drag is more than 500 V can delive
 | 500 km | 34.5 mW | 188 mW | < 0.01 % | 26 / 80 V | < 0.1 m | 1.3 mW |
 | 550 km | 15.1 mW | 93 mW | 0 | 19 / 57 V | 0 | 0.44 mW |
 
-No orbit ends short of its impulse. Matching drag at every point with the voltage free would need more than 500 V on 1.8 % of the points at 400 km near maximum (3.9 % near minimum) and on fewer above, because a thin night-side plasma raises the float the body needs to collect its return current. 500 V is the end of the simulated envelope (`characterization.500V_slender`), not a physical limit. Neutral and plasma density fall together at night, so the demand drops where collection is weakest. Collection is calibrated on **settled 23 µs closed-cylinder runs** ($\chi$ 30–380, $r/\lambda_D$ 1.60–2.54). Most points lie outside that range (47–94 % near maximum, 80–100 % near minimum), mostly in thinner plasma, where $\alpha$ is held at its night value; the measured trend says it keeps rising there, so holding it is the conservative side. The points the 500 V cap binds float at 170–300 V (median), far beyond the calibrated $\chi$. Full table: [`model/simple/results/SUMMARY.md`](model/simple/results/SUMMARY.md).
+No orbit ends short of its impulse. Matching drag at every point with the voltage free would need more than 500 V on 1.8 % of the points at 400 km near maximum (3.9 % near minimum) and on fewer above, because a thin night-side plasma raises the float the body needs to collect its return current. 500 V is the end of the simulated envelope (`characterization.500V_slender`), not a physical limit. Neutral and plasma density fall together at night, so the demand drops where collection is weakest. Collection is calibrated on **settled 23 µs closed-cylinder runs** ($\chi$ 30–380, $r/\lambda_D$ 1.60–2.54). Most points lie outside that range (47–94 % near maximum, 80–100 % near minimum), mostly in thinner plasma, where $\alpha$ is held at its night value; the measured trend says it keeps rising there, so holding it is the conservative side. The points the 500 V cap binds float at 170–300 V (median), far beyond the calibrated $\chi$. Full table: [`model/results/SUMMARY.md`](model/results/SUMMARY.md).
 
 ### Power demand
 
@@ -216,20 +216,13 @@ Near solar minimum 400 km is held for 17.6 mW (0.2 m dip). Near solar maximum th
 
 The feasibility condition is scale-free: drag grows with the drag area, collection and body-mounted power grow with the skin area, and size cancels.
 What remains is the shape, and a 3U flown end-on has the slender can's shape ratio.
-Bigger bodies need proportionally more current and power. The table below is a legacy estimate from `model/mission_model.py` (`model/scale_analysis.py`, 100 V nominal drive, the older 1.46× / 100 V gun); `simple_model.py` handles only the slender can, so it has not been regenerated:
-
-| altitude | 3U power, 2024 (solar max) | 3U power, 2019 (solar min, scaled) | 3U margin vs body-mounted cells, 2024 |
-|---|---|---|---|
-| 450 km | ~7.9 W | ~0.5 W | 0.6× |
-| 500 km | ~3.9 W | ~0.2 W | 1.2× |
-| 550 km | ~2.0 W | ~80 mW | 2.4× |
-
-That is the watt class where electrospray and FEEP already fly, and above 500 km a 3U's free-fall sink rate is already tens of metres per day.
+Bigger bodies need proportionally more current and power. The mission model covers the slender can only, so for larger bodies the paper scales its power by drag area: a face-on 1U CubeSat has 104× the slender can's effective drag area, which gives 1.6–3.6 W at 500–550 km near solar maximum and 46–134 mW near minimum.
+That is the watt class where electrospray and FEEP already fly.
 For a cubesat this is a propellantless option for altitude control; for a chip-scale body it decides whether the mission survives.
-Mass never enters the thrust demand, only how fast a craft sinks while thrust falls short: at 500 km a 4 kg 3U sinks ~49 m/day with the thruster off, the 10 g slender can ~154 m/day.
+Mass never enters the thrust demand, only how fast a craft sinks while thrust falls short.
 
-These are estimates from an extrapolated collection law, not measurements, and the extrapolation crosses a regime boundary (limitation 3 below): a thin-sheath estimate puts the 3U float near 54 V at 500 km and 29 V at 550 km near solar maximum.
-Details: `paper/SCALING_LAWS.md` §8c and `model/results/SCALE_ANALYSIS.md`.
+These are first-order estimates, not model runs: collection at CubeSat size crosses a regime boundary (limitation 3 below) and needs its own calibration.
+Details: `paper/SCALING_LAWS.md` §8c.
 
 ## Simulations
 
@@ -320,7 +313,7 @@ The full gun-in-can runs settle thrust, beam optics, and escape (`96–99 %`) on
 | [`can_15x90_curve`](pic_sims/collection_model/can_15x90_curve/README.md) | parameter-only: `Ø15 × 90 mm` ($r/\lambda_D = 3.8$), same biases | **PASS** (v2) — `0.5074 / 0.9831 / 1.8053 mA` → $\alpha = 0.581$, $\beta A = 40.6\ \mathrm{cm}^2$ |
 | [`can_20x120_curve`](pic_sims/collection_model/can_20x120_curve/README.md) | parameter-only: `Ø20 × 120 mm` ($r/\lambda_D = 5.1$), same biases | **PASS** (v2) — `0.7382 / 1.4010 / 2.4874 mA` → $\alpha = 0.556$, $\beta A = 64.9\ \mathrm{cm}^2$ |
 
-The exponent falls with radius as the sheath thins (0.70 → 0.58 → 0.56 from $r/\lambda_D$ 2.5 → 5.1). The two larger cylinders calibrate the winged-can family (`future_work/mission_analysis/WINGED_CANS_SPEC.md`, future work); their v2 settledness bound was set after the runs, so those runs are calibration for that gate.
+The exponent falls with radius as the sheath thins (0.70 → 0.58 → 0.56 from $r/\lambda_D$ 2.5 → 5.1). The two larger cylinders measure the radius trend at the sizes of the winged-can geometries (`future_work/mission_analysis/WINGED_CANS_SPEC.md`, future work), which the mission model does not cover; their v2 settledness bound was set after the runs, so those runs are calibration for that gate.
 
 ### Numerical convergence (200 V anchor)
 
@@ -354,8 +347,7 @@ Ordered by how much they could change the answer.
 | document | what it is |
 |---|---|
 | `paper/SCALING_LAWS.md` | the physics laws, measured constants, scaling to larger vehicles |
-| `model/simple/README.md` | the mission model: laws, per-point operating point, 500 V schedule, mission table |
-| `model/README.md` | the legacy model (`mission_model.py`): closed-form law, CubeSat scaling, other bodies |
+| `model/README.md` | the mission model: laws, per-point operating point, 500 V schedule, mission table |
 | `paper/NANONEWTON_THRUSTER_REVIEW.md` | the flight-proven sub-µN propulsion options, verified against primary sources |
 | `future_work/README.md` | scope decision, deferred optimization work, open items |
 | `future_work/CATHODE_LAUNCH_PLAN.md` | the κ = 0.81 launch artifact, its confirmation from committed runs, and the κ = 1 mission recalibration |

@@ -6,12 +6,13 @@ claims only that the thruster mechanism is physically and energetically
 plausible. Everything here is about optimizing it for a selected cathode,
 geometry, and mission.
 
-Mission numbers in these plans (power, dips, winged cans, 1U) were computed
-with the legacy `model/mission_model.py` (fitted c_F, 1.46× / 100 V gun)
-unless a file says otherwise. Since 2026-12-05 the project's mission numbers
-come from [`model/simple/simple_model.py`](../model/simple/README.md) (κ = 1,
-ideal thrust law, plasma-aware collection, the 1.5 mm-gap gun at 30–500 V),
-which covers the bare slender can only.
+Mission numbers in these plans (power, dips, 1U) were computed with the
+earlier `mission_model.py` (fitted c_F, 1.46× / 100 V gun) unless a file says
+otherwise. That model was removed on 2026-12-05 (it is in git history up to
+commit `26cf792`); revise those numbers against
+[`model/simple_model.py`](../model/README.md) (κ = 1, ideal thrust law,
+plasma-aware collection, the 1.5 mm-gap gun at 30–500 V) before acting on
+them. It covers the bare slender can only.
 
 ## The scope decision (2026-08-09)
 
@@ -48,10 +49,8 @@ P [mW] = F · sqrt(V) / c_eff              c_eff = c_F · sqrt(kappa) = 3.267  (
 Validated to 4–6 % against the three PIC frontier anchors (100/200/300 V),
 using their own launch (PIC-measured kappa = 0.806, c_eff = 2.934); the
 mission uses kappa = 1 since 2026-11-30 ([`CATHODE_LAUNCH_PLAN.md`](CATHODE_LAUNCH_PLAN.md)),
-and the mission model `model/simple/simple_model.py` uses the ideal constant
-c_eff = C = sqrt(2 m_e / e) = 3.372 (no fitted c_F). See the legacy
-[`model/mission_model.py`](../model/mission_model.py) (`--closed-form`) and
-[`model/README.md`](../model/README.md) for the fitted form.
+and the mission model `model/simple_model.py` uses the ideal constant
+c_eff = C = sqrt(2 m_e / e) = 3.372 (no fitted c_F).
 
 The measured overhead factor against the ideal bound (P_real / P_ideal ≈
 1.4–1.5 at the off-design points) decomposes into exactly two things,
@@ -116,12 +115,14 @@ than to a universal electron-gun limit.
 2. Adaptive controller design, distilled below ("The adaptive controller").
    The full control review (2026-08-08, `UCURVE_CONTROL_REVIEW.md`) is
    preserved in git history.
-3. U-curve targeting script, [`ucurve_targeting.py`](ucurve_targeting.py):
-   commanded currents for the fixed-thrust throttle stages, solving the
-   calibrated laws at fixed demand.
+3. U-curve targeting: the commanded currents of the fixed-thrust throttle
+   stages were solved from the calibrated laws at fixed demand by
+   `ucurve_targeting.py`, removed on 2026-12-05 with the model it imported
+   (git history up to `26cf792`); the targets are recorded in
+   [`UCURVE_PLAN.md`](UCURVE_PLAN.md).
 4. The U-curve as a control surface. A tax-aware servo needs the
    escape-vs-perveance surface those three points bracket
-   (U-curve table in [`model/results/CLOSED_FORM.md`](../model/results/CLOSED_FORM.md)).
+   (results in the amendment of [`UCURVE_PLAN.md`](UCURVE_PLAN.md)).
 5. Magnetized axis. Tier M1 (field-aligned Bz, executed 2026-08-10) closed
    the near-field half: null at 1× LEO, an ~11 % thrust tax through the
    float at 10× (`../pic_sims/characterization/magnetized_1x/`,
