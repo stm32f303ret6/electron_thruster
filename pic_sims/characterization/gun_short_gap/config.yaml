@@ -1,0 +1,68 @@
+# ----------------------------------------------------------------------
+# characterization.gun_short_gap -- parameter-only spoke off
+# emitter.voltage_bracket (ladder/electron_gun/3_voltage_bracket).
+#
+# Question: can shortening the thruster gun's accelerating gap alone
+# (d: 4.7 mm -> 1.5 mm, OPTIMIZATION_LEVERS.md #1: I_CL ~ 1/d^2) raise the
+# simplified mission model's current ceiling 4x (to K_EMIT = 9.692e-4
+# mA/V^1.5, where Step 0 saturates the float-limited power floor across
+# 400-550 km) while lowering the voltage floor from 50 V to 30 V?
+#
+# Parameter delta from characterization.gun_from_rest / gun_floor_ceiling
+# (exact emitter.voltage_bracket code, zero new physics):
+#   - accelerating gap d = 4.7 mm -> 1.5 mm (z_min: -4.7e-3 -> -1.5e-3;
+#     n_z: 144 -> 80 so axial cell size dz stays 0.05 mm; 1.5 mm is also an
+#     exact 10-cell cathode_standoff in the 0.15 mm capstone deck)
+#   - spot r < 0.5 mm, lid thickness 0.4 mm, slit r < 2.0 mm, collector
+#     z_max = 2.5 mm, dr = dz = 0.05 mm, dt = 1 ps, 10 ns, ppc = 128, seed 42
+#     all unchanged from gun_from_rest / gun_floor_ceiling
+#
+# Planar I_CL at d = 1.5 mm, r = 0.5 mm grows by (4.7/1.5)^2 = 9.818x
+# (K_1D = 8.147e-4 mA/V^1.5); Lau's 2D circular-patch ceiling is
+# 1 + d/(4R) = 1.75x planar (K_2D = 1.426e-3 mA/V^1.5, 5.88x simple_model).
+#   A: 30 V at 4x simple_model K_EMIT (1.19x planar, 68% of Lau) -- floor corner
+#   B: 500 V at 4x simple_model K_EMIT (1.19x planar, 68% of Lau) -- supply cap
+#   C: 30 V at 5x simple_model K_EMIT (1.49x planar, 85% of Lau) -- headroom
+# ----------------------------------------------------------------------
+stage_id: characterization.gun_short_gap
+geometry:
+  r_max: 4.0e-3          # radial extent [m]            (80 cells, dr = 0.05 mm)
+  z_min: -1.5e-3         # cathode plane [m] -> shortened gap d = 1.5 mm
+  z_max: 2.5e-3          # collector plane [m]          (80 cells, dz = 0.05 mm)
+  n_r: 80
+  n_z: 80
+electrodes:
+  v_cathode: -200.0      # overridden per scenario
+  v_collector: 0.0
+  v_anode: 0.0           # holed plate = the can lid at body potential
+anode:
+  z_front: 0.0           # accel gap d = z_front - z_min = 1.5 mm
+  thickness: 4.0e-4      # capstone lid thickness (8 axial cells)
+emission:                # disc source one cell (0.05 mm) above the cathode, firing +z
+  radius: 5.0e-4         # capstone emission spot r < 0.5 mm
+  u_th: 7.0e-4           # cold launch (normalized rms momentum), as the parent stage
+scenarios:
+  - name: A_30v_4x_floor_corner
+    v_cathode: -30.0
+    current: 1.5926e-4   # 4x simple_model K_EMIT (9.692e-4 mA/V^1.5 x 30^1.5) = 1.19x planar I_CL(30 V, 1.5 mm)
+    hole_radius: 2.0e-3  # capstone lid slit r_slit
+  - name: B_500v_4x_ceiling_top
+    v_cathode: -500.0
+    current: 1.0836e-2   # 4x simple_model K_EMIT (9.692e-4 mA/V^1.5 x 500^1.5) = 1.19x planar I_CL(500 V, 1.5 mm)
+    hole_radius: 2.0e-3
+  - name: C_30v_5x_headroom
+    v_cathode: -30.0
+    current: 1.9907e-4   # 5x simple_model K_EMIT (1.2115e-3 mA/V^1.5 x 30^1.5) = 1.49x planar (reported, not required)
+    hole_radius: 2.0e-3
+numerics:
+  time_step: 1.0e-12     # [s]  (v_max*dt ~ 0.28 dz at 500 V, the fastest scenario)
+  max_steps: 10000       # 10 ns total; steady window = last 40 % (6-10 ns; 30 V transit ~1.7 ns)
+  beam_ppc: 128
+  random_seed: 42
+diagnostics:
+  field_period: 100
+  reduced_period: 100
+  scrape_period: 100
+  ke_max_ev: 520.0       # energy-axis ceiling for plots [eV] (500 V beam)
+compute:
+  gpu_arena_bytes: 1000000000

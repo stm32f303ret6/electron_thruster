@@ -1,0 +1,118 @@
+{
+  "stage_id": "characterization.gun_short_gap",
+  "policy_id": "characterization.gun_short_gap.v1",
+  "status": "PASS",
+  "exit_code": 0,
+  "detail": "all 10 required gate(s) passed",
+  "gates": [
+    {
+      "id": "A_collector_transmits",
+      "status": "PASS",
+      "required": true,
+      "metric": "A_30v_4x_floor_corner__collector_fraction",
+      "comparison": "at_least",
+      "value": 1.0000671551067912,
+      "detail": "1.00007 >= 0.96"
+    },
+    {
+      "id": "A_no_space_charge_return",
+      "status": "PASS",
+      "required": true,
+      "metric": "A_30v_4x_floor_corner__cathode_fraction",
+      "comparison": "at_most",
+      "value": 0.0,
+      "detail": "0 <= 0.01"
+    },
+    {
+      "id": "A_collector_ke_conserved",
+      "status": "PASS",
+      "required": true,
+      "metric": "A_30v_4x_floor_corner__ke_error_eV",
+      "comparison": "abs_within",
+      "value": 0.00846796790785831,
+      "detail": "0.00846797 |x - 0| <= 1.5"
+    },
+    {
+      "id": "A_budget_closure",
+      "status": "PASS",
+      "required": true,
+      "metric": "A_30v_4x_floor_corner__budget_closure_pct",
+      "comparison": "abs_within",
+      "value": -0.0012673234290629049,
+      "detail": "-0.00126732 |x - 0| <= 0.1"
+    },
+    {
+      "id": "B_collector_transmits",
+      "status": "PASS",
+      "required": true,
+      "metric": "B_500v_4x_ceiling_top__collector_fraction",
+      "comparison": "at_least",
+      "value": 0.9999814436477333,
+      "detail": "0.999981 >= 0.96"
+    },
+    {
+      "id": "B_no_space_charge_return",
+      "status": "PASS",
+      "required": true,
+      "metric": "B_500v_4x_ceiling_top__cathode_fraction",
+      "comparison": "at_most",
+      "value": 0.0,
+      "detail": "0 <= 0.01"
+    },
+    {
+      "id": "B_collector_ke_conserved",
+      "status": "PASS",
+      "required": true,
+      "metric": "B_500v_4x_ceiling_top__ke_error_eV",
+      "comparison": "abs_within",
+      "value": -1.14221178053549,
+      "detail": "-1.14221 |x - 0| <= 1.5"
+    },
+    {
+      "id": "B_budget_closure",
+      "status": "PASS",
+      "required": true,
+      "metric": "B_500v_4x_ceiling_top__budget_closure_pct",
+      "comparison": "abs_within",
+      "value": -0.001267323429061173,
+      "detail": "-0.00126732 |x - 0| <= 0.1"
+    },
+    {
+      "id": "C_headroom_collector_transmits",
+      "status": "PASS",
+      "required": false,
+      "metric": "C_30v_5x_headroom__collector_fraction",
+      "comparison": "at_least",
+      "value": 0.9999626840784173,
+      "detail": "0.999963 >= 0.96"
+    },
+    {
+      "id": "C_headroom_no_space_charge_return",
+      "status": "PASS",
+      "required": false,
+      "metric": "C_30v_5x_headroom__cathode_fraction",
+      "comparison": "at_most",
+      "value": 0.0,
+      "detail": "0 <= 0.01"
+    },
+    {
+      "id": "C_collector_ke_conserved",
+      "status": "PASS",
+      "required": true,
+      "metric": "C_30v_5x_headroom__ke_error_eV",
+      "comparison": "abs_within",
+      "value": -0.0008339858165129499,
+      "detail": "-0.000833986 |x - 0| <= 1.5"
+    },
+    {
+      "id": "C_budget_closure",
+      "status": "PASS",
+      "required": true,
+      "metric": "C_30v_5x_headroom__budget_closure_pct",
+      "comparison": "abs_within",
+      "value": -0.0012673234290415366,
+      "detail": "-0.00126732 |x - 0| <= 0.1"
+    }
+  ],
+  "analysis_id": "20261205T004859Z_23c756f2"
+}

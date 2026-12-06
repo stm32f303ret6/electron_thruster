@@ -1,0 +1,155 @@
+{
+  "analysis_id": "20261205T004859Z_23c756f2",
+  "metrics": [
+    {
+      "id": "A_30v_4x_floor_corner__collector_fraction",
+      "status": "OK",
+      "value": 1.0000671551067912,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "scrape/zhi steady current / emitted"
+    },
+    {
+      "id": "A_30v_4x_floor_corner__anode_fraction",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "scrape/eb steady current / emitted"
+    },
+    {
+      "id": "A_30v_4x_floor_corner__ke_error_eV",
+      "status": "OK",
+      "value": 0.00846796790785831,
+      "unit": "eV",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "collector mean KE minus analytic 30.25 eV"
+    },
+    {
+      "id": "A_30v_4x_floor_corner__budget_closure_pct",
+      "status": "OK",
+      "value": -0.0012673234290629049,
+      "unit": "%",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "reducedfiles/beam_n.txt + scraped weight"
+    },
+    {
+      "id": "A_30v_4x_floor_corner__cathode_fraction",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "scrape/zlo steady current / emitted (space-charge return)"
+    },
+    {
+      "id": "B_500v_4x_ceiling_top__collector_fraction",
+      "status": "OK",
+      "value": 0.9999814436477333,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "scrape/zhi steady current / emitted"
+    },
+    {
+      "id": "B_500v_4x_ceiling_top__anode_fraction",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "scrape/eb steady current / emitted"
+    },
+    {
+      "id": "B_500v_4x_ceiling_top__ke_error_eV",
+      "status": "OK",
+      "value": -1.14221178053549,
+      "unit": "eV",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "collector mean KE minus analytic 498.00 eV"
+    },
+    {
+      "id": "B_500v_4x_ceiling_top__budget_closure_pct",
+      "status": "OK",
+      "value": -0.001267323429061173,
+      "unit": "%",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "reducedfiles/beam_n.txt + scraped weight"
+    },
+    {
+      "id": "B_500v_4x_ceiling_top__cathode_fraction",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "scrape/zlo steady current / emitted (space-charge return)"
+    },
+    {
+      "id": "C_30v_5x_headroom__collector_fraction",
+      "status": "OK",
+      "value": 0.9999626840784173,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "scrape/zhi steady current / emitted"
+    },
+    {
+      "id": "C_30v_5x_headroom__anode_fraction",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "scrape/eb steady current / emitted"
+    },
+    {
+      "id": "C_30v_5x_headroom__ke_error_eV",
+      "status": "OK",
+      "value": -0.0008339858165129499,
+      "unit": "eV",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "collector mean KE minus analytic 30.39 eV"
+    },
+    {
+      "id": "C_30v_5x_headroom__budget_closure_pct",
+      "status": "OK",
+      "value": -0.0012673234290415366,
+      "unit": "%",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "reducedfiles/beam_n.txt + scraped weight"
+    },
+    {
+      "id": "C_30v_5x_headroom__cathode_fraction",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "scrape/zlo steady current / emitted (space-charge return)"
+    }
+  ]
+}
