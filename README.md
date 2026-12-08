@@ -373,6 +373,7 @@ Ordered by how much they could change the answer.
 | `paper/SCALING_LAWS.md` | the physics laws, measured constants, scaling to larger vehicles |
 | `model/README.md` | the mission model: laws, per-point operating point, 500 V schedule, mission table |
 | `future_work/mission_analysis/SOLAR_CYCLES.md` | the winged can flown through 1986–2025 on its own solar power |
+| `future_work/mission_analysis/CAN_20x120.md` | the same flight with a bigger Ø20 × 120 mm can |
 | `paper/NANONEWTON_THRUSTER_REVIEW.md` | the flight-proven sub-µN propulsion options, verified against primary sources |
 | `future_work/README.md` | scope decision, deferred optimization work, open items |
 | `future_work/CATHODE_LAUNCH_PLAN.md` | the κ = 0.81 launch artifact, its confirmation from committed runs, and the κ = 1 mission recalibration |

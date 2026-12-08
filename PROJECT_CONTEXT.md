@@ -527,6 +527,8 @@ Source: `future_work/mission_analysis/SOLAR_CYCLES.md` (2026-12-07); also in the
 
 Bare backs survive the 1989–92 maximum on two thirds of the power; insulated wings also survive all 39.6 years but tolerate only ~10 % power loss. The wing runs have no magnetic field or plasma flow; emitter life, cell ageing and attitude control are not modeled. This uses `can_10x90_life.py` on top of the `simple_model.py` laws, the one mission result not produced by `simple_model.py` alone.
 
+**Bigger can (2026-12-08, not in the paper).** A Ø20 × 120 mm can with two 60 × 120 mm wings (77 g, 1275 mW) survives the same 39.6 years. 3D collection with bare backs: 2.17 / 3.76 / ~5.6 mA at 14 / 40 / 80 V. At 500 km in 2024 it cancels 136 nN with 0.80 W; without thrust it falls in 9 months. It survives losing 15 % of the power or 25 % of the collected current, and falls at 20 % and 40 %. Source: `future_work/mission_analysis/CAN_20x120.md`.
+
 ---
 
 ## 12. Bench experiment
@@ -709,3 +711,4 @@ Typical costs on the RTX 3060: ladder rungs minutes to ~2 h; a gun-in-can 800 ns
 | Dec 4 | GMAT cross-check (committed Dec 5 in `567b98e`) |
 | Dec 5 | `gun_short_gap` (1.5 mm gap, 4× ceiling, 30 V floor; `567b98e`); registered, `simple_model.py` moves to it, and README, paper and docs switch to `simple_model.py` (`26cf792`); the earlier `mission_model.py` and its companions are removed and `simple_model.py` moves to `model/` |
 | Dec 6–7 | `can_10x90_winged`: orbit cases, 3D wing-collection runs (14 and 40 V), and the 1986–2025 solar-cycle flight, added to the paper |
+| Dec 7–8 | Ø20 × 120 mm winged can: 3D collection at 14, 40 and 80 V, and its 1986–2025 flight |

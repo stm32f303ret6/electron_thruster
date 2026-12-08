@@ -1,0 +1,23 @@
+# 500 km station keeping (2024) — can_20x120, 60 mm wings (trial)
+#
+# Ø20 x 120.0 mm metal bundle (L/r = 12.0) + —o— edge-on solar wings (2 x 60 x 120 x 0.45 mm, 144 cm^2), 77 g
+# Edge-on mid-wing (—o—) flight pose, near-equatorial (0.5 deg).
+
+mission:
+  start_utc: "2024-01-01T12:00:00"  # solar-cycle-25 maximum
+  duration_days: 365.0
+
+orbit:
+  initial_altitude_km: 500.0
+  inclination_deg: 0.5
+
+spacecraft:
+  # 55 g body + 22 g wings (144 cm^2 at 0.15 g/cm^2)
+  mass_kg: 0.077
+  cylinder_radius_m: 0.010
+  cylinder_height_m: 0.12
+  wing_span_m: 0.12
+  wing_chord_m: 0.12
+  wing_thickness_m: 0.00045
+  cd: 2.2
+  sigma_t: 0.9

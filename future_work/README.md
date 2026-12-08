@@ -148,7 +148,8 @@ than to a universal electron-gun limit.
    ChipSat plan and GPU-hour estimates for a thin-plasma collection curve.
    Main result (2026-12-07, in the paper): the winged can stays in orbit through
    1986–2025 on its own solar power
-   ([`SOLAR_CYCLES.md`](mission_analysis/SOLAR_CYCLES.md)).
+   ([`SOLAR_CYCLES.md`](mission_analysis/SOLAR_CYCLES.md)). A bigger Ø20 × 120 mm can does too, with
+   less margin ([`CAN_20x120.md`](mission_analysis/CAN_20x120.md), not in the paper).
 
 ## The adaptive controller (distilled from the 2026-08-08 control review)
 

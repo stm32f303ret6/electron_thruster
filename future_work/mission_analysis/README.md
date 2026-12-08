@@ -23,6 +23,7 @@
 |---|---|
 | **[`SOLAR_CYCLES.md`](SOLAR_CYCLES.md)** | **Main result: `can_10x90_winged` stays in orbit 1986–2025 on its own solar power** |
 | [`reference_results/solar_cycles/`](reference_results/solar_cycles/) | Altitude tracks of those flights |
+| [`CAN_20x120.md`](CAN_20x120.md) | A can with 5× the volume (Ø20 × 120 mm, 60 mm wings): also survives 1986–2025, with less margin |
 | [`WINGED_CANS_SPEC.md`](WINGED_CANS_SPEC.md) | Frozen geometry, mass, solar budget and parts fit of the two edge-on `—o—` winged cans |
 | [`T_CHIPSAT_PLAN.md`](T_CHIPSAT_PLAN.md) | Plan for an asymmetric T-shape ChipSat (plan only, nothing run; superseded in pose by the symmetric `—o—`) |
 | [`cad/spacecraft_family.scad`](cad/spacecraft_family.scad) | Real-size OpenSCAD model of the three cans, flight pose, drag and beam directions |
@@ -31,6 +32,7 @@
 | [`scripts/beta_by_orbit.py`](scripts/beta_by_orbit.py) | Yearly β range and mean sun factor per orbit |
 | [`scripts/can_10x90_power.py`](scripts/can_10x90_power.py) | Beam power `can_10x90_winged` needs at 450 km against its solar supply |
 | [`scripts/can_10x90_life.py`](scripts/can_10x90_life.py) | Its altitude over time when the solar supply limits the thrust |
+| [`scripts/can_20x120_life.py`](scripts/can_20x120_life.py) | Power and lifetime of the Ø20 × 120 mm can |
 | [`scripts/solar_cycle_runs.py`](scripts/solar_cycle_runs.py) | Recreates the 1986–2025 orbit runs that script needs |
 | [`scripts/low_altitude_drag.py`](scripts/low_altitude_drag.py) | Drag multipliers below 400 km from the committed free-fall runs |
 | [`scripts/thin_plasma_sizing.py`](scripts/thin_plasma_sizing.py) | GPU-hour estimate for a thin-plasma settled collection curve |
@@ -45,7 +47,7 @@
   collection curve (4.4/14/40 V) for the `can_10x90_winged` body
 - `pic_sims/collection_model/can_15x90_curve/`, `can_20x120_curve/`: the same
   for two larger bodies that no longer have orbit cases
-- `future_work/winged_can_3d/`: the same can with its wings, 3D, 14 and 40 V
+- `future_work/winged_can_3d/`: the Ø10 × 90 and Ø20 × 120 mm cans with their wings, 3D, 14 to 80 V
 - `orbit_sims/spacecraft.py`: the edge-on wing drag model (`S_ref`)
 - The PocketQube is a separate design: `future_work/pocketqube_pic_stages/`
 
