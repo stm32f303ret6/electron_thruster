@@ -89,7 +89,7 @@ The CSSI file ends its observed data on 2025-07-02 and its daily forecast on 202
 | 0 (what Tudat used), GMAT | 4.90 yr (Tudat: 4.88 yr) |
 | 14 (GMAT's own file's forecast value), GMAT | 3.61 yr |
 
-Runs reaching past 2025-08-14: `slender_can`, `can_15x90_winged` and `can_20x120_winged` at 550 km 2024 free fall. No station-keeping run is affected (all end in 2019 or 2024).
+Runs reaching past 2025-08-14: `slender_can` at 550 km 2024 free fall (and the same case of two larger winged cans, removed 2026-12-06). No station-keeping run is affected (all end in 2019 or 2024).
 
 ### Drag area: Monte Carlo agrees with the grazing-friction formula
 

@@ -1,5 +1,5 @@
 // spacecraft_family.scad
-// Real-size (mm) models of the four can spacecraft evaluated in orbit_sims/
+// Real-size (mm) models of the three can spacecraft evaluated in orbit_sims/
 // (the PocketQube is a separate design, see future_work/pocketqube_pic_stages/).
 // Sources: orbit_sims/validation_cases/*/inputs/config.yaml,
 //          future_work/mission_analysis/WINGED_CANS_SPEC.md.
@@ -35,10 +35,8 @@ CRAFT = [
      "Ø10 × 30 mm · 10 g · 37 mW (body cells)",      "S_ref 1.08 cm² · BC 42 kg/m²"],
   ["can_10x30_winged",  10.0,  30.5, 80,  30, false,
      "span 90 mm · 13.6 g · 164 mW",                 "S_ref 2.93 cm² · BC 21 kg/m²"],
-  ["can_15x90_winged",  15.0,  90.0, 40,  80, false,
-     "span 55 mm · 32.8 g · 215 mW",                 "S_ref 5.24 cm² · BC 28 kg/m²"],
-  ["can_20x120_winged", 20.0, 120.0, 50, 110, false,
-     "span 70 mm · 63.3 g · 376 mW",                 "S_ref 9.10 cm² · BC 32 kg/m²"]
+  ["can_10x90_winged",  10.0,  90.0, 66.7, 90, false,
+     "span 76.7 mm · 39 g · 425 mW",                 "S_ref 5.67 cm² · BC 31 kg/m²"]
 ];
 
 function width(c) = c[1] + c[3];   // tip-to-tip
@@ -168,5 +166,5 @@ if (SHOW_LABELS) {
     color("Black") linear_extrude(0.3) translate([X_MID, ARROW_Y0 + 40])
         text("Electron-thruster can family: real size, flight pose (wings edge-on to the flow)",
              size=5, halign="center", font="Liberation Sans:style=Bold");
-    scale_bar(-120 - BEAM_LEN - 20);
+    scale_bar(-90 - BEAM_LEN - 20);
 }

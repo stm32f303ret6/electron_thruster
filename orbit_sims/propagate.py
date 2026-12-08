@@ -30,15 +30,10 @@ import time as _wall
 
 import numpy as np
 
-try:
-    from tudatpy.dynamics import propagation_setup
-    from tudatpy.dynamics import simulator as tud_sim
-except ImportError:  # pragma: no cover - legacy fallback
-    from tudatpy.numerical_simulation import propagation_setup
-    import tudatpy.numerical_simulation as tud_sim
-
 from tudatpy.astro import element_conversion
 from tudatpy.astro import time_representation as tr
+from tudatpy.dynamics import propagation_setup
+from tudatpy.dynamics import simulator as tud_sim
 from tudatpy.util import result2array
 
 import environment as env_mod

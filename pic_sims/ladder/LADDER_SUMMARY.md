@@ -215,6 +215,7 @@ Because the full gun-in-can runs settle thrust on the electron clock while stopp
 - `collection.fixed_bias_can`: closed-cylinder RZ deck (`+14 V, 25 mₑ`, 23 µs, supply-sized open box, empty start, energy-corrected $\nu_{ee} \approx 10^6\ \mathrm{s}^{-1}$) — **PASS** ($0.3852 \pm 0.0006\ \mathrm{mA}$).
 - `collection.ion_mass_equivalence` (parameter-only): `+14 V` at `25 / 100 / 400 mₑ` — **PASS** (**0.48 %** max spread, `joint_d0306b04`).
 - `collection.slender_curve` (parameter-only): `Ø10 × 30.5 mm`, `+4.4 / +14 / +40 V` at `25 mₑ` — **PASS** (`0.1758 / 0.3852 / 0.8186 mA`, $\alpha = 0.7039$, $\beta A = 8.91\ \mathrm{cm}^2$, residuals $\le 1.2\,\%$).
+- `collection.can_10x90_curve` (parameter-only): `Ø10 × 90 mm`, `+4.4 / +14 / +40 V` at `25 mₑ` — `0.3090 / 0.6542 / 1.3017 mA`, $\alpha = 0.6583$, $\beta A = 18.62\ \mathrm{cm}^2$, residual `0.03 %`; **PASS**.
 - `collection.can_15x90_curve` (parameter-only): `Ø15 × 90 mm`, `+4.4 / +14 / +40 V` at `25 mₑ` — `0.5074 / 0.9831 / 1.8053 mA`, $\alpha = 0.5809$, $\beta A = 40.64\ \mathrm{cm}^2$, residuals $\le 0.06\,\%$.
 - `collection.can_20x120_curve` (parameter-only): `Ø20 × 120 mm`, `+4.4 / +14 / +40 V` at `25 mₑ` — `0.7382 / 1.4010 / 2.4874 mA`, $\alpha = 0.5562$, $\beta A = 64.93\ \mathrm{cm}^2$, residuals $\le 0.45\,\%$.
 

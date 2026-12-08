@@ -1,0 +1,46 @@
+# ----------------------------------------------------------------------
+# Acceptance policy for collection.can_10x90_curve (pre-registered).
+#
+# The gates of collection.can_15x90_curve.v2, fixed before the first run
+# here, including its 0.07 settledness bound (the 40 V sheath oscillation
+# aliases into the late-window slope; see that policy's HISTORY).  Fitted
+# power-law parameters are reported, never gated to force a slope.
+#
+# Changing any tolerance requires a new policy_id.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: collection.can_10x90_curve.v1
+stage_id: collection.can_10x90_curve
+evidence_kind: calibration_curve
+
+gates:
+  - id: members_supply_safe
+    required: true
+    metric: members_supply_S_max
+    comparison: at_most
+    maximum: 0.5
+
+  - id: members_settled
+    required: true
+    metric: members_drift_max
+    comparison: at_most
+    maximum: 0.07
+
+  - id: members_below_oml_ceiling
+    required: true
+    metric: members_oml_max
+    comparison: at_most
+    maximum: 1.05
+
+  - id: members_injection_matches_analytic
+    required: true
+    metric: members_injection_maxdev
+    comparison: at_most
+    maximum: 0.05
+
+  # ---- reported (not required): curve fit quality ----
+  - id: power_law_fit_residual
+    required: false
+    metric: curve_max_resid_pct
+    comparison: at_most
+    maximum: 5.0

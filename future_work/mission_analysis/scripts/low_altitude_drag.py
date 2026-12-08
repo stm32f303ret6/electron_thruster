@@ -5,7 +5,7 @@ The 400 km free-fall runs fall through the whole 150-400 km band. Binning their
 hourly drag by altitude (+-10 km) and dividing by the 400 km bin gives the drag
 multiplier; multiplying by the 400 km station-keeping year mean gives a
 year-mean estimate. Other craft scale by their 400 km drag ratio to slender_can
-(10x30_winged 2.71, 15x90_winged 4.85, 20x120_winged 8.43, PocketQube 13.96).
+(10x30_winged 2.71, 10x90_winged 5.24, PocketQube 13.96).
 Caveat: each bin is sampled on the date the free fall crossed it (2024 run:
 Mar-Apr 2024; 2019 run: 2020), so the multiplier mixes altitude with season.
 

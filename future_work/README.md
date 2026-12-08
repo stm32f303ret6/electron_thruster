@@ -146,6 +146,9 @@ than to a universal electron-gun limit.
    layouts, and an orbit comparison (equatorial, ISS-like, SSO 10:30,
    dawn–dusk) with drag, plasma, power and supply. Includes the T-shape
    ChipSat plan and GPU-hour estimates for a thin-plasma collection curve.
+   Main result (2026-12-07, in the paper): the winged can stays in orbit through
+   1986–2025 on its own solar power
+   ([`SOLAR_CYCLES.md`](mission_analysis/SOLAR_CYCLES.md)).
 
 ## The adaptive controller (distilled from the 2026-08-08 control review)
 

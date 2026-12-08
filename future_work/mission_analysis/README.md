@@ -1,16 +1,19 @@
 # Mission analysis (future work)
 
-> **Status (2026-12-01): exploratory, outside the concept paper.** The paper
+> **Status (2026-12-07): exploratory; only the solar-cycle flight is in the paper.** The paper
 > (`paper/main.tex`) reports the thruster's *power to hold* for the 10 g slender
 > can in a near-equatorial orbit, a property of the thruster alone. Everything
 > here asks the next, spacecraft-level questions: which body shape, which orbit,
 > which panel layout, and whether a real power system can supply that power.
-> Nothing in this folder feeds a number in the paper. Most results are model
+> One result feeds the paper since 2026-12-07: the 1986–2025 flight of
+> [`SOLAR_CYCLES.md`](SOLAR_CYCLES.md). Nothing else here does. Most results are model
 > estimates built on the repository's own laws and committed runs; new orbit
 > propagations or PIC runs are marked as such. The results that came from the
 > earlier `mission_model.py` (altitude hold of the winged cans, the orbit
 > comparison, the winged-cans report) were removed with it on 2026-12-05; they
-> are in git history up to commit `26cf792`.
+> are in git history up to commit `26cf792`. On 2026-12-06 the orbit cases
+> `can_15x90_winged` and `can_20x120_winged` were removed and `can_10x90_winged`
+> (450 km only) was added; the PIC collection curves of the two removed sizes stay.
 
 ---
 
@@ -18,21 +21,31 @@
 
 | Path | What it is |
 |---|---|
-| [`WINGED_CANS_SPEC.md`](WINGED_CANS_SPEC.md) | Frozen geometry, mass, solar budget and COTS fit of the three edge-on `—o—` winged cans |
+| **[`SOLAR_CYCLES.md`](SOLAR_CYCLES.md)** | **Main result: `can_10x90_winged` stays in orbit 1986–2025 on its own solar power** |
+| [`reference_results/solar_cycles/`](reference_results/solar_cycles/) | Altitude tracks of those flights |
+| [`WINGED_CANS_SPEC.md`](WINGED_CANS_SPEC.md) | Frozen geometry, mass, solar budget and parts fit of the two edge-on `—o—` winged cans |
 | [`T_CHIPSAT_PLAN.md`](T_CHIPSAT_PLAN.md) | Plan for an asymmetric T-shape ChipSat (plan only, nothing run; superseded in pose by the symmetric `—o—`) |
-| [`cad/spacecraft_family.scad`](cad/spacecraft_family.scad) | Real-size OpenSCAD model of the four cans, flight pose, drag and beam directions |
+| [`cad/spacecraft_family.scad`](cad/spacecraft_family.scad) | Real-size OpenSCAD model of the three cans, flight pose, drag and beam directions |
 | [`cad/imgs/`](cad/imgs/) | Renders used below |
 | [`scripts/sun_factor.py`](scripts/sun_factor.py) | Orbit-averaged sun factor of edge-on panel layouts vs β |
 | [`scripts/beta_by_orbit.py`](scripts/beta_by_orbit.py) | Yearly β range and mean sun factor per orbit |
+| [`scripts/can_10x90_power.py`](scripts/can_10x90_power.py) | Beam power `can_10x90_winged` needs at 450 km against its solar supply |
+| [`scripts/can_10x90_life.py`](scripts/can_10x90_life.py) | Its altitude over time when the solar supply limits the thrust |
+| [`scripts/solar_cycle_runs.py`](scripts/solar_cycle_runs.py) | Recreates the 1986–2025 orbit runs that script needs |
 | [`scripts/low_altitude_drag.py`](scripts/low_altitude_drag.py) | Drag multipliers below 400 km from the committed free-fall runs |
 | [`scripts/thin_plasma_sizing.py`](scripts/thin_plasma_sizing.py) | GPU-hour estimate for a thin-plasma settled collection curve |
 
 **Committed evidence for these bodies, outside this folder:**
 
-- `orbit_sims/validation_cases/can_{10x30,15x90,20x120}_winged/`: 48 TudatPy
-  trajectories (station keeping + free fall, 400–550 km, 2024/2019)
-- `pic_sims/collection_model/can_15x90_curve/`, `can_20x120_curve/`: settled
-  closed-cylinder collection curves (4.4/14/40 V) for the two larger bodies
+- `orbit_sims/validation_cases/can_10x30_winged/`: 16 TudatPy cases (station
+  keeping + free fall, 400–550 km, 2024/2019)
+- `orbit_sims/validation_cases/can_10x90_winged/`: 4 TudatPy cases (the same
+  two modes and epochs, 450 km only)
+- `pic_sims/collection_model/can_10x90_curve/`: settled closed-cylinder
+  collection curve (4.4/14/40 V) for the `can_10x90_winged` body
+- `pic_sims/collection_model/can_15x90_curve/`, `can_20x120_curve/`: the same
+  for two larger bodies that no longer have orbit cases
+- `future_work/winged_can_3d/`: the same can with its wings, 3D, 14 and 40 V
 - `orbit_sims/spacecraft.py`: the edge-on wing drag model (`S_ref`)
 - The PocketQube is a separate design: `future_work/pocketqube_pic_stages/`
 
@@ -56,20 +69,20 @@ the emitter die on the aft face.*
 
 *Front view, what the ram flow sees. The wings are 0.45 mm lines edge-on, yet
 they dominate the drag of the winged cans through grazing skin friction on
-their faces: friction is 27 % of `S_ref` for `slender_can` but 61–63 % for the
-three winged cans. The front view understates drag.*
+their faces: friction is 27 % of `S_ref` for `slender_can`, 61 % for
+`can_10x30_winged` and 81 % for `can_10x90_winged`. The front view understates drag.*
 
-| | `slender_can` | `can_10x30_winged` | `can_15x90_winged` | `can_20x120_winged` |
-|---|---|---|---|---|
-| Body Ø × L | 10 × 30 mm | 10 × 30.5 mm | 15 × 90 mm | 20 × 120 mm |
-| Tip-to-tip span | — | 90 mm | 55 mm | 70 mm |
-| Wing chord × thickness | — | 30 × 0.45 mm | 80 × 0.45 mm | 110 × 0.45 mm |
-| Cell area | ~3.7 cm² (body strip, ⅓ skin) | 24 cm² | 32 cm² | 55 cm² |
-| Collector (bare skin) | 11.2 cm² | 11.2 cm² | 46.0 cm² | 81.7 cm² |
-| Mass | 10 g | 13.6 g | 32.8 g | 63.3 g |
-| `S_ref` @ 500 km | 1.08 cm² | 2.93 cm² | 5.24 cm² | 9.10 cm² |
-| Ballistic coeff. `m/(C_d S_ref)` | 42 kg/m² | 21 kg/m² | 28 kg/m² | 32 kg/m² |
-| Net beam power: conservative / eq. zenith | 37 mW | 164 / 213 mW | 215 / 279 mW | 376 / 487 mW |
+| | `slender_can` | `can_10x30_winged` | `can_10x90_winged` |
+|---|---|---|---|
+| Body Ø × L | 10 × 30 mm | 10 × 30.5 mm | 10 × 90 mm |
+| Tip-to-tip span | — | 90 mm | 76.7 mm |
+| Wing chord × thickness | — | 30 × 0.45 mm | 90 × 0.45 mm |
+| Cell area | ~3.7 cm² (body strip, ⅓ skin) | 24 cm² | 60 cm² |
+| Collector (bare skin) | 11.2 cm² | 11.2 cm² | 29.8 cm² |
+| Mass | 10 g | 13.6 g | 39 g |
+| `S_ref` @ 500 km | 1.08 cm² | 2.93 cm² | 5.67 cm² |
+| Ballistic coeff. `m/(C_d S_ref)` | 42 kg/m² | 21 kg/m² | 31 kg/m² |
+| Net beam power: conservative / eq. zenith | 37 mW | 164 / 213 mW | 425 / 545 mW |
 
 Frame of the model: +Y flight direction, −Y ram flow and beam, +Z zenith, X wing
 span. Modeling choices where the sources are silent: wing trailing edge flush
@@ -82,9 +95,9 @@ Regenerate the renders (OpenSCAD ≥ 2019.05; preview mode keeps colours):
 
 ```bash
 cd future_work/mission_analysis/cad
-openscad -o imgs/spacecraft_top.png   --imgsize=2400,1400 --projection=o --camera=105,-40,0,0,0,0,740 --colorscheme=Tomorrow spacecraft_family.scad
-openscad -o imgs/spacecraft_3d.png    --imgsize=2400,1400 --projection=p --camera=-40,-560,330,170,-35,-25 -D SHOW_LEGEND=false --colorscheme=Tomorrow spacecraft_family.scad
-openscad -o imgs/spacecraft_front.png --imgsize=2400,800  --projection=o --camera=152,0,-8,90,0,180,420 -D SHOW_FLOW=false -D SHOW_LEGEND=false -D SHOW_LABELS=false -D SHOW_BEAM=false -D SHOW_FRONT_LABELS=true --colorscheme=Tomorrow spacecraft_family.scad
+openscad -o imgs/spacecraft_top.png   --imgsize=2400,1400 --projection=o --camera=60,-27,0,0,0,0,640 --colorscheme=Tomorrow spacecraft_family.scad
+openscad -o imgs/spacecraft_3d.png    --imgsize=2400,1400 --projection=p --camera=-60,-440,270,110,-30,-20 -D SHOW_LEGEND=false --colorscheme=Tomorrow spacecraft_family.scad
+openscad -o imgs/spacecraft_front.png --imgsize=2400,800  --projection=o --camera=113,0,-8,90,0,180,330 -D SHOW_FLOW=false -D SHOW_LEGEND=false -D SHOW_LABELS=false -D SHOW_BEAM=false -D SHOW_FRONT_LABELS=true --colorscheme=Tomorrow spacecraft_family.scad
 ```
 
 ---
@@ -108,6 +121,48 @@ holds below 400 km on its own supply has not been modeled. Caveat: each bin is
 sampled on the date the free fall crossed it, so the multipliers mix altitude
 with season.
 
+### `can_10x90_winged` from 450 km
+
+TudatPy, 39 g, near-equatorial (0.5°):
+
+| | 2024 (solar max) | 2019 (solar min) |
+|---|---|---|
+| Drag to cancel at 450 km, mean / max | 105.0 / 340.6 nN | 8.5 / 26.1 nN |
+| Free fall, thruster off, to re-entry | 194 d | 3.09 yr |
+
+**2019: easy. 2024: it does not hold 450 km all year.** Power from
+`scripts/can_10x90_power.py`, lifetime from `scripts/can_10x90_life.py`; 60 cm²
+wings, 30 % cells. The need is the 2024 mean; the worst month needs 1.2–1.4 W.
+In 2019 it needs only 33–44 mW.
+
+| 2024 | Need | Flat wings (522 mW) | Rolling wings (672 mW) |
+|---|---|---|---|
+| Insulated wings | 916 mW (96 % of the impulse) | 57 %, falls d 328 | 73 %, falls d 387 |
+| Bare-metal wing backs | 665 mW | 78 %, falls d 410 | **101 %**, below 400 km d 398, falls d 505 |
+
+Falls = reaches 200 km, against d 186 with the thruster off. Solar data after
+2025-07-02 is forecast. Bare-back collection is measured at 14 and 40 V
+([`winged_can_3d`](../winged_can_3d/README.md)) and extrapolated to the ~80 V
+median float; insulated wings at 14 V only. Extra ion drag is not included.
+
+**Flown from January 2019, it holds 450 km until mid-2024** (bare backs, either cell type; the mean
+need grows from 33 mW in 2019 to 374 mW in 2023). Thruster off, it re-enters in early 2022
+(3.1 yr); the same can without wings, thruster off, in May 2023 (4.4 yr, 30 g).
+**Climbing to 500 km first changes the 2024 verdict:** the climb takes 295 d in 2019 (flat
+wings, 30 % cells), and from 500 km even flat wings with 27 % cells stay above 499 km through
+August 2025 (`can_10x90_life.py cycle 500`). The table above holds
+450 km and wastes the spare power of early 2024. Climbing from January 2024 instead, with 30 % cells:
+flat wings never drop below 439 km, rolling wings reach 500 km and stay. With 27 % cells flat wings
+still fall (d 467), rolling wings survive.
+
+**Flown through 1986–2025, it stays in orbit** by moving between 450 km in quiet years and 500 km in
+active ones, or by simply holding 500 km: [`SOLAR_CYCLES.md`](SOLAR_CYCLES.md).
+
+**The wings cost 71 % of the drag.** The same can without wings (30 g, 31 nN)
+and without a thruster falls on d 382. A first estimate with cells on half its
+skin (65–87 mW, collection assumed halved, nothing simulated) is still at
+347–392 km on d 589: it lives longer but never has the power to hold 450 km.
+
 ---
 
 ## 3. Size vs shape
@@ -125,20 +180,20 @@ gun count grows with absolute drag.
 | Craft | Solar area ÷ `S_ref` | Collector area ÷ `S_ref` |
 |---|---|---|
 | `slender_can` | 3.4 | **10.3** |
-| `can_10x30_winged` | **8.2** | 3.8 |
-| `can_15x90_winged` | 6.1 | 8.8 |
-| `can_20x120_winged` | 6.0 | 9.0 |
+| `can_10x30_winged` | 8.2 | 3.8 |
+| `can_10x90_winged` | **10.6** | 5.3 |
 
 Wings raise the first ratio and lower the second: they add drag (friction on
 their faces) without adding collector, so the body floats higher. The ideal
 craft has both high; with insulated wings they compete for the same surface.
-Untested idea: bare-metal wing back faces that collect.
+Bare-metal wing back faces ease this: 2.4× the current of insulated wings at 14 V in 3D
+([`winged_can_3d`](../winged_can_3d/README.md)).
 
 **Long thin cylinders** are the right direction for skin/`S_ref`, with limits:
 skin/`S_ref` saturates at ~32 (≈10 at L/r 6, 14 at 12, 19 at 24); gravity
 gradient pulls a long body toward vertical, and drag restores it only if the
 centre of mass sits ahead of the centre of pressure (rough estimate for
-`can_20x120_winged` with a 1 cm offset: drag wins ~8× at 500 km 2024, gravity
+a winged Ø20 × 120 mm can with a 1 cm offset: drag wins ~8× at 500 km 2024, gravity
 gradient wins ~5× at 550 km 2019, worse the longer the body); the aft face that
 hosts the guns shrinks as the body thins.
 
@@ -193,8 +248,8 @@ cell area; 1.0 = a panel square to the Sun all orbit):
 A vertical fin in a dawn–dusk orbit collects **2.96×** the yearly energy of the
 flat equatorial wing (worst month 2.16×, best 3.27×; eclipses on ~104 days a
 year). That is 90 % of the physical maximum, so no orbit or layout can do much
-better. Net beam power: `can_10x30_winged` 203 → 625 mW, `can_15x90_winged`
-267 → 829 mW.
+better. Net beam power: `can_10x30_winged` 203 → 625 mW, `can_10x90_winged`
+522 → 1575 mW.
 
 **Battery (not modeled anywhere).** The supplies above are orbit averages,
 i.e. a perfect battery. Eclipse at 500 km lasts ~36 min of a 95 min orbit:
@@ -202,8 +257,7 @@ i.e. a perfect battery. Eclipse at 500 km lasts ~36 min of a 95 min orbit:
 | Craft | Energy to run at full supply through one eclipse | Battery in the spec |
 |---|---|---|
 | `can_10x30_winged` | 164 mW × 0.6 h ≈ 98 mWh | 1–2 pin cells × 56 mWh |
-| `can_15x90_winged` | ≈ 128 mWh | ~1.2 Wh (10440) |
-| `can_20x120_winged` | ≈ 224 mWh | ~3 Wh (14500) |
+| `can_10x90_winged` | 425 mW × 0.6 h ≈ 255 mWh | not specified (a Ø10 mm 10440 cell does not fit) |
 
 With ~5,500 cycles a year at shallow depth of discharge, the smallest winged
 can is short unless it thrusts mostly by day.
@@ -234,7 +288,7 @@ slender curve, per point within ~2×):
 |---|---|---|---|---|
 | **A.** `slender_can`, n₀ = 4e11 m⁻³ (≈ p25 of the paper's 500 km case) | Extends the *paper's* collection law in density | 4.4 / 14 / 40 V | 1.0 mm (λ_D/cell = 4) | **2–8 h** |
 | | | | 0.5 mm (committed resolution) | **15–64 h** |
-| **B.** `can_15x90`, n₀ = 2.5e11 m⁻³ (dawn–dusk median) | Tests a dawn–dusk orbit | 40 / 100 / 250 V | 2 mm (λ_D/cell = 2.5) | **5–69 h** |
+| **B.** Ø15 × 90 mm body (its orbit cases are removed; re-size for the chosen craft before running), n₀ = 2.5e11 m⁻³ (dawn–dusk median) | Tests a dawn–dusk orbit | 40 / 100 / 250 V | 2 mm (λ_D/cell = 2.5) | **5–69 h** |
 | | | | 1 mm | **37–543 h** |
 
 Run a cheap pilot first (the 40 V point at the coarse cell, 1.5–6 h for A) to
@@ -249,7 +303,7 @@ In order:
 
 1. **Power model with the Sun (model only).** `model/simple_model.py` covers
    the bare slender can and has no power cap. Extend it to the winged bodies
-   (their collection curves and orbit runs are committed) and add a per-row
+   (`scripts/can_10x90_power.py` does this for one body) and add a per-row
    supply from β, eclipse and layout, plus a battery with capacity and
    depth-of-discharge limits. *Gate 1:* does equatorial + roll hold 500 km in
    2024 with a real battery?
@@ -279,6 +333,7 @@ conda activate tudat-sk                     # tudatpy 1.0, iricore (orbit_sims/R
 python future_work/mission_analysis/scripts/sun_factor.py           # seconds
 python future_work/mission_analysis/scripts/beta_by_orbit.py        # ~30 s
 python future_work/mission_analysis/scripts/low_altitude_drag.py    # seconds
+python future_work/mission_analysis/scripts/can_10x90_power.py      # ~1 min
 python future_work/mission_analysis/scripts/thin_plasma_sizing.py   # seconds
 ```
 

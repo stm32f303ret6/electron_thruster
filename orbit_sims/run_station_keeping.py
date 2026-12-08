@@ -123,7 +123,7 @@ def main(argv=None):
     print("=" * 78)
     print(f"orbit_sims {'free fall (thruster off)' if free_fall else 'station keeping'}"
           f" — {args.case}")
-    print(f"  TudatPy {tudatpy.__version__} via {env_mod.TUDAT_NAMESPACE}")
+    print(f"  TudatPy {tudatpy.__version__}")
     print(f"  spacecraft: {craft.describe()}")
     print(f"  output -> {out_dir}/")
     print("=" * 78)

@@ -50,8 +50,7 @@ def test_slender_can_cases_cover_400_450_500_550_both_modes_and_epochs():
     geoms = sorted(p.name for p in CASES_DIR.iterdir() if p.is_dir())
     assert geoms == [
         "can_10x30_winged",
-        "can_15x90_winged",
-        "can_20x120_winged",
+        "can_10x90_winged",
         "slender_can",
     ]
 
@@ -82,7 +81,7 @@ def test_slender_can_cases_cover_400_450_500_550_both_modes_and_epochs():
         assert craft.ram_area_m2 == pytest.approx(math.pi * 0.005 ** 2)
 
 
-def test_winged_midwing_drag_and_48_cases():
+def test_winged_midwing_drag_and_cases():
     craft = sc_mod.from_dims(
         radius_m=0.0075, height_m=0.090, mass_kg=0.0328,
         cd=2.2, cr=1.2, altitude_km=500.0, sigma_t=0.9,
@@ -97,15 +96,22 @@ def test_winged_midwing_drag_and_48_cases():
     assert craft.meta["shape"] == "winged_cylinder"
 
     expected = {
-        f"{alt}km_{mode}_{year}"
-        for alt in (400, 450, 500, 550)
-        for mode in ("station_keeping", "free_fall")
-        for year in ("2024", "2019")
+        "can_10x30_winged": {
+            f"{alt}km_{mode}_{year}"
+            for alt in (400, 450, 500, 550)
+            for mode in ("station_keeping", "free_fall")
+            for year in ("2024", "2019")
+        },
+        "can_10x90_winged": {  # 450 km only
+            f"450km_{mode}_{year}"
+            for mode in ("station_keeping", "free_fall")
+            for year in ("2024", "2019")
+        },
     }
-    for geom in ("can_10x30_winged", "can_15x90_winged", "can_20x120_winged"):
+    for geom, names in expected.items():
         gdir = CASES_DIR / geom
         actual = {p.name for p in gdir.iterdir() if p.is_dir()}
-        assert actual == expected, geom
+        assert actual == names, geom
         for name in sorted(actual):
             cfg = config_mod.load(gdir / name / "inputs" / "config.yaml")
             assert cfg.spacecraft.wing_span_m > 0.0

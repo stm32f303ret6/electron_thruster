@@ -37,6 +37,7 @@ def test_collection_model_layout_and_parameter_only_invariant():
         "collection.fixed_bias_can",
         "collection.ion_mass_equivalence",
         "collection.slender_curve",
+        "collection.can_10x90_curve",
         "collection.can_15x90_curve",
         "collection.can_20x120_curve",
         "collection.slender_450km_day_curve",
@@ -46,6 +47,7 @@ def test_collection_model_layout_and_parameter_only_invariant():
     assert deck.code_stage is None
 
     for sid in ("collection.ion_mass_equivalence", "collection.slender_curve",
+                "collection.can_10x90_curve",
                 "collection.can_15x90_curve", "collection.can_20x120_curve",
                 "collection.slender_450km_day_curve",
                 "collection.slender_450km_night_curve"):
@@ -108,6 +110,7 @@ def test_slender_curve_scenarios_and_committed_evidence():
 
 
 @pytest.mark.parametrize("sid,exp_r,exp_h", [
+    ("collection.can_10x90_curve", 5.0e-3, 45.0e-3),
     ("collection.can_15x90_curve", 7.5e-3, 45.0e-3),
     ("collection.can_20x120_curve", 10.0e-3, 60.0e-3),
 ])

@@ -32,7 +32,8 @@ characterization restructure. This file states what applies now.
    validation (`ladder/`) and thruster spokes (`characterization/`):
    `fixed_bias_can/` owns the RZ closed-cylinder deck (`simulation.py`,
    `helpers.py`, `analyze.py`, `compare_mass.py`, `tests/`), while
-   `ion_mass_equivalence/`, `slender_curve/`, `can_15x90_curve/`, and
+   `ion_mass_equivalence/`, `slender_curve/`, `slender_450km_day_curve/`,
+   `slender_450km_night_curve/`, `can_10x90_curve/`, `can_15x90_curve/`, and
    `can_20x120_curve/` are parameter-only studies executing it verbatim
    (`code_stage="collection.fixed_bias_can"`).
 4. **Shared plumbing lives in `ladder_contract.py`.** Run IDs, immutable
@@ -60,10 +61,13 @@ pic_sims/
 |   |-- thin_plasma/  magnetized_1x/  magnetized_10x/
 |   |-- slender_450km_day/  slender_450km_night/
 |   `-- gun_from_rest/  gun_floor_ceiling/  gun_short_gap/   # off emitter.voltage_bracket
-`-- collection_model/              # settled closed-cylinder collection calibration (5 stages)
+`-- collection_model/              # settled closed-cylinder collection calibration (8 stages)
     |-- fixed_bias_can/            # RZ closed-cylinder deck (+14 V anchor)
     |-- ion_mass_equivalence/      # parameter-only: 25 / 100 / 400 me proof
     |-- slender_curve/             # parameter-only: Ø10x30.5 (4.4 / 14 / 40 V)
+    |-- slender_450km_day_curve/   # parameter-only: Ø10x30.5, 450 km 2024 day plasma
+    |-- slender_450km_night_curve/ # parameter-only: Ø10x30.5, 450 km 2024 night plasma
+    |-- can_10x90_curve/           # parameter-only: Ø10x90 (4.4 / 14 / 40 V)
     |-- can_15x90_curve/           # parameter-only: Ø15x90 (4.4 / 14 / 40 V)
     `-- can_20x120_curve/          # parameter-only: Ø20x120 (4.4 / 14 / 40 V)
 ```

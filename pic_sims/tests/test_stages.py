@@ -70,7 +70,8 @@ def test_topology_detects_cycle(monkeypatch):
 
 def test_declared_scenarios_match_stage_configs():
     for sid in ("emitter.holed_anode", "collection.ion_mass_equivalence",
-                "collection.slender_curve", "collection.can_15x90_curve",
+                "collection.slender_curve", "collection.can_10x90_curve",
+                "collection.can_15x90_curve",
                 "collection.can_20x120_curve",
                 "collection.slender_450km_day_curve",
                 "collection.slender_450km_night_curve"):

@@ -1,0 +1,33 @@
+{
+ "shape": "bare",
+ "bias": 40.0,
+ "box": 0.192,
+ "dx": 0.002,
+ "dy": 0.001,
+ "cfl": 0.5,
+ "ppc": 8,
+ "t_end": 1e-05,
+ "max_steps": null,
+ "chk_steps": 20000,
+ "arena_gb": 28.0,
+ "seed": 42,
+ "out": "runs/bare_40V",
+ "restart": null,
+ "dt": 1.1583209943740338e-10,
+ "steps": 86400,
+ "cells": [
+  96,
+  384,
+  96
+ ],
+ "I_inj_mA": 13.007933980769884,
+ "n0": 1627000000000.0,
+ "Te_K": 1318.8,
+ "Ti_K": 936.2,
+ "ion_mass_me": 25.0,
+ "V_insulator": -0.4,
+ "wing_faces": [
+  -0.0011,
+  0.0001
+ ]
+}

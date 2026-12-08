@@ -8,6 +8,8 @@ It emits electrons from a cathode and lets the ionosphere return the current to 
 I validated the concept with full PIC simulations (WarpX) across an 11-stage ladder (9 RZ + 2 3D transverse-B), 9 parameter-only RZ thruster characterizations (100–500 V) plus three gun-only checks (emission from rest, the voltage floor and current ceiling, and a 1.5 mm gap), and a 7-stage settled closed-cylinder current-collection calibration on three cylinder sizes and three plasma states (`pic_sims/collection_model/`).
 The simulations and coupled mission model demonstrate feasibility for chip-scale spacecraft: a 10 g slender body that re-enters in 118–243 days at 400–450 km (and 1.2–4.9 yr at 500–550 km) without propulsion holds 400–550 km in near-equatorial orbit with this thruster on 15–236 mW near solar maximum and 0.44–18 mW near solar minimum (within 3 m of altitude under the tested 500 V supply cap), producing nanonewtons of thrust and refueling from the ionosphere.
 
+**It also survives the solar cycle on its own solar power (model estimate).** A 39 g can with solar wings, flown through the observed solar activity of 1986–2025 (solar cycles 22–24 and the rise and maximum of cycle 25), stays in orbit for all 39.6 years by moving between 450 km in quiet years and 500 km in active ones. Without thrust it re-enters after 2.3 years. [Details below](#does-it-survive-the-solar-cycle).
+
 The power tradeoff is ~200× worse than an ion thruster because electrons are much lighter, but at nanonewton scale the difference is 1 mW for an ion thruster vs 10–100 mW for this electron thruster.
 The device is simple and cheap: a cathode, an aperture, and a high-voltage supply. It would enable station keeping for chip-scale spacecraft, where no other thruster fits, and it scales to cubesats at about a watt.
 
@@ -212,6 +214,26 @@ As a worked example, body-mounted cells on the slender can (30 % efficient, a th
 
 Near solar minimum 400 km is held for 17.6 mW (0.2 m dip). Near solar maximum the mean drag is 42.4 nN and storm peaks reach 119 nN, while 500 V delivers 152 nN on the median point, so storms no longer outrun the gun. The limit at 500 V is set by collection, not by the gun's current ceiling. The schedule clips 0.57 % of the points and the altitude swings by up to 3.0 m within an orbit, at 236 mW mean and 912 mW peak. At 450 km near solar maximum the mean drag drops to 20.0 nN and the altitude moves by under half a metre.
 
+## Does it survive the solar cycle?
+
+Yes, in the model, if it is at 500 km before the solar maximum.
+This craft lives on its own cells: a Ø10 × 90 mm can with two edge-on solar wings (39 g, 60 cm² of 30 % cells, 522 mW of beam power) whose bare-metal back faces also collect electrons.
+It moves between 450 km when the Sun is quiet and 500 km when it is active, using only the last 81 days of solar activity.
+
+![Altitude of the winged can, 2019–2024](paper/imgs/solar_cycle.png)
+
+| flight from 450 km, January 1986 | outcome |
+|---|---|
+| thruster off | re-enters April 1988 (2.3 yr) |
+| thruster off, can without wings | re-enters February 1989 (3.2 yr) |
+| thruster on, held at 450 km | re-enters June 1989 (3.5 yr) |
+| **thruster on, moves between 450 and 500 km** | **still in orbit in August 2025 (39.6 yr, end of the data)** |
+| thruster on, climbs once and holds 500 km | still in orbit in August 2025 |
+
+It never drops below 499 km in the maxima of 1989–91, 2000–02, 2014 and 2024.
+The 3D runs behind the wing collection have no magnetic field, and emitter life, cell ageing and attitude control are not modeled.
+Method, all flights, margins and limits: [`SOLAR_CYCLES.md`](future_work/mission_analysis/SOLAR_CYCLES.md).
+
 ## Does it scale to cubesats?
 
 The feasibility condition is scale-free: drag grows with the drag area, collection and body-mounted power grow with the skin area, and size cancels.
@@ -310,10 +332,11 @@ The full gun-in-can runs settle thrust, beam optics, and escape (`96–99 %`) on
 | [`slender_curve`](pic_sims/collection_model/slender_curve/README.md) | parameter-only: `+4.4 / +14 / +40 V` at `25 mₑ` | **PASS** — `0.1758 / 0.3852 / 0.8186 mA` → $\alpha = 0.704$, $\beta A = 8.91\ \mathrm{cm}^2$ ($\le 1.2\,\%$ resid.); held-out test of the mission law |
 | [`slender_450km_day_curve`](pic_sims/collection_model/slender_450km_day_curve/README.md) | parameter-only: same biases, 450 km 2024 day median plasma ($r/\lambda_D = 2.12$) | **PASS** — `0.1674 / 0.3719 / 0.8229 mA` → $\alpha = 0.731$, $\beta A = 9.14\ \mathrm{cm}^2$; fits the mission law |
 | [`slender_450km_night_curve`](pic_sims/collection_model/slender_450km_night_curve/README.md) | parameter-only: same biases, 450 km 2024 night median plasma ($r/\lambda_D = 1.60$) | **PASS** — `0.0885 / 0.2075 / 0.4797 mA` → $\alpha = 0.773$, $\beta A = 9.34\ \mathrm{cm}^2$; fits the mission law |
+| [`can_10x90_curve`](pic_sims/collection_model/can_10x90_curve/README.md) | parameter-only: `Ø10 × 90 mm` ($r/\lambda_D = 2.5$, $L/r = 18$), same biases | **PASS** — `0.3090 / 0.6542 / 1.3017 mA` → $\alpha = 0.658$, $\beta A = 18.6\ \mathrm{cm}^2$ |
 | [`can_15x90_curve`](pic_sims/collection_model/can_15x90_curve/README.md) | parameter-only: `Ø15 × 90 mm` ($r/\lambda_D = 3.8$), same biases | **PASS** (v2) — `0.5074 / 0.9831 / 1.8053 mA` → $\alpha = 0.581$, $\beta A = 40.6\ \mathrm{cm}^2$ |
 | [`can_20x120_curve`](pic_sims/collection_model/can_20x120_curve/README.md) | parameter-only: `Ø20 × 120 mm` ($r/\lambda_D = 5.1$), same biases | **PASS** (v2) — `0.7382 / 1.4010 / 2.4874 mA` → $\alpha = 0.556$, $\beta A = 64.9\ \mathrm{cm}^2$ |
 
-The exponent falls with radius as the sheath thins (0.70 → 0.58 → 0.56 from $r/\lambda_D$ 2.5 → 5.1). The two larger cylinders measure the radius trend at the sizes of the winged-can geometries (`future_work/mission_analysis/WINGED_CANS_SPEC.md`, future work), which the mission model does not cover; their v2 settledness bound was set after the runs, so those runs are calibration for that gate.
+The exponent falls with radius as the sheath thins (0.70 → 0.58 → 0.56 from $r/\lambda_D$ 2.5 → 5.1). The two larger cylinders measure the radius trend at the sizes of two earlier winged cans (future work, orbit cases since removed), which the mission model does not cover; their v2 settledness bound was set after the runs, so those runs are calibration for that gate.
 
 ### Numerical convergence (200 V anchor)
 
@@ -341,6 +364,7 @@ Ordered by how much they could change the answer.
 3. CubeSat collection is a regime change. Committed collection runs span $r/\lambda_D \approx 2.5$–5.1, with $\alpha$ already falling from 0.70 to 0.56 across them; a CubeSat is tens of Debye lengths across, beyond the measured range, where OML does not apply.
 4. Collection-curve numerical systematics (~±5 %). Settled closed-cylinder collection at 23 µs retired the old 800 ns ion-clock bias (and `25–400 mₑ` mass independence is verified to 0.48 % at 14 V), leaving smaller disclosed systematics: `0.5 vs 1.0 mm` cell resolution (~5–7 %, conservative), a 40 V sheath oscillation near $0.94 f_{pe}$ (~±3–5 % mass systematic), and boosted weak e–e collisions (~+2–4 %). Full gun-in-can floats remain 800 ns snapshots; gun thrust and escape settle on the electron clock.
 5. No attitude control in this repository, yet the mission cases assume a held axial pose.
+6. The solar-cycle result rests on wing collection measured in 3D at 14 and 40 V only, without a magnetic field or plasma flow. With insulated wings the craft still survives 1986–2025, but with about 10 % of power margin instead of a third.
 
 ## Repository map
 
@@ -348,6 +372,7 @@ Ordered by how much they could change the answer.
 |---|---|
 | `paper/SCALING_LAWS.md` | the physics laws, measured constants, scaling to larger vehicles |
 | `model/README.md` | the mission model: laws, per-point operating point, 500 V schedule, mission table |
+| `future_work/mission_analysis/SOLAR_CYCLES.md` | the winged can flown through 1986–2025 on its own solar power |
 | `paper/NANONEWTON_THRUSTER_REVIEW.md` | the flight-proven sub-µN propulsion options, verified against primary sources |
 | `future_work/README.md` | scope decision, deferred optimization work, open items |
 | `future_work/CATHODE_LAUNCH_PLAN.md` | the κ = 0.81 launch artifact, its confirmation from committed runs, and the κ = 1 mission recalibration |

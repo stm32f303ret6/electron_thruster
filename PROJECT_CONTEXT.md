@@ -55,6 +55,7 @@ Every number here is copied from a committed `README.md`, `REFERENCE.md`, `metri
 | Settled return-current law for the slender body | $I = \beta A\,j_{th}(1+\chi)^\alpha$, α 0.704 → 0.773 as r/λ_D falls 2.54 → 1.60, βA ≈ 8.9–9.3 cm² | 3 plasma states × 3 biases, 23 µs settled, mass-independent to 0.48 % | strong inside χ 30–380, r/λ_D 1.6–2.54; extrapolated on 47–100 % of mission rows |
 | Flight-strength transverse geomagnetic field does not change the operating point | ΔF −0.75 %, Δφ +2.6 V, escape unchanged (settled 6 µs 3D) | 3D Cartesian PIC | strong; 10× field chokes |
 | A 10 g slender can holds 400–550 km near solar max on 15–236 mW and near solar min on 0.44–18 mW, within 3 m of altitude under a 500 V cap | `simple_model.py` (κ = 1, 1.5 mm gun) | model estimates on orbit data | estimate; collection extrapolated, mission gun vacuum-tested only, beam power only |
+| A 39 g can with solar wings stays in orbit through the observed solar activity of 1986–2025 (four maxima) on its own solar power, moving between 450 and 500 km; without thrust it re-enters in 2.3 yr | 522 mW supply; worst year (1989) needs 372 mW mean at 500 km | `future_work/mission_analysis/SOLAR_CYCLES.md`: one-step-per-orbit model on TudatPy/IRI data, wing collection from 3D PIC at 14 and 40 V | estimate; no magnetic field in the wing runs, collection extrapolated above 40 V, hardware life not modeled |
 | Feasibility depends on shape, not size; a 3U flown end-on has the slender can's shape ratio | face-on 1U ~1.6–3.6 W at 500–550 km near solar max (slender-can power × 104 drag area) | area algebra; no model run | first-order estimate across a sheath-regime boundary |
 
 ---
@@ -407,6 +408,7 @@ Readings: the settled control closes on the 800 ns RZ anchor within 2 % on thrus
 | `slender_curve` | Ø10 × 30.5 (2.54, 6.1) | anchor | 0.1758 / 0.3852 / 0.8186 ± 0.0265 | 0.7039 | 8.905 | 0.799 | 1.23 % | PASS |
 | `slender_450km_day_curve` (`joint_b1371582`) | Ø10 × 30.5 (2.12) | 450 km day | 0.1674 / 0.3719 / 0.8229 | 0.7305 | 9.144 | 0.820 | 2.14 % | PASS (pre-registered v1), 13.0 GPU-h |
 | `slender_450km_night_curve` (`joint_3c9ad96d`) | Ø10 × 30.5 (1.60) | 450 km night | 0.0885 / 0.2075 / 0.4797 | 0.7727 | 9.343 | 0.838 | 2.02 % | PASS (pre-registered v1), 16.8 GPU-h |
+| `can_10x90_curve` (`joint_beac8523`) | Ø10 × 90 (2.54, 18.0), 1.0 mm cells | anchor | 0.3090 / 0.6542 / 1.3017 ± 0.0375 | 0.6583 | 18.62 | 0.624 | 0.03 % | PASS v1 |
 | `can_15x90_curve` (`joint_0f1397ed`) | Ø15 × 90 (3.82, 12.0), 1.0 mm cells | anchor | 0.5074 / 0.9831 / 1.8053 ± 0.0493 | 0.5809 | 40.64 | 0.885 | 0.06 % | PASS v2 (v1 settledness FAIL at 40 V) |
 | `can_20x120_curve` (`joint_c1687c3d`) | Ø20 × 120 (5.09, 12.0), 1.0 mm cells | anchor | 0.7382 / 1.4010 / 2.4874 ± 0.0566 | 0.5562 | 64.93 | 0.795 | 0.45 % | PASS v2 (v1 settledness FAIL at 40 V) |
 
@@ -444,7 +446,7 @@ TudatPy 1.0.0, iricore 1.9.0. Station keeping: a custom acceleration equal to th
 - RKF7(8) fixed step 60 s (120 s free fall), monthly arcs, 300 s output (hourly for free fall), 1 year for station keeping.
 - Drag area: $S_{ref} = \pi r^2 + (C_{d,side}/C_d)\,2\pi r h$ with $C_{d,side} = \sigma_t (v_{mp}/v_{orb})/\sqrt\pi \approx 0.068$ (σ_t = 0.9, 1000 K, 16 amu). For the slender can $S_{ref}$ = 1.08 cm² at 500 km, ballistic coefficient 42 kg/m². Broadside and tumbling poses are excluded by schema.
 - 16 cases: 4 altitudes × {station keeping, free fall} × {2024, 2019}. Outputs: `station_keeping.csv` (timestamp, altitude, lat, lon, n_e, Tₑ, Tᵢ, drag_N) and `free_fall.csv`; 105 121 rows per station-keeping year.
-- Also present: 48 trajectories for three winged cans (future work).
+- Also present (future work): 16 cases for `can_10x30_winged` and 4 at 450 km for `can_10x90_winged`.
 
 ### 10.2 Results (10 g slender can, near-equatorial)
 
@@ -463,7 +465,7 @@ Same initial state, epoch, Cd, S_ref and CSSI file; independent atmosphere plugi
 
 - **Drag demand:** year means agree within 0.7 % (GMAT/Tudat 0.993–1.005); monthly means 0.985–1.012; row-by-row scatter ±10 % (p5–p95 0.88–1.12, correlation 0.988–0.995); GMAT peaks 3–13 % higher. `density_attribution.py`: most of the row scatter is GMAT's 3-hourly Ap vs the daily Ap used by orbit_sims; anomalous oxygen (`gtd7d` vs `gtd7`) adds 0.4 % at 550 km 2019. **Peak-sensitive outputs (p99 and max power, rows clipped at 500 V) are 3–13 % low on storm days.**
 - **Free fall:** decay times agree within 0.6 % (e.g. 400 km 2024: 117.7 vs 117.5 d; 500 km 2024: 446.5 vs 444.0 d).
-- **Finding:** the CSSI file has no Ap in its monthly forecast rows after 2025-08-14; Tudat reads the blanks as Ap = 0. The **550 km 2024 free-fall lifetime (4.88 yr) rests on a perfectly quiet field after mid-2025**; with Ap = 14 it is 3.61 yr (GMAT). Also affects the two larger winged cans at 550 km 2024 free fall. No station-keeping run is affected.
+- **Finding:** the CSSI file has no Ap in its monthly forecast rows after 2025-08-14; Tudat reads the blanks as Ap = 0. The **550 km 2024 free-fall lifetime (4.88 yr) rests on a perfectly quiet field after mid-2025**; with Ap = 14 it is 3.61 yr (GMAT). No station-keeping run is affected.
 - **Drag area:** a Monte Carlo of a drifting Maxwellian on flat plates matches the grazing-friction coefficient to 0.04 %; a ram plate with diffuse re-emission at 300 K gives Cd = 2.15 vs the 2.2 used (2 % conservative). Open inputs are σ_t (0.5–0.9 in flight data) and gas temperature (±15 % on the side term over 700–1300 K).
 
 ### 10.4 Lower altitudes (future work)
@@ -474,7 +476,7 @@ From `future_work/mission_analysis/README.md` (`low_altitude_drag.py`, the commi
 
 ## 11. Mission model and mission results
 
-Every mission number in the README, the paper and this file comes from `simple_model.py` (§11.1). It feeds no acceptance gate ("fitted constants stay home, physics forms travel"), uses beam-supply power V·I only (no emitter heater or gate power, no converter losses), takes κ = 1, and reuses the orbit CSVs unchanged. It replaced the earlier per-row model `mission_model.py` and its companions (`altitude_hold.py`, `scale_analysis.py`, `thrust_scheduling.py`), removed on 2026-12-05; they are in git history up to commit `26cf792`.
+Every mission number in the README, the paper and this file comes from `simple_model.py` (§11.1), except the solar-cycle flight (§11.3). It feeds no acceptance gate ("fitted constants stay home, physics forms travel"), uses beam-supply power V·I only (no emitter heater or gate power, no converter losses), takes κ = 1, and reuses the orbit CSVs unchanged. It replaced the earlier per-row model `mission_model.py` and its companions (`altitude_hold.py`, `scale_analysis.py`, `thrust_scheduling.py`), removed on 2026-12-05; they are in git history up to commit `26cf792`.
 
 ### 11.1 `model/simple_model.py` (the mission model)
 
@@ -512,6 +514,18 @@ Body-mounted cells on the slender can (30 % efficiency, a third of the skin, 25 
 ### 11.2 CubeSat scaling (first-order estimate)
 
 The mission model covers the slender can only. The paper scales its powers by drag area to a face-on 1U (×104): 1.6–3.6 W at 500–550 km near solar max, 46–134 mW near min (25 W at 400 km near max). Collection at that size crosses a sheath-regime boundary (§13, item 2) and is not modeled. `future_work/1U_LOW_ORBIT_PLAN.md` (plan only; its numbers predate this model) proposes a power-capped thruster inside the orbit loop for a 1U at 400–500 km.
+
+### 11.3 Survival over solar cycles (`can_10x90_winged`)
+
+Source: `future_work/mission_analysis/SOLAR_CYCLES.md` (2026-12-07); also in the paper. Craft: Ø10 × 90 mm can, two edge-on solar wings (60 cm², 30 % cells, flat), bare-metal wing backs that collect electrons, 39 g, 522 mW of beam power after housekeeping and converter. Flown one orbit at a time through January 1986 to August 2025: solar cycles 22–24 complete, plus the rise and maximum of cycle 25. Altitude rule: 500 km when the last 81 days of F10.7 average above 80, 450 km below 75.
+
+| flight from 450 km, January 1986 | outcome |
+|---|---|
+| thruster off, with / without wings | re-enters April 1988 (2.3 yr) / February 1989 (3.2 yr) |
+| thruster on, held at 450 km | re-enters June 1989 (3.5 yr) |
+| moves between 450 and 500 km, or holds 500 km | in orbit at the end of the data (39.6 yr); never below 499 km in a maximum |
+
+Bare backs survive the 1989–92 maximum on two thirds of the power; insulated wings also survive all 39.6 years but tolerate only ~10 % power loss. The wing runs have no magnetic field or plasma flow; emitter life, cell ageing and attitude control are not modeled. This uses `can_10x90_life.py` on top of the `simple_model.py` laws, the one mission result not produced by `simple_model.py` alone.
 
 ---
 
@@ -694,3 +708,4 @@ Typical costs on the RTX 3060: ladder rungs minutes to ~2 h; a gun-in-can 800 ns
 | Dec 3 | `simple_model.py`; `gun_floor_ceiling` (50 V floor, 2.92× ceiling) |
 | Dec 4 | GMAT cross-check (committed Dec 5 in `567b98e`) |
 | Dec 5 | `gun_short_gap` (1.5 mm gap, 4× ceiling, 30 V floor; `567b98e`); registered, `simple_model.py` moves to it, and README, paper and docs switch to `simple_model.py` (`26cf792`); the earlier `mission_model.py` and its companions are removed and `simple_model.py` moves to `model/` |
+| Dec 6–7 | `can_10x90_winged`: orbit cases, 3D wing-collection runs (14 and 40 V), and the 1986–2025 solar-cycle flight, added to the paper |

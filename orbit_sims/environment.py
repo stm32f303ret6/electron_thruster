@@ -26,16 +26,9 @@ Depends on: tudatpy, iricore, numpy, constants.
 import datetime as _dt
 import os
 
-import numpy as np
-
-try:
-    from tudatpy.dynamics import environment_setup
-    TUDAT_NAMESPACE = "tudatpy.dynamics (v1.0)"
-except ImportError:  # pragma: no cover - legacy fallback
-    from tudatpy.numerical_simulation import environment_setup
-    TUDAT_NAMESPACE = "tudatpy.numerical_simulation (legacy 0.x)"
-
 import iricore
+import numpy as np
+from tudatpy.dynamics import environment_setup
 
 from constants import R_EARTH
 

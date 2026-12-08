@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "run_id": "20261206T184055Z_14V_95cc7de2",
+  "stage_id": "collection.can_10x90_curve",
+  "scenario": "14V",
+  "status": "COMPLETE",
+  "created_at_utc": "2026-12-06T18:40:55Z",
+  "completed_at_utc": "2026-12-06T20:33:01Z",
+  "case_sha256": "95cc7de2521a638e477e8aac849fd9aa9b7673beb4f091e90db1b415b2e904e0",
+  "study_sha256": "f338510382dbf8b377fbadb2e9283cbb20efcdb396faf1daaa128c3e1dd7a81c",
+  "git_commit": "b8646640a15a42f19c05ac373870c453a6e7f792",
+  "git_dirty": true,
+  "python_version": "3.12.13",
+  "warpx_version": "26.5",
+  "mpi_ranks": 1,
+  "omp_threads": null,
+  "random_seed": 42,
+  "expected_final_iteration": 208000,
+  "observed_final_iteration": 208000,
+  "artifacts": [
+    {
+      "path": "diags/fields/*.h5",
+      "bytes": 49122592,
+      "files": 41
+    },
+    {
+      "path": "diags/fields_avg/*.h5",
+      "bytes": 49122592,
+      "files": 41
+    },
+    {
+      "path": "diags/ledger.csv",
+      "bytes": 150814,
+      "files": 1
+    },
+    {
+      "path": "diags/census.csv",
+      "bytes": 5023,
+      "files": 1
+    },
+    {
+      "path": "diags/reducedfiles/*.txt",
+      "bytes": 159917,
+      "files": 1
+    }
+  ],
+  "error": null
+}
