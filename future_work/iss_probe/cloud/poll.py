@@ -1,0 +1,2 @@
+import subprocess
+print(subprocess.run("""rm -f res.tgz; tar czf res.tgz go.log runs 2>/dev/null; tail -4 go.log; for f in $(ls -t runs/*.log 2>/dev/null | head -1); do echo $f; grep -hE 'cells of|progress|rror|finished' $f | tail -2; done; nvidia-smi --query-gpu=name,memory.total,memory.used,utilization.gpu --format=csv,noheader; echo POLL_OK""",shell=True,capture_output=True,text=True,cwd='/content').stdout)

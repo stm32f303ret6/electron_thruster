@@ -1,0 +1,8 @@
+s2_40V_B --arena-gb 8 --sweep s2 --bias 40
+s1_40V_B_box48_m1836 --arena-gb 8 --sweep s1 --bias 40 --up 48 --down 64 --side 48 --crossings 4 --mass 1836
+s1_40V_B_box48_a75 --arena-gb 8 --sweep s1 --bias 40 --up 48 --down 64 --side 48 --crossings 4 --angle 75.1
+s1_40V_B_box48_ppc32 --arena-gb 8 --sweep s1 --bias 40 --up 48 --down 64 --side 48 --crossings 4 --ppc 32
+s2_40V_B_c15 --arena-gb 8 --sweep s2 --bias 40 --cell 1.5 --side 96 --crossings 4
+s1_40V_noB --arena-gb 8 --sweep s1 --bias 40 --b-scale 0
+s2_40V_B_box48 --arena-gb 8 --sweep s2 --bias 40 --up 48 --down 64 --side 48 --crossings 4
+s1_40V_B_box48_ppc2 --arena-gb 8 --sweep s1 --bias 40 --up 48 --down 64 --side 48 --crossings 4 --ppc 2

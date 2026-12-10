@@ -24,6 +24,7 @@
 | **[`SOLAR_CYCLES.md`](SOLAR_CYCLES.md)** | **Main result: `can_10x90_winged` stays in orbit 1986–2025 on its own solar power** |
 | [`reference_results/solar_cycles/`](reference_results/solar_cycles/) | Altitude tracks of those flights |
 | [`CAN_20x120.md`](CAN_20x120.md) | A can with 5× the volume (Ø20 × 120 mm, 60 mm wings): also survives 1986–2025, with less margin |
+| [`CAN_20x120_ATTITUDE.md`](CAN_20x120_ATTITUDE.md) | The same can with several emitters: braking without a turn, attitude control, deorbit |
 | [`WINGED_CANS_SPEC.md`](WINGED_CANS_SPEC.md) | Frozen geometry, mass, solar budget and parts fit of the two edge-on `—o—` winged cans |
 | [`T_CHIPSAT_PLAN.md`](T_CHIPSAT_PLAN.md) | Plan for an asymmetric T-shape ChipSat (plan only, nothing run; superseded in pose by the symmetric `—o—`) |
 | [`cad/spacecraft_family.scad`](cad/spacecraft_family.scad) | Real-size OpenSCAD model of the three cans, flight pose, drag and beam directions |
@@ -33,6 +34,8 @@
 | [`scripts/can_10x90_power.py`](scripts/can_10x90_power.py) | Beam power `can_10x90_winged` needs at 450 km against its solar supply |
 | [`scripts/can_10x90_life.py`](scripts/can_10x90_life.py) | Its altitude over time when the solar supply limits the thrust |
 | [`scripts/can_20x120_life.py`](scripts/can_20x120_life.py) | Power and lifetime of the Ø20 × 120 mm can |
+| [`scripts/can_20x120_converter.py`](scripts/can_20x120_converter.py) | The same can through the 1989–92 maximum on a real HV converter ([`ELECTRONICS.md`](../ELECTRONICS.md)) |
+| [`scripts/can_20x120_attitude.py`](scripts/can_20x120_attitude.py) | Torques, turn times and deorbit times of that can |
 | [`scripts/solar_cycle_runs.py`](scripts/solar_cycle_runs.py) | Recreates the 1986–2025 orbit runs that script needs |
 | [`scripts/low_altitude_drag.py`](scripts/low_altitude_drag.py) | Drag multipliers below 400 km from the committed free-fall runs |
 | [`scripts/thin_plasma_sizing.py`](scripts/thin_plasma_sizing.py) | GPU-hour estimate for a thin-plasma settled collection curve |

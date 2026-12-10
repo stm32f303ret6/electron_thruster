@@ -150,6 +150,8 @@ than to a universal electron-gun limit.
    1986–2025 on its own solar power
    ([`SOLAR_CYCLES.md`](mission_analysis/SOLAR_CYCLES.md)). A bigger Ø20 × 120 mm can does too, with
    less margin ([`CAN_20x120.md`](mission_analysis/CAN_20x120.md), not in the paper).
+8. Electronics (2026-12-08), [`ELECTRONICS.md`](ELECTRONICS.md): a −500 V flyback converter for the
+   Ø20 × 120 mm can. Paper design, nothing built.
 
 ## The adaptive controller (distilled from the 2026-08-08 control review)
 
