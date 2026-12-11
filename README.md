@@ -104,7 +104,7 @@ $$
 \eta = \kappa \, \frac{V - \varphi}{V} \cdot f_{\mathrm{esc}}
 $$
 
-Beam-supply power is $P = VI$, with $V$ measured between body and cathode. Total spacecraft power also depends on emitter technology and converter efficiency.
+Beam-supply power is $P = VI$, with $V$ measured between body and cathode. Total spacecraft power also depends on emitter technology; the high-voltage converter is taken as ideal throughout.
 
 Where:
 
@@ -217,7 +217,7 @@ Near solar minimum 400 km is held for 17.6 mW (0.2 m dip). Near solar maximum th
 ## Does it survive the solar cycle?
 
 Yes, in the model, if it is at 500 km before the solar maximum.
-This craft lives on its own cells: a Ø10 × 90 mm can with two edge-on solar wings (39 g, 60 cm² of 30 % cells, 522 mW of beam power) whose bare-metal back faces also collect electrons.
+This craft lives on its own cells: a Ø10 × 90 mm can with two edge-on solar wings (39 g, 60 cm² of 30 % cells, 652 mW of beam power with an ideal converter) whose bare-metal back faces also collect electrons.
 It moves between 450 km when the Sun is quiet and 500 km when it is active, using only the last 81 days of solar activity.
 
 ![Altitude of the winged can, 2019–2024](paper/imgs/solar_cycle.png)
@@ -226,11 +226,11 @@ It moves between 450 km when the Sun is quiet and 500 km when it is active, usin
 |---|---|
 | thruster off | re-enters April 1988 (2.3 yr) |
 | thruster off, can without wings | re-enters February 1989 (3.2 yr) |
-| thruster on, held at 450 km | re-enters June 1989 (3.5 yr) |
+| thruster on, held at 450 km | re-enters August 1989 (3.6 yr) |
 | **thruster on, moves between 450 and 500 km** | **still in orbit in August 2025 (39.6 yr, end of the data)** |
 | thruster on, climbs once and holds 500 km | still in orbit in August 2025 |
 
-It never drops below 499 km in the maxima of 1989–91, 2000–02, 2014 and 2024.
+It stays at 500 km through the maxima of 1989–91, 2000–02, 2014 and 2024.
 The 3D runs behind the wing collection have no magnetic field, and emitter life, cell ageing and attitude control are not modeled.
 Method, all flights, margins and limits: [`SOLAR_CYCLES.md`](future_work/mission_analysis/SOLAR_CYCLES.md).
 

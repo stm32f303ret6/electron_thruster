@@ -44,8 +44,8 @@ Front view (ram flow enters page, +z):         Top view (+z flow / thrust aft):
 | Ballistic coefficient `m/(C_d S_ref)` @ `500 km` | `21.1 kg/m²` | `31.3 kg/m²` |
 | Raw orbit-avg solar (`10.21 mW/cm²`, `1361 × 0.30 × 0.25` basis) | `245 mW` | `612 mW` |
 | Housekeeping `P_hk` (MCU + low-duty RF) | `15 mW` | `20 mW` (assumed) |
-| **Net beam power cap (conservative: `0.25` duty, `90%` pack, `80%` HV conv)** | **`164 mW`** | **`425 mW`** |
-| **Net beam power cap (eq. zenith `1/π`, `90%` pack, `80%` HV conv)** | **`213 mW`** | **`545 mW`** |
+| **Net beam power cap (conservative: `0.25` duty, `90%` pack, ideal HV conv)** | **`205 mW`** | **`531 mW`** |
+| **Net beam power cap (eq. zenith `1/π`, `90%` pack, ideal HV conv)** | **`266 mW`** | **`681 mW`** |
 | PIC collection calibration stage | `collection.slender_curve` | `collection.can_10x90_curve` |
 
 ---
@@ -59,7 +59,7 @@ Front view (ram flow enters page, +z):         Top view (+z flow / thrust aft):
    - Concept only: the body mass is a chosen value and no parts fit has been done. A `10440` cell (`Ø10 mm`) does not fit inside the `Ø10 mm` shell.
 3. **Solar wings (both):**
    - Triple-junction GaAs (`30%` EOL, `140 µm` cell + `100 µm` CMG coverglass + `210 µm` polyimide/FR-4 backing = `0.45 mm` total, `0.15 g/cm²`).
-   - Conservative orbit-average solar flux is the README's body-mounted worked example (`1361 × 0.30 × 0.25 = 102.1 W/m²`), reduced by `0.90` packing factor and `0.80` HV converter efficiency after subtracting `P_hk`; exact equatorial zenith-pointing geometry (`<cos θ> = 1/π = 0.3183`, `0.90` packing, `0.80` conv) is tracked alongside as the nominal equatorial supply.
+   - Conservative orbit-average solar flux is the README's body-mounted worked example (`1361 × 0.30 × 0.25 = 102.1 W/m²`), reduced by `0.90` packing factor, minus `P_hk`, with an ideal HV converter (converter losses are out of scope, 2026-12-10; the earlier `0.80` gave 164/213 and 425/545 mW); exact equatorial zenith-pointing geometry (`<cos θ> = 1/π = 0.3183`, `0.90` packing, ideal converter) is tracked alongside as the nominal equatorial supply.
 
 ---
 

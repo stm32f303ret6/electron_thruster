@@ -186,7 +186,7 @@ def passive(first, last):
 def deorbit(year, only=None):
     broad, tumble = drag_factors()
     full = B.supply()
-    side = (full / 0.8 + C.P_HK) * sun_broadside() * 0.8 - C.P_HK * 0.8
+    side = (full / C.CONV + C.P_HK) * sun_broadside() * C.CONV - C.P_HK * C.CONV
     cases = {"edge-on, off": (1, 0), "edge-on, braking": (1, full), "tumbling, off": (tumble, 0),
              "broadside, off": (broad, 0), "broadside, braking": (broad, side)}
     law = B.collection()

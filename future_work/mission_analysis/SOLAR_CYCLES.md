@@ -4,7 +4,7 @@
 own solar wings, stays in orbit from January 1986 to August 2025, when the data end. That is 39.6
 years: solar cycles 22, 23 and 24 complete, plus the rise and maximum of cycle 25. It moves between
 450 km when the Sun is quiet and 500 km when it is active. Without thrust the same craft re-enters
-after 2.3 years.
+after 2.3 years. (Rerun 2026-12-10 with an ideal converter: 652 mW of beam power.)
 
 ![Altitude 2019–2024](../../paper/imgs/solar_cycle.png)
 
@@ -20,13 +20,13 @@ From 450 km on 1 January 1986, flat wings (cells face zenith), 30 % cells unless
 |---|---|---|
 | Thruster off | falls April 1988 (2.3 yr) | — |
 | Thruster off, can without wings (30 g) | falls February 1989 (3.2 yr) | — |
-| Thruster on, held at 450 km | falls June 1989 (3.5 yr) | — |
-| **Moves 450–500 km, brakes to come down** | **in orbit August 2025** | **499 km** |
-| Same, 27 % cells | in orbit | 498 km |
+| Thruster on, held at 450 km | falls August 1989 (3.6 yr) | — |
+| **Moves 450–500 km, brakes to come down** | **in orbit August 2025** | **500 km** |
+| Same, 27 % cells | in orbit | 500 km |
 | Same, rolling wings | in orbit | 500 km |
-| Same, insulated wings | in orbit | 494 km |
-| Moves, but only coasts down | in orbit; drifts down to 483–486 km in quiet years | 499 km |
-| Climbs once and holds 500 km | in orbit | 499 km |
+| Same, insulated wings | in orbit | 498 km |
+| Moves, but only coasts down | in orbit; drifts down to 483–486 km in quiet years | 500 km |
+| Climbs once and holds 500 km | in orbit | 500 km |
 
 From 450 km on 1 January 2019:
 
@@ -34,8 +34,8 @@ From 450 km on 1 January 2019:
 |---|---|
 | Thruster off | falls February 2022 (3.1 yr; full TudatPy propagation: 4 February, this script: 15 February) |
 | Thruster off, can without wings | falls May 2023 (4.4 yr) |
-| Thruster on, held at 450 km | 450 km until mid-2024, 375 km at the end of 2024, falls February 2025 |
-| Moves 450–500 km | 500 km from spring 2022, never below 499 km after that |
+| Thruster on, held at 450 km | 450 km until August 2024, 408 km at the end of 2024, falls April 2025 |
+| Moves 450–500 km | 500 km from March 2022, at 500 km after that |
 
 ## What it shows
 
@@ -54,10 +54,11 @@ From 450 km on 1 January 2019:
 | 2014 | 146 | 25 / 84 nN | 108 / 165 mW | 35 V | 38 % |
 | 2024 | 191 | 51 / 180 nN | 263 / 474 mW | 50 V | 70 % |
 
-The wings give 522 mW. In the worst month (1991) the need is higher; the craft sinks about 1 km and climbs back.
+The wings give 652 mW, more than the worst month needs (568 mW, 1991).
 
-**Margin.** Starting at 500 km in January 1989, bare backs survive to the end of 1992 on 66 % of the
-power (343 mW) and fall on 59 %. Insulated wings survive on 90 % and fall on 79 %.
+**Margin.** Starting at 500 km in January 1989, bare backs survive to the end of 1992 on 53 % of the
+power (343 mW) and fall on 47 % (308 mW). Insulated wings survive on 72 % (470 mW) and fall on 63 % (412 mW).
+The flight depends on beam power only, so these are the thresholds found earlier, as fractions of 652 mW.
 
 ## How it is computed
 
@@ -66,7 +67,8 @@ power (343 mW) and fall on 59 %. Insulated wings survive on 90 % and fall on 79 
 2. **Collection** (`scripts/can_10x90_power.py`): the settled RZ curve of the can, times the wing gain
    measured in 3D ([`winged_can_3d`](../winged_can_3d/README.md)): 1.61× at 14 V, exponent 0.565 up to 40 V.
 3. **Supply:** 60 cm² of cells × 136.1 mW/cm² × 30 % × 0.305 (orbit-average sun factor) × 90 % packing,
-   minus 20 mW for the electronics, × 80 % converter = 522 mW of beam power, orbit average.
+   minus 20 mW for the electronics, ideal converter = 652 mW of beam power, orbit average. Converter losses are
+   out of scope (2026-12-10); the earlier 80 % converter gave 522 mW.
 4. **Flight** (`scripts/can_10x90_life.py history`): one step per orbit on the semi-major axis. Each orbit
    spends at most the supply, on the points where thrust is cheapest, at 30–500 V with the 1.5 mm gun.
 5. **Altitude rule:** goal 500 km when the mean F10.7 of the last 81 days is above 80, 450 km when it is
@@ -79,7 +81,7 @@ copy of the file. Smaller bursts (2001, 2003, 2006, 2024) stay in and add about 
 ## Limits
 
 - **No magnetic field in the wing runs.** It may lower what the wings collect. The insulated-wing flight
-  (41 % of the current at 14 V) also survives, but with little power margin.
+  (41 % of the current at 14 V) also survives, and tolerates ~28 % less power.
 - Wing collection is measured at 14 and 40 V only and extrapolated above; also in thin night plasma.
 - The beam current reaches 4.3 mA; the full thruster was simulated up to 1.36 mA, and the 1.5 mm gun only in vacuum.
 - Not modeled: emitter and electronics life, solar-cell ageing, attitude control (including the turn to

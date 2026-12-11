@@ -25,3 +25,9 @@ CLAUDE.local.md
 
 # Legacy validation results archive (217 MB, over GitHub's 100 MB limit); kept locally only
 orbit_sims/validation_cases_results_legacy_20261126.tar.gz
+
+# GPU cloud (Google Cloud, Colab): scripts, job lists, downloads and notes stay local
+CLOUD_GPU_COMPUTE.md
+future_work/iss_probe/cloud/
+future_work/can_20x120_flow_b/gcp/
+**/gcp/

@@ -55,7 +55,7 @@ Every number here is copied from a committed `README.md`, `REFERENCE.md`, `metri
 | Settled return-current law for the slender body | $I = \beta A\,j_{th}(1+\chi)^\alpha$, α 0.704 → 0.773 as r/λ_D falls 2.54 → 1.60, βA ≈ 8.9–9.3 cm² | 3 plasma states × 3 biases, 23 µs settled, mass-independent to 0.48 % | strong inside χ 30–380, r/λ_D 1.6–2.54; extrapolated on 47–100 % of mission rows |
 | Flight-strength transverse geomagnetic field does not change the operating point | ΔF −0.75 %, Δφ +2.6 V, escape unchanged (settled 6 µs 3D) | 3D Cartesian PIC | strong; 10× field chokes |
 | A 10 g slender can holds 400–550 km near solar max on 15–236 mW and near solar min on 0.44–18 mW, within 3 m of altitude under a 500 V cap | `simple_model.py` (κ = 1, 1.5 mm gun) | model estimates on orbit data | estimate; collection extrapolated, mission gun vacuum-tested only, beam power only |
-| A 39 g can with solar wings stays in orbit through the observed solar activity of 1986–2025 (four maxima) on its own solar power, moving between 450 and 500 km; without thrust it re-enters in 2.3 yr | 522 mW supply; worst year (1989) needs 372 mW mean at 500 km | `future_work/mission_analysis/SOLAR_CYCLES.md`: one-step-per-orbit model on TudatPy/IRI data, wing collection from 3D PIC at 14 and 40 V | estimate; no magnetic field in the wing runs, collection extrapolated above 40 V, hardware life not modeled |
+| A 39 g can with solar wings stays in orbit through the observed solar activity of 1986–2025 (four maxima) on its own solar power, moving between 450 and 500 km; without thrust it re-enters in 2.3 yr | 652 mW supply (ideal converter); worst year (1989) needs 372 mW mean at 500 km | `future_work/mission_analysis/SOLAR_CYCLES.md`: one-step-per-orbit model on TudatPy/IRI data, wing collection from 3D PIC at 14 and 40 V | estimate; no magnetic field in the wing runs, collection extrapolated above 40 V, hardware life not modeled |
 | Feasibility depends on shape, not size; a 3U flown end-on has the slender can's shape ratio | face-on 1U ~1.6–3.6 W at 500–550 km near solar max (slender-can power × 104 drag area) | area algebra; no model run | first-order estimate across a sheath-regime boundary |
 
 ---
@@ -517,17 +517,17 @@ The mission model covers the slender can only. The paper scales its powers by dr
 
 ### 11.3 Survival over solar cycles (`can_10x90_winged`)
 
-Source: `future_work/mission_analysis/SOLAR_CYCLES.md` (2026-12-07); also in the paper. Craft: Ø10 × 90 mm can, two edge-on solar wings (60 cm², 30 % cells, flat), bare-metal wing backs that collect electrons, 39 g, 522 mW of beam power after housekeeping and converter. Flown one orbit at a time through January 1986 to August 2025: solar cycles 22–24 complete, plus the rise and maximum of cycle 25. Altitude rule: 500 km when the last 81 days of F10.7 average above 80, 450 km below 75.
+Source: `future_work/mission_analysis/SOLAR_CYCLES.md` (2026-12-07); also in the paper. Craft: Ø10 × 90 mm can, two edge-on solar wings (60 cm², 30 % cells, flat), bare-metal wing backs that collect electrons, 39 g, 652 mW of beam power after housekeeping (ideal converter). Flown one orbit at a time through January 1986 to August 2025: solar cycles 22–24 complete, plus the rise and maximum of cycle 25. Altitude rule: 500 km when the last 81 days of F10.7 average above 80, 450 km below 75.
 
 | flight from 450 km, January 1986 | outcome |
 |---|---|
 | thruster off, with / without wings | re-enters April 1988 (2.3 yr) / February 1989 (3.2 yr) |
-| thruster on, held at 450 km | re-enters June 1989 (3.5 yr) |
-| moves between 450 and 500 km, or holds 500 km | in orbit at the end of the data (39.6 yr); never below 499 km in a maximum |
+| thruster on, held at 450 km | re-enters August 1989 (3.6 yr) |
+| moves between 450 and 500 km, or holds 500 km | in orbit at the end of the data (39.6 yr); at 500 km through every maximum |
 
-Bare backs survive the 1989–92 maximum on two thirds of the power; insulated wings also survive all 39.6 years but tolerate only ~10 % power loss. The wing runs have no magnetic field or plasma flow; emitter life, cell ageing and attitude control are not modeled. This uses `can_10x90_life.py` on top of the `simple_model.py` laws, the one mission result not produced by `simple_model.py` alone.
+Bare backs survive the 1989–92 maximum on 53 % of the power; insulated wings also survive all 39.6 years and tolerate ~28 % power loss. The wing runs have no magnetic field or plasma flow; emitter life, cell ageing and attitude control are not modeled. This uses `can_10x90_life.py` on top of the `simple_model.py` laws, the one mission result not produced by `simple_model.py` alone.
 
-**Bigger can (2026-12-08, not in the paper).** A Ø20 × 120 mm can with two 60 × 120 mm wings (77 g, 1275 mW) survives the same 39.6 years. 3D collection with bare backs: 2.17 / 3.76 / ~5.6 mA at 14 / 40 / 80 V. At 500 km in 2024 it cancels 136 nN with 0.80 W; without thrust it falls in 9 months. It survives losing 15 % of the power or 25 % of the collected current, and falls at 20 % and 40 %. Source: `future_work/mission_analysis/CAN_20x120.md`.
+**Bigger can (2026-12-08, not in the paper).** A Ø20 × 120 mm can with two 60 × 120 mm wings (77 g, 1594 mW) survives the same 39.6 years. 3D collection with bare backs: 2.17 / 3.76 / ~5.6 mA at 14 / 40 / 80 V. At 500 km in 2024 it cancels 136 nN with 0.80 W; without thrust it falls in 9 months. It survives losing 32 % of the power or 50 % of the collected current, and falls at 36 % and 60 %. 3D runs with plasma flow and the geomagnetic field (2026-12-10, `future_work/can_20x120_flow_b/`) give 1.73–1.78× the no-flow current at 14 and 40 V and 1.9× the 2D ion drag at 14 V; with these it stays in orbit through 1986–2025. Source: `future_work/mission_analysis/CAN_20x120.md`.
 
 ---
 
@@ -595,7 +595,8 @@ These are this file's suggestions for where a reviewer should push. They are not
 **Electric propulsion engineering**
 
 7. Cathode choice and system power: what emitter delivers up to ~0.3 A/cm² (median ≤ 0.12 A/cm² in the mission runs) from a 0.5 mm spot for years in atomic oxygen, and what heater or gate power does it need relative to tens of mW of beam power? Thermionic heater power could dominate the budget.
-8. HV converter efficiency at 10–500 mW and 30–500 V output, and mass/volume at chip scale. The mission gun's 1.5 mm gap sets the emission ceiling as 1/d²: what gap tolerance can be held (±0.1 mm moves K by +15 / −12 %, derived here), and does the shorter gap change escape or plume divergence in the floating device (no run yet)?
+8. HV converter efficiency at 10–500 mW and 30–500 V output, and mass/volume at chip scale (out of scope: every
+   mission number takes the converter as ideal). The mission gun's 1.5 mm gap sets the emission ceiling as 1/d²: what gap tolerance can be held (±0.1 mm moves K by +15 / −12 %, derived here), and does the shorter gap change escape or plume divergence in the floating device (no run yet)?
 9. Thrust estimation from electrical signals needs the escaped current and the body potential relative to the plasma. How is φ measured in flight without a reference electrode?
 10. Comparison basis: the review in `paper/NANONEWTON_THRUSTER_REVIEW.md` lists flown sub-µN systems (NanoFEEP, CMNT, In-FEEP, cold gas). Is "no propellant" worth ~20–100× more beam power than FEEP at the same thrust, once FEEP heater power (~100 mW for NanoFEEP) is counted?
 

@@ -1,5 +1,9 @@
 # Thruster electronics for the Ø20 × 120 mm can
 
+**Out of scope (2026-12-10).** The mission model now takes the HV converter as ideal (efficiency 1.0) in every
+result; converter efficiency is outside this project. This study, done with the earlier 80 % assumption, is kept
+as background for a later hardware design.
+
 **Proposal (2026-12-08, paper design, nothing built).** Make the −500 V with a flyback converter:
 **LT8304-1 chip + Sumida 13324-T087 transformer**, straight from one Li-ion cell. With its datasheet
 efficiency the can survives the 1989–92 solar maximum, with about 5 % of power to spare. Two XP Power

@@ -524,17 +524,18 @@ The mission model uses the can's collection curve from 2D runs with **no flow an
 +40 V in the anchor plasma). Call f the ratio of the real current to that curve. The 1986–2025 orbit
 flights (`../ion_drag_2d/flights/`, run with `/home/rsc/miniforge3/envs/tudat-sk/bin/python`) give:
 
-| Converter efficiency | Ion drag | f = 1.3 | f = 1.0 | f = 0.85 | f = 0.7 | f = 0.5 |
-|---|---|---|---|---|---|---|
-| 80 % | 0.36× (2D estimate) | | survives (490 km) | falls Jan 1991 | falls Mar 1990 | falls Feb 1989 |
-| 70 % | 0.36× | survives (486 km) | falls Aug 1990 | falls Mar 1990 | falls Dec 1989 | |
-| 80 % | none | | | | survives (490 km) | falls May 1990 |
-| 70 % | none | | | survives (471 km) | falls Aug 1990 | |
+| Ion drag | f = 1.3 | f = 1.0 | f = 0.85 | f = 0.7 | f = 0.5 |
+|---|---|---|---|---|---|
+| 0.36× (2D estimate) | survives (498 km) | survives (497 km) | survives (495 km) | survives (491 km) | falls Feb 1989 |
+| none | survives (499 km) | survives (498 km) | survives (498 km) | survives (496 km) | survives (492 km) |
+
+Ideal converter (converter efficiency is out of scope, 2026-12-10); lowest altitude in 1989–92. With the 80 % and
+70 % converters used first, f = 0.85 already fell with ion drag (Jan 1991 and Mar 1990).
 
 The probe test does not give f for the can. Two readings:
 
 - **Copy the probe's ratio literally.** The mission setup read 1.29× high on the probe, so f ≈ 1/1.29 = 0.78:
-  with the 80 % converter and ion drag, the can falls in 1990.
+  with ion drag the can still survives (f = 0.7 gives 491 km).
 - **Carry the physics over.** For the probe, flow raised the current 2.75× and the field cut it 2.8×. For the
   can the field should cut much less. The ratio of electron gyroradius to Debye length is ω_pe/ω_ce: 1.5
   (sweep 1) and 2.1 (sweep 2) for the probe, against 8–16 for the can (n = 1.627·10¹² m⁻³, B = 25–50 µT).
@@ -542,5 +543,6 @@ The probe test does not give f for the can. Two readings:
   2.3× that flow alone gave the can in 2D (5.75 mA).
 
 The second reading is physics, the first is arithmetic, but neither is a simulation. **The decisive run is a
-3D can run with flow and field in the anchor plasma.** The probe test says such a run can be trusted to about
+3D can run with flow and field in the anchor plasma.** (Done on 2026-12-10, `../can_20x120_flow_b/`: the winged
+can collects 1.73–1.78× its no-flow current at 14 and 40 V, and feels 1.9× the 2D ion drag at 14 V.) The probe test says such a run can be trusted to about
 ±30 %, reading 13–27 % high.

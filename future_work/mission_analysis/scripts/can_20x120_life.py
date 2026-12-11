@@ -42,7 +42,7 @@ def collection(current=1.0):
 
 
 def supply(cells=0.30):
-    return (136.1 * cells * C.SUN["flat"] * 0.90 * WING_CM2 - C.P_HK) * 0.80         # mW, beam
+    return (136.1 * cells * C.SUN["flat"] * 0.90 * WING_CM2 - C.P_HK) * C.CONV       # mW, beam
 
 
 def power(year, h):

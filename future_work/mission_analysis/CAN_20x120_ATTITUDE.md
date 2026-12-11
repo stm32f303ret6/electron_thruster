@@ -19,10 +19,10 @@ Days from 1 January to 200 km:
 | | Drag | 2024 (maximum) | 2019 (minimum) | 2008 (minimum) |
 |---|---|---|---|---|
 | Edge-on, thruster off | 1× | 270 | 1469 | 1587 |
-| Edge-on, braking at full power (1275 mW) | 1× | 164 | 595 | 593 |
+| Edge-on, braking at full power (1594 mW, ideal converter) | 1× | 153 | 578 | 574 |
 | Tumbling, off | 5.7× | 65 | 511 | 516 |
 | **Broadside, off** | **11×** | **35** | **279** | **274** |
-| Broadside, braking (879 mW) | 11× | 33 | 181 | 170 |
+| Broadside, braking (1099 mW) | 11× | 32 | 177 | 166 |
 
 Braking on top of broadside is worth it only at solar minimum. It needs an emitter on the side of the can.
 
@@ -50,8 +50,8 @@ Mass centre 5 mm ahead of the middle (assumed). nN·m, about the pitch axis exce
 | Same, 100 nN | 5.5 | 450–725 mW alone |
 | Coil, 1 mA·m² | 30 in yaw and roll | ~1 mW (7 turns around the wings) to ~16 mW (100 turns in the can) |
 
-Side emitters on all the time would use up the 80 mW margin of [`ELECTRONICS.md`](../ELECTRONICS.md) in a strong
-maximum. Sharing the thrust between two cap emitters does not.
+Side emitters on all the time (110–147 mW on top of the thrust) fit inside the 1986 flight's margin with an ideal
+converter (it survives losing 32 % of 1594 mW, about 510 mW). Sharing the thrust between two cap emitters costs nothing extra.
 
 ## Turns
 

@@ -1,5 +1,9 @@
 # Mission analysis (future work)
 
+> **Converter (2026-12-10): ideal.** `CONV = 1` in `scripts/can_10x90_power.py` sets every supply; converter
+> losses are out of scope. The flights, tables and power caps in this file, `SOLAR_CYCLES.md`, `CAN_20x120.md` and
+> `CAN_20x120_ATTITUDE.md` were rerun with it. Rough estimates here that predate it used 80 % and are on the safe side.
+
 > **Status (2026-12-07): exploratory; only the solar-cycle flight is in the paper.** The paper
 > (`paper/main.tex`) reports the thruster's *power to hold* for the 10 g slender
 > can in a near-equatorial orbit, a property of the thruster alone. Everything
@@ -34,7 +38,7 @@
 | [`scripts/can_10x90_power.py`](scripts/can_10x90_power.py) | Beam power `can_10x90_winged` needs at 450 km against its solar supply |
 | [`scripts/can_10x90_life.py`](scripts/can_10x90_life.py) | Its altitude over time when the solar supply limits the thrust |
 | [`scripts/can_20x120_life.py`](scripts/can_20x120_life.py) | Power and lifetime of the Ø20 × 120 mm can |
-| [`scripts/can_20x120_converter.py`](scripts/can_20x120_converter.py) | The same can through the 1989–92 maximum on a real HV converter ([`ELECTRONICS.md`](../ELECTRONICS.md)) |
+| [`scripts/can_20x120_converter.py`](scripts/can_20x120_converter.py) | The same can through the 1989–92 maximum on a real HV converter ([`ELECTRONICS.md`](../ELECTRONICS.md)); out of scope since 2026-12-10, every other result uses an ideal converter (`CONV = 1` in `can_10x90_power.py`) |
 | [`scripts/can_20x120_attitude.py`](scripts/can_20x120_attitude.py) | Torques, turn times and deorbit times of that can |
 | [`scripts/solar_cycle_runs.py`](scripts/solar_cycle_runs.py) | Recreates the 1986–2025 orbit runs that script needs |
 | [`scripts/low_altitude_drag.py`](scripts/low_altitude_drag.py) | Drag multipliers below 400 km from the committed free-fall runs |
@@ -87,7 +91,7 @@ their faces: friction is 27 % of `S_ref` for `slender_can`, 61 % for
 | Mass | 10 g | 13.6 g | 39 g |
 | `S_ref` @ 500 km | 1.08 cm² | 2.93 cm² | 5.67 cm² |
 | Ballistic coeff. `m/(C_d S_ref)` | 42 kg/m² | 21 kg/m² | 31 kg/m² |
-| Net beam power: conservative / eq. zenith | 37 mW | 164 / 213 mW | 425 / 545 mW |
+| Net beam power: conservative / eq. zenith | 37 mW | 205 / 266 mW | 531 / 681 mW |
 
 Frame of the model: +Y flight direction, −Y ram flow and beam, +Z zenith, X wing
 span. Modeling choices where the sources are silent: wing trailing edge flush
@@ -140,10 +144,10 @@ TudatPy, 39 g, near-equatorial (0.5°):
 wings, 30 % cells. The need is the 2024 mean; the worst month needs 1.2–1.4 W.
 In 2019 it needs only 33–44 mW.
 
-| 2024 | Need | Flat wings (522 mW) | Rolling wings (672 mW) |
+| 2024 | Need | Flat wings (652 mW) | Rolling wings (840 mW) |
 |---|---|---|---|
-| Insulated wings | 916 mW (96 % of the impulse) | 57 %, falls d 328 | 73 %, falls d 387 |
-| Bare-metal wing backs | 665 mW | 78 %, falls d 410 | **101 %**, below 400 km d 398, falls d 505 |
+| Insulated wings | 916 mW (96 % of the impulse) | 71 %, falls d 378 | 92 %, falls d 458 |
+| Bare-metal wing backs | 665 mW | 98 %, below 400 km d 385, falls d 482 | **126 %**, never below 400 km (450 km at the end of the data, d 589) |
 
 Falls = reaches 200 km, against d 186 with the thruster off. Solar data after
 2025-07-02 is forecast. Bare-back collection is measured at 14 and 40 V
@@ -153,12 +157,11 @@ median float; insulated wings at 14 V only. Extra ion drag is not included.
 **Flown from January 2019, it holds 450 km until mid-2024** (bare backs, either cell type; the mean
 need grows from 33 mW in 2019 to 374 mW in 2023). Thruster off, it re-enters in early 2022
 (3.1 yr); the same can without wings, thruster off, in May 2023 (4.4 yr, 30 g).
-**Climbing to 500 km first changes the 2024 verdict:** the climb takes 295 d in 2019 (flat
-wings, 30 % cells), and from 500 km even flat wings with 27 % cells stay above 499 km through
-August 2025 (`can_10x90_life.py cycle 500`). The table above holds
-450 km and wastes the spare power of early 2024. Climbing from January 2024 instead, with 30 % cells:
-flat wings never drop below 439 km, rolling wings reach 500 km and stay. With 27 % cells flat wings
-still fall (d 467), rolling wings survive.
+**Climbing to 500 km first changes the 2024 verdict:** the climb ends within 2019, and from 500 km all
+four (flat or rolling wings, 30 or 27 % cells) stay at 500 km through August 2025
+(`can_10x90_life.py cycle 500`). The table above holds
+450 km and wastes the spare power of early 2024. Climbing from January 2024 instead, all four reach
+500 km and stay (ideal converter; with the earlier 80 % converter flat wings stopped at 439 km).
 
 **Flown through 1986–2025, it stays in orbit** by moving between 450 km in quiet years and 500 km in
 active ones, or by simply holding 500 km: [`SOLAR_CYCLES.md`](SOLAR_CYCLES.md).
@@ -253,16 +256,16 @@ cell area; 1.0 = a panel square to the Sun all orbit):
 A vertical fin in a dawn–dusk orbit collects **2.96×** the yearly energy of the
 flat equatorial wing (worst month 2.16×, best 3.27×; eclipses on ~104 days a
 year). That is 90 % of the physical maximum, so no orbit or layout can do much
-better. Net beam power: `can_10x30_winged` 203 → 625 mW, `can_10x90_winged`
-522 → 1575 mW.
+better. Net beam power (ideal converter): `can_10x30_winged` 254 → 781 mW, `can_10x90_winged`
+652 → 1969 mW.
 
 **Battery (not modeled anywhere).** The supplies above are orbit averages,
 i.e. a perfect battery. Eclipse at 500 km lasts ~36 min of a 95 min orbit:
 
 | Craft | Energy to run at full supply through one eclipse | Battery in the spec |
 |---|---|---|
-| `can_10x30_winged` | 164 mW × 0.6 h ≈ 98 mWh | 1–2 pin cells × 56 mWh |
-| `can_10x90_winged` | 425 mW × 0.6 h ≈ 255 mWh | not specified (a Ø10 mm 10440 cell does not fit) |
+| `can_10x30_winged` | 205 mW × 0.6 h ≈ 123 mWh | 1–2 pin cells × 56 mWh |
+| `can_10x90_winged` | 531 mW × 0.6 h ≈ 319 mWh | not specified (a Ø10 mm 10440 cell does not fit) |
 
 With ~5,500 cycles a year at shallow depth of discharge, the smallest winged
 can is short unless it thrusts mostly by day.

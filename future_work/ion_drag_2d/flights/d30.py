@@ -38,8 +38,8 @@ def law(b, guess, f=1.0):
 def sref(b):
     D, W, Lc = b
     return math.pi*D*D/4 + 2*W*0.045 + B.FRICTION*(math.pi*D*Lc + 4*W*Lc)
-def supply(b, conv=0.80):
-    return (136.1*0.30*C.SUN["flat"]*0.90*2*b[1]*b[2] - C.P_HK)*conv
+def supply(b, conv=None):          # conv None: the mission model's C.CONV (ideal)
+    return (136.1*0.30*C.SUN["flat"]*0.90*2*b[1]*b[2] - C.P_HK)*(C.CONV if conv is None else conv)
 def mass(b):
     return 0.055*(b[0]**2*b[2])/(4*12) + 0.15e-3*2*b[1]*b[2]
 def power(b, guess, year, h, env=None):
@@ -54,7 +54,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("cmd"); p.add_argument("--D", type=float); p.add_argument("--W", type=float); p.add_argument("--L", type=float)
     p.add_argument("--guess", default="low"); p.add_argument("--guns", type=int, default=1)
-    p.add_argument("--conv", type=float, default=0.80); p.add_argument("--high", type=float, default=500.)
+    p.add_argument("--conv", type=float, default=None); p.add_argument("--high", type=float, default=500.)
     p.add_argument("--last", type=int, default=1992); p.add_argument("--year", type=int, default=1986)
     p.add_argument("--current", type=float, default=1.0); p.add_argument("--power", type=float, default=1.0)
     a = p.parse_args(); b = (a.D, a.W, a.L)

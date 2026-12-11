@@ -12,7 +12,8 @@ The 2024 medians float above 40 V, so those rows are extrapolated; the insulated
 factor was measured only at 14 V.
 
 Supply: 136.1 mW/cm2 x cells x sun factor x 90 % packing, minus 20 mW
-housekeeping (assumed), x 80 % HV converter, orbit average (ideal battery).
+housekeeping (assumed), ideal HV converter (CONV = 1; converter losses are out of scope), orbit average
+(ideal battery).
 
   python future_work/mission_analysis/scripts/can_10x90_power.py    # ~1 min
 """
@@ -26,6 +27,7 @@ sys.path.insert(0, str(REPO / "model"))
 import simple_model as S  # noqa: E402
 
 R, WING_CM2, P_HK = 5e-3, 60.0, 20.0                         # m, cm2, mW
+CONV = 1.0                    # HV converter efficiency: ideal (out of scope, decided 2026-12-10; was 0.80)
 X_ANCHOR, BETA_A, ALPHA = 2.54, 18.618e-4, 0.6583            # can_10x90_curve fit
 CHI_14V, CHI_40V = 14.0 / 0.11365, 40.0 / 0.11365
 I3D = {"can": 0.7402, "insulated": 0.4909, "bare": 1.1946}   # mA at 14 V, winged_can_3d
@@ -46,7 +48,7 @@ class Measured(S.Collection):
 
 
 def supply(cells, f_sun):
-    return (136.1 * cells * f_sun * 0.90 * WING_CM2 - P_HK) * 0.80    # mW, beam
+    return (136.1 * cells * f_sun * 0.90 * WING_CM2 - P_HK) * CONV    # mW, beam
 
 
 def load(year):
