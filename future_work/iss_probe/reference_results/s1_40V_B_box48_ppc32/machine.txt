@@ -1,0 +1,2 @@
+Run on a Colab A100-SXM4-40GB (driver 580.82.07), WarpX 26.05-62-geba7343d7fff-dirty (3D-only build, no MPI).
+Same probe_3d.py (SHA1 2b4ac3f10d0fd60f5b1d284601735fc6dfdf5218) and arguments as cloud/jobs.txt; start/end times in cloud/go.log (UTC).

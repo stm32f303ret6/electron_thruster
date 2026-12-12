@@ -1,0 +1,6 @@
+14 V, B 30.0 uT, V 7100 m/s: 152x288x72 = 3.15M cells, dt 359 ps, 42000 steps (3 x 5.01 us), ppc 4
+AMReX (26.05-63-gc2eb6db7ee79) initialized
+WarpX (26.05-62-geba7343d7fff-dirty)
+electrons upstream: n/n0 1.252, mean ux 49720 m/s, uy 23504, uz -68869 m/s (injected 7100, 0; 2347666 particles)
+ions upstream: n/n0 1.197, mean ux 43342 m/s, uy 1686, uz 6106 m/s (injected 60625, 0; 2245211 particles)
+finished at step 42000 after 0.99 h

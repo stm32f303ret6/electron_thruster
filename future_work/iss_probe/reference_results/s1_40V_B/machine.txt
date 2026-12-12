@@ -1,0 +1,1 @@
+Run on the local RTX 3060 (12 GB, driver 580.178.04), WarpX 26.05-62-geba7343d7fff (MPI build, one rank).

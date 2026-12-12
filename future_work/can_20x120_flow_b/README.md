@@ -27,7 +27,7 @@ mirror: half the craft is simulated.
 
 | | No flow, no field (reference) | This run |
 |---|---|---|
-| Run | `../winged_can_3d/reference_results/d20_bare_14V` | `outputs/bare_14V_flow_B` |
+| Run | `../winged_can_3d/reference_results/d20_bare_14V` | `reference_results/bare_14V_flow_B` |
 | Part simulated | a quarter (two mirrors) | a half (span mirror only) |
 | Box | ±192 mm | ±192 mm across; 168 mm upstream, 248 mm downstream (the 2D flow runs' proportions) |
 | Ions | 25 mₑ, thermal | 400 mₑ, O⁺ ram energy |
@@ -132,7 +132,7 @@ estimate, the craft survives 1986–2025 at f = 1.0 and falls at f = 0.85. Every
 collection model does not make the can fall. Not covered by these runs: ion drag (not measured here: the 2D
 estimate is used), 80 V (extrapolated), other field directions (B along the span only, 30 µT), one seed.
 
-**Flights with the measured factor** (2026-12-10 18:20, `../ion_drag_2d/flights/ion_cur.py` jobs, 1986–1992, the
+**Flights with the measured factor** (2026-12-10 18:20, `../mission_analysis/scripts/ion_cur.py` jobs, 1986–1992, the
 hardest maximum; ion drag 0.36× of the 2D estimate; 450 km, 500 km when the 81-day F10.7 > 80; lowest altitude
 per year 1989–1992):
 
@@ -258,7 +258,7 @@ R = whole-craft drag / 4.89 nN.
 
 ### Flights with an ideal converter (2026-12-10 22:00; converter efficiency set out of scope by the user)
 
-`../ion_drag_2d/flights/fly_ideal.py`: 1986–2025, converter efficiency 1.0, 450 km in quiet years and 500 km
+`../mission_analysis/scripts/fly_ideal.py`: 1986–2025, converter efficiency 1.0, 450 km in quiet years and 500 km
 when the 81-day F10.7 > 80. Ion drag x × 4.45 cm²/V (2D estimate 0.36; this 3D 14 V run 0.69).
 
 | Current factor f | Ion drag | Result | Lowest altitude in the 1989–91 maximum |

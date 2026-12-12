@@ -1,9 +1,8 @@
 """Ø D x L winged can: sheath-area estimate of collection, then power or flight with the repo's method.
 Collected area at each bias = surface of the convex hull of can+wings grown by s (Steiner formula).
 s is solved from the 3D runs of D10x90 and D20x120. low: s of D20. high: s keeps growing with size as D10->D20."""
-import argparse, math, sys
+import argparse, math
 from datetime import datetime, timedelta
-sys.path.insert(0, "/home/rsc/Desktop/repos/warpequisd/electron_thruster_3/future_work/mission_analysis/scripts")
 import numpy as np
 import can_10x90_life as L, can_10x90_power as C, can_20x120_life as B, simple_model as S
 

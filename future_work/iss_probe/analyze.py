@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recompute every number of REPORT.md from the raw outputs (ledgers, run.json, logs, digitized sweeps).
+"""Recompute every number of REPORT.md from reference_results/ (ledgers, run.json, log extracts, digitized sweeps).
 
     python analyze.py            # from future_work/iss_probe
 
@@ -16,8 +16,8 @@ from scipy import constants as scc
 from iss_probe import RADIUS, SWEEPS
 
 HERE = Path(__file__).resolve().parent
-D2 = HERE.parent / "ion_drag_2d" / "outputs"
-D3 = HERE / "outputs"
+D2 = HERE.parent / "ion_drag_2d" / "reference_results"
+D3 = HERE / "reference_results"
 PASS_BAND = 0.30
 
 
@@ -126,7 +126,7 @@ def main():
         if not (run / "ledger.csv").exists():
             print(f"  {label:48s} {sw}: not run")
             continue
-        log = run.parent / (run.name + ".log")
+        log = run / "log_extract.txt"
         if log.exists() and "finished at step" not in log.read_text(errors="replace"):
             print(f"  {label:48s} {sw}: running or stopped early (no 'finished' line in the log)")
             continue
@@ -148,7 +148,7 @@ def main():
                       + f"  (Te = {te:.3f} V)")
                 print("      phi along B above the probe centre (z / height): "
                       + ", ".join(f"{k}: {v:.2f}" for k, v in along_b.items()))
-        log = run.parent / (run.name + ".log")
+        log = run / "log_extract.txt"
         if log.exists():
             for ln in upstream(log):
                 print("      " + ln)

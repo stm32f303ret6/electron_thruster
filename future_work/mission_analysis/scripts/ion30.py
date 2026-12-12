@@ -1,9 +1,10 @@
 """ionfly.py's flights (extra ion drag of the positive body) for any D x L can. Ion area scaled by sheath silhouette (s = 6 cm) from D20."""
-import sys, math, numpy as np
+import math, numpy as np
+from pathlib import Path
 import d30 as G
 import can_10x90_life as L, can_20x120_life as B, simple_model as S
 from multiprocessing import Pool
-src = open("/home/rsc/Desktop/repos/warpequisd/electron_thruster_3/future_work/mission_analysis/results/can_20x120_w60/ionfly.py").read()
+src = (Path(__file__).resolve().parent / "ionfly.py").read_text()
 K0 = S.K_EMIT
 def sil(b, s=6.0):
     p, a = G.hull(*b); return (a + p*s + math.pi*s*s) * 1.0

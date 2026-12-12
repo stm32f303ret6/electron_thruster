@@ -1,6 +1,6 @@
 """0 V drift check: mean E x B drift over the upstream check region, from the run's mean potential on z = 0 (B along z).
 
-    python drift_check.py outputs/s1_0V_B
+    python drift_check.py reference_results/s1_0V_B
 
 Compare with the particle drift printed in the run log ("electrons upstream"). The particle value is a
 snapshot at the last step; phi_mean is averaged over the last 20 % of the run."""

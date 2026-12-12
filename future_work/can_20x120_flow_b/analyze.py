@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The numbers of README.md, from the raw outputs, by the rule fixed there before the run.
 
-    python analyze.py [outputs/bare_14V_flow_B]      # from future_work/can_20x120_flow_b
+    python analyze.py [reference_results/bare_14V_flow_B]      # from future_work/can_20x120_flow_b
 
 Current = electrons on the can + wing backs + wing rims (the insulated cell face is not counted), as the
 no-flow reference books it.  Reference: ../winged_can_3d/reference_results/d20_bare_<bias>V, mean from 7 us on.
@@ -46,7 +46,7 @@ def band(f):
 
 
 def main():
-    run = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "outputs" / "bare_14V_flow_B"
+    run = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "reference_results" / "bare_14V_flow_B"
     R = json.loads((run / "run.json").read_text())
     L = dedup(np.genfromtxt(run / "ledger.csv", delimiter=",", names=True))
     c, t = R["crossing_s"], L["t_s"]
@@ -71,7 +71,9 @@ def main():
     parts = {p: L[f"e_{p}_mA"][k].mean() for p in ("can", "back", "rim", "front")}
     print("window by part, mA: " + ", ".join(f"{p} {v:.3f}" for p, v in parts.items())
           + f"; ram half {L['e_ram_mA'][k].mean():.3f}; ions {sum(L[f'i_{p}_mA'][k].mean() for p in parts)*1e3:.1f} uA")
-    log = run.parent / f"{run.name}.log"
+    log = run / "log_extract.txt"                        # committed runs; a new run has outputs/<run>.log
+    if not log.exists():
+        log = run.parent / f"{run.name}.log"
     if log.exists():
         for line in log.read_text().splitlines():
             if "upstream" in line or "finished" in line:

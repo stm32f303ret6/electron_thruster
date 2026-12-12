@@ -1,0 +1,6 @@
+s1 40 V, B 49.4 uT: 216x176x88 = 3.35M cells of 15.48 mm, dt 3.60 ns, 44400 steps (3 x 53.1 us), lnL 40867
+AMReX (26.05-63-gc2eb6db7ee79) initialized
+WarpX (26.05-62-geba7343d7fff)
+electrons upstream: n/n0 1.166, mean ux 16580 m/s, uy 28823, uz -5889 m/s (injected 7375, 0; 4643463 particles)
+ions upstream: n/n0 1.169, mean ux 53032 m/s, uy 2346, uz 911 m/s (injected 62974, 0; 4652752 particles)
+finished at step 44400 after 5.42 h

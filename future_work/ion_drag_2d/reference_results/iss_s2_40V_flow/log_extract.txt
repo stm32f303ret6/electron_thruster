@@ -1,0 +1,4 @@
+{"bias": 40.0, "mass": 400.0, "ram_eV": 4.5095, "radius": 0.0508, "sphere": true, "n0": 90220000000.0, "te_K": 1731.0, "ti_K": 1000.0, "ee_log": 51662.0, "half_length": 0.06, "r_max": 1.1664, "z_lo": -1.0109, "z_hi": 1.4774, "cell": 0.00486, "cfl": 1.0, "ppc": 16, "t_end": 7.903e-05, "max_steps": null, "seed": 42, "out": "outputs/iss_s2_40V_flow", "dt": 1.1048038095656898e-09, "steps": 71600, "cells": [240, 512], "v0": 62973.7994239691, "v0_over_vte": 0.3887892242054316, "crossing_s": 3.951325825598673e-05, "P_in_nN": 655.2392194488478, "ram_Pa": 1.30368180241779e-07, "Te_K": 1731.0, "Ti_K": 1000.0}
+AMReX (26.05-63-gc2eb6db7ee79) initialized
+WarpX (26.05-62-geba7343d7fff)
+finished at step 71600 after 1.64 h, 1942684 ion macroparticles
