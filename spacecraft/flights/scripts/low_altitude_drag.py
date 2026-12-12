@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[3]
-VC = REPO / "concept" / "orbit_cases" / "slender_can"
+VC = REPO / "orbit_sims" / "validation_cases" / "slender_can"
 
 
 def main() -> int:

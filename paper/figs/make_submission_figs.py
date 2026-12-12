@@ -25,8 +25,8 @@ from make_device_figs import dashboard
 
 ROOT = Path(__file__).resolve().parents[2]
 IMGS = ROOT / "paper" / "imgs"
-COMPACT = ROOT / "concept/pic_sims/ladder/capstone/2_chipsat_thruster"
-SLENDER = ROOT / "concept/pic_sims/characterization/slender_body"
+COMPACT = ROOT / "concept/ladder/capstone/2_chipsat_thruster"
+SLENDER = ROOT / "concept/characterization/slender_body"
 COMPACT_ID = "20260801T142601Z_2f822a95"
 SLENDER_ID = "20260806T011847Z_5670e54c"
 

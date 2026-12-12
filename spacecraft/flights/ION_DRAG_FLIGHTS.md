@@ -1,7 +1,7 @@
 # Flights with ion drag and a current factor (Ø D × L winged cans)
 
 Exploratory scripts, not a registered stage. They rerun the flight numbers of the ISS probe report
-(`../collection/iss_probe/REPORT.md`, appendix A) and of the flow-and-field can runs (`../collection/wings_flow_field/README.md`).
+(`../iss_probe/REPORT.md`, appendix A) and of the flow-and-field can runs (`../wings_flow_field/README.md`).
 
 | Script in `scripts/` | What it does |
 |---|---|

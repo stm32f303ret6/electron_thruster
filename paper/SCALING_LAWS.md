@@ -201,7 +201,7 @@ regime; the first is why it deserves to.
 
 ## 7. Mission coupling: the throttle strategy
 
-From the committed orbit sweeps (`concept/orbit_cases/slender_can/`:
+From the committed orbit sweeps (`orbit_sims/validation_cases/slender_can/`:
 the slender Ø10 × 30 mm can, 10 g, flown axial in near-equatorial 0.5° orbit;
 real F10.7/Ap):
 
@@ -247,7 +247,7 @@ command in the isolated-gun geometry and transmitted 0.9999. The full
 fixed-thrust slice (pre-registration and three gated stages) is in git
 history at commit `624317e` (`future_work/UCURVE_PLAN.md`,
 `future_work/ucurve_pic_stages/`); the controller design built on it is
-distilled in `future_work/README.md`.
+distilled in `docs/plans/README.md`.
 
 Two slices of the (V, I) plane, not to be confused:
 
@@ -268,7 +268,7 @@ ends by `capstone.low_power` and `capstone.high_thrust` respectively.
 Closed-loop throttle control for a selected cathode and geometry (escaped-
 current estimation, thrust loop, power minimization, guards) is deliberately
 excluded from the concept argument; see the scope decision and the
-controller distillation in `future_work/README.md`. The
+controller distillation in `docs/plans/README.md`. The
 concept paper carries only the
 throttle principle above and its measured 4–7 % closure.
 
@@ -331,7 +331,7 @@ campaign's first settled float. Verdict: φ = 42.5 V settled; α = 0.5
 refuted independently on the density axis; every fixed α ≤ 1 overshoots
 (secant α_eff = 1.26, i.e. the fitted law is conservative along
 density); the float is a 21 % tax on the 200 V drive. Full record and plan details:
-`concept/pic_sims/characterization/thin_plasma/README.md`.
+`concept/characterization/thin_plasma/README.md`.
 
 ## 8b. Geometry scaling, measured (2026-08-06)
 
@@ -343,7 +343,7 @@ long cylinder, and the squat can's fitted 0.82–0.89 sits between the limits,
 so a slender body should slide toward the cylinder value and pay a hidden
 charging tax.
 
-Pre-registered (`concept/pic_sims/characterization/slender_body/README.md`, plan section) and then measured, at
+Pre-registered (`concept/characterization/slender_body/README.md`, plan section) and then measured, at
 identical drive, commanded current, plasma row, grid and seed:
 
 | hypothesis | predicted φ | measured |
@@ -376,7 +376,7 @@ predicted, against the squat can's 48.29 V at identical drive. Thrust returned
 as predicted too: 43.33 nN vs the squat's 40.48 nN (+7 %, the `KE = κ(V−φ)`
 bonus).
 
-### Settled closed-cylinder update (`concept/pic_sims/collection_model/`)
+### Settled closed-cylinder update (`concept/collection_model/`)
 
 Both full-gun slender runs above stopped at 800 ns on the $400\,m_e$ ion clock,
 capturing gun optics and thrust accurately (electron timescale) while truncating
@@ -535,8 +535,8 @@ Priority order per GPU-hour:
 | I/I_CL emission ratio | 1.46 | **measured** — same run vs planar CL scale |
 | thermal collection | ±1 % of exact | **measured** — `collector.thermal` reference |
 | F, φ, escape, KE at 300 V | 30.13 nN, +36.3 V (tail; §4 verdict), 98.99 %, 210.1 eV | **measured** — `capstone/3_high_thrust/reference_results/20260804T154756Z_b854dcbe/metrics.json` |
-| F, φ, escape, KE at 100 V | 3.42 nN, +5.4 V (→ ~6.0 V settled), 96.12 %, 77.2 eV | **measured** — `concept/pic_sims/characterization/low_power/reference_results/20260804T230218Z_0adb478f/metrics.json` |
-| slender settled collection (`4.4 / 14 / 40 V`) | `0.1758 / 0.3852 / 0.8186 mA` ($\alpha = 0.704$, $\beta A = 8.91\ \mathrm{cm}^2$) | **measured** — `concept/pic_sims/collection_model/slender_curve/reference_results/*/metrics.json` |
-| ion-mass equivalence (`+14 V`, `25/100/400 mₑ`) | `0.48 %` max spread (PASS) | **measured** — `concept/pic_sims/collection_model/ion_mass_equivalence/reference_results/joint_d0306b04/verdict.json` |
+| F, φ, escape, KE at 100 V | 3.42 nN, +5.4 V (→ ~6.0 V settled), 96.12 %, 77.2 eV | **measured** — `concept/characterization/low_power/reference_results/20260804T230218Z_0adb478f/metrics.json` |
+| slender settled collection (`4.4 / 14 / 40 V`) | `0.1758 / 0.3852 / 0.8186 mA` ($\alpha = 0.704$, $\beta A = 8.91\ \mathrm{cm}^2$) | **measured** — `concept/collection_model/slender_curve/reference_results/*/metrics.json` |
+| ion-mass equivalence (`+14 V`, `25/100/400 mₑ`) | `0.48 %` max spread (PASS) | **measured** — `concept/collection_model/ion_mass_equivalence/reference_results/joint_d0306b04/verdict.json` |
 
 Caveats traveling with these numbers: electrostatic (no B, no ram drift), single seed; gun-in-can floats remain 800 ns snapshots at $400\,m_e$, while slender collection is settled ($23\ \mu\mathrm{s}$, mass-independent) with $\sim\pm 5\,\%$ numerical systematics.

@@ -20,7 +20,7 @@ def main(argv):
     geom = argv[2] if len(argv) > 2 else "slender_can"
     print("| case | drag mean old → new (nN) | Δ | drag p99 old → new | drag max old → new |")
     print("|---|---|---|---|---|")
-    for d in sorted(C.cases.geometry_dir(geom).iterdir()):
+    for d in sorted((C.CASES / geom).iterdir()):
         if "station_keeping" not in d.name:
             continue
         o = C.read_tudat(old_root / geom / d.name / "station_keeping.csv")["drag"] * 1e9
@@ -29,7 +29,7 @@ def main(argv):
               f"{np.percentile(o, 99):.2f} → {np.percentile(n, 99):.2f} | {o.max():.1f} → {n.max():.1f} |")
     print("\n| case | time to 150 km old → new |")
     print("|---|---|")
-    for d in sorted(C.cases.geometry_dir(geom).iterdir()):
+    for d in sorted((C.CASES / geom).iterdir()):
         if "free_fall" not in d.name:
             continue
         o = C.read_tudat(old_root / geom / d.name / "free_fall.csv")

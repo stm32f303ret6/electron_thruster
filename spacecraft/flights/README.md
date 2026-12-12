@@ -31,7 +31,7 @@
 | [`CAN_20x120_ATTITUDE.md`](CAN_20x120_ATTITUDE.md) | The same can with several emitters: braking without a turn, attitude control, deorbit |
 | [`ION_DRAG_FLIGHTS.md`](ION_DRAG_FLIGHTS.md) | Flights with ion drag and a measured current factor |
 | [`WINGED_CANS_SPEC.md`](../design/WINGED_CANS_SPEC.md) | Frozen geometry, mass, solar budget and parts fit of the two edge-on `—o—` winged cans |
-| [`T_CHIPSAT_PLAN.md`](../../future_work/T_CHIPSAT_PLAN.md) | Plan for an asymmetric T-shape ChipSat (plan only, nothing run; superseded in pose by the symmetric `—o—`) |
+| [`T_CHIPSAT_PLAN.md`](../../docs/plans/T_CHIPSAT_PLAN.md) | Plan for an asymmetric T-shape ChipSat (plan only, nothing run; superseded in pose by the symmetric `—o—`) |
 | [`cad/spacecraft_family.scad`](../design/cad/spacecraft_family.scad) | Real-size OpenSCAD model of the three cans, flight pose, drag and beam directions |
 | [`cad/imgs/`](../design/cad/imgs/) | Renders used below |
 | [`scripts/sun_factor.py`](scripts/sun_factor.py) | Orbit-averaged sun factor of edge-on panel layouts vs β |
@@ -47,15 +47,15 @@
 
 **Committed evidence for these bodies, outside this folder:**
 
-- `spacecraft/orbit_cases/can_10x30_winged/`: 16 TudatPy cases (station
+- `orbit_sims/validation_cases/can_10x30_winged/`: 16 TudatPy cases (station
   keeping + free fall, 400–550 km, 2024/2019)
-- `spacecraft/orbit_cases/can_10x90_winged/`: 4 TudatPy cases (the same
+- `orbit_sims/validation_cases/can_10x90_winged/`: 4 TudatPy cases (the same
   two modes and epochs, 450 km only)
-- `concept/pic_sims/collection_model/can_10x90_curve/`: settled closed-cylinder
+- `concept/collection_model/can_10x90_curve/`: settled closed-cylinder
   collection curve (4.4/14/40 V) for the `can_10x90_winged` body
-- `concept/pic_sims/collection_model/can_15x90_curve/`, `can_20x120_curve/`: the same
+- `concept/collection_model/can_15x90_curve/`, `can_20x120_curve/`: the same
   for two larger bodies that no longer have orbit cases
-- `spacecraft/collection/wings_3d/`: the Ø10 × 90 and Ø20 × 120 mm cans with their wings, 3D, 14 to 80 V
+- `spacecraft/wings_3d/`: the Ø10 × 90 and Ø20 × 120 mm cans with their wings, 3D, 14 to 80 V
 - `orbit_sims/spacecraft.py`: the edge-on wing drag model (`S_ref`)
 - The PocketQube is a separate design: `future_work/pocketqube_pic_stages/`
 
@@ -152,7 +152,7 @@ In 2019 it needs only 33–44 mW.
 
 Falls = reaches 200 km, against d 186 with the thruster off. Solar data after
 2025-07-02 is forecast. Bare-back collection is measured at 14 and 40 V
-([`wings_3d`](../collection/wings_3d/README.md)) and extrapolated to the ~80 V
+([`wings_3d`](../wings_3d/README.md)) and extrapolated to the ~80 V
 median float; insulated wings at 14 V only. Extra ion drag is not included.
 
 **Flown from January 2019, it holds 450 km until mid-2024** (bare backs, either cell type; the mean
@@ -196,7 +196,7 @@ Wings raise the first ratio and lower the second: they add drag (friction on
 their faces) without adding collector, so the body floats higher. The ideal
 craft has both high; with insulated wings they compete for the same surface.
 Bare-metal wing back faces ease this: 2.4× the current of insulated wings at 14 V in 3D
-([`wings_3d`](../collection/wings_3d/README.md)).
+([`wings_3d`](../wings_3d/README.md)).
 
 **Long thin cylinders** are the right direction for skin/`S_ref`, with limits:
 skin/`S_ref` saturates at ~32 (≈10 at L/r 6, 14 at 12, 19 at 24); gravity
@@ -281,7 +281,7 @@ Any non-equatorial orbit, and much of the equatorial night side, rests on
 the collection law below the densities it was calibrated at. Thinner plasma
 means a larger sheath (λ_D 2.0 → 4–5 mm), which could collect *better* per
 area than the fitted law assumes. The only existing low-density point is
-`concept/pic_sims/characterization/thin_plasma/` (a 2.4 µs gun-in-can run on the old
+`concept/characterization/thin_plasma/` (a 2.4 µs gun-in-can run on the old
 squat body at n₀/3), which found the law conservative. The thinnest *settled*
 collection curve is the 450 km night median (r/λ_D = 1.60); the mission model
 holds α at that value below it.
@@ -325,7 +325,7 @@ In order:
    (2024/2019) with IRI along the track; one 12-year capped run like the
    PocketQube mission cycle to include the feedback the dip estimate ignores.
 4. **Design checks as the gates require:** emitter area if one gun still
-   limits (`../../future_work/OPTIMIZATION_LEVERS.md` lever #1); attitude stability of long
+   limits (`../../docs/plans/OPTIMIZATION_LEVERS.md` lever #1); attitude stability of long
    bodies and vertical fins (gravity gradient vs drag torque).
 5. **Write-up:** design rules (two shape ratios, β/orbit selection, the
    winning configuration).

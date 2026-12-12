@@ -2,7 +2,7 @@
 """The shortcut: cold O+ ram ions traced through a fixed RZ potential map.  Prints the ion drag area
 (momentum lost / ram momentum flux n m v^2) and where in the stream it comes from.
 
-    python trace.py noflow 40                     # saved map of concept/pic_sims/collection_model/can_20x120_curve
+    python trace.py noflow 40                     # saved map of concept/collection_model/can_20x120_curve
     python trace.py outputs/d20_40V_m400 16 24    # mean map of a flow run between two times [us]
 """
 import json
@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 E_RAM = 4.1794                                                 # eV, O+ at 7.1 km/s
-CURVE = Path(__file__).resolve().parents[2] / "concept/pic_sims/collection_model/can_20x120_curve/outputs"
+CURVE = Path(__file__).resolve().parents[2] / "concept/collection_model/can_20x120_curve/outputs"
 
 
 def noflow(bias):

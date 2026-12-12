@@ -9,7 +9,7 @@ body is retained as the verification-ladder reference and geometry comparison;
 both use the same 4.7 mm acceleration gap. The mission model
 (`model/simple_model.py`) uses a 30 mm approximation of the 30.5 mm
 slender PIC body, its own collection calibration, and the 1.5 mm-gap gun of
-`concept/pic_sims/characterization/gun_short_gap/` (vacuum-gun run only).
+`concept/characterization/gun_short_gap/` (vacuum-gun run only).
 
 The section "Survival over solar cycles" (2026-12-07) uses a different craft, the
 39 g winged can, and its own flight script; the full record is
@@ -51,8 +51,8 @@ To reproduce the main README animation, use the capstone renderer because the
 archived slender run retains its original `capstone.floating_body` stage ID:
 
 ```bash
-python concept/pic_sims/ladder/capstone/2_chipsat_thruster/viz/animate_dashboard.py \
-  --run concept/pic_sims/characterization/slender_body/outputs/20260806T011847Z_5670e54c \
+python concept/ladder/capstone/2_chipsat_thruster/viz/animate_dashboard.py \
+  --run concept/characterization/slender_body/outputs/20260806T011847Z_5670e54c \
   --out /tmp/thruster-slender-200v.mp4 \
   --title 'Slender electron thruster (200 V)' --fps 10
 ffmpeg -y -i /tmp/thruster-slender-200v.mp4 \

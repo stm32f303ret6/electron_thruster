@@ -5,7 +5,7 @@ Flies the craft with the method of can_10x90_life.py.  Same orbits, so the same 
 needed (scripts/solar_cycle_runs.py for years other than 2019 and 2024); drag is scaled by S_ref.
 TudatPy with this body gives 135.8 nN at 500 km in 2024, this script 135.
 
-Collection: 3D runs with bare-metal wing backs at 14, 40 and 80 V (spacecraft/collection/wings_3d),
+Collection: 3D runs with bare-metal wing backs at 14, 40 and 80 V (spacecraft/wings_3d),
 divided by the 3D / RZ ratio of the same can without wings.
 
   python spacecraft/flights/scripts/can_20x120_life.py power 2024 500

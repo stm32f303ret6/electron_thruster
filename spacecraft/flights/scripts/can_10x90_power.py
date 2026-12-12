@@ -4,8 +4,8 @@
 Reads the two 450 km station_keeping.csv runs and flies them with the laws and
 the 500 V schedule of model/simple_model.py.  Collection:
 
-  no wings       measured RZ curve, concept/pic_sims/collection_model/can_10x90_curve (4.4/14/40 V)
-  insulated      that curve x 0.663: 3D runs at 14 V, spacecraft/collection/wings_3d
+  no wings       measured RZ curve, concept/collection_model/can_10x90_curve (4.4/14/40 V)
+  insulated      that curve x 0.663: 3D runs at 14 V, spacecraft/wings_3d
   bare           that curve x 1.614 at 14 V, exponent 0.565 from the 14 and 40 V 3D runs
 
 The 2024 medians float above 40 V, so those rows are extrapolated; the insulated
@@ -52,7 +52,7 @@ def supply(cells, f_sun):
 
 
 def load(year):
-    path = (REPO / "spacecraft/orbit_cases/can_10x90_winged"
+    path = (REPO / "orbit_sims/validation_cases/can_10x90_winged"
             / f"450km_station_keeping_{year}/results/station_keeping.csv")
     d = np.genfromtxt(path, delimiter=",", names=True, usecols=(2, 4, 5, 7))
     return d["drag_N"] * 1e9, d["electron_density_m3"], d["electron_temperature_K"], d["latitude_deg"]

@@ -10,7 +10,7 @@
     (2024) vs solar minimum (2019), near-equatorial (0.5 deg) orbit.
 
 Reads model/results/summary.json (beam power, from simple_model.py) and the
-free-fall runs under concept/orbit_cases/slender_can/ (altitude,
+free-fall runs under orbit_sims/validation_cases/slender_can/ (altitude,
 lifetime, mass). The body-mounted solar line is the worked example of the
 README: 30 % cells on a third of the 11.0 cm^2 skin at 25 % orbit-average
 illumination. Writes missions.pdf (paper) and ../imgs/missions.png (README).
@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-CASES = REPO / "concept" / "orbit_cases" / "slender_can"
+CASES = REPO / "orbit_sims" / "validation_cases" / "slender_can"
 S = {s["mission"]: s for s in json.loads((REPO / "model/results/summary.json").read_text())}
 
 # Body-mounted solar worked example: solar constant x cell efficiency x orbit-average

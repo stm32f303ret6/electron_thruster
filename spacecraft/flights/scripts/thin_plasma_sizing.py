@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """GPU-hour estimate for a settled collection curve at thin plasma (no WarpX).
 
-Uses the fixed_bias_can stage's own rules (concept/pic_sims/collection_model/
+Uses the fixed_bias_can stage's own rules (concept/collection_model/
 fixed_bias_can/helpers.py): dt from the collector CFL rule, run length
 max(t_min, 2 ion crossings), cost at the measured 1.04 us per cell-step on the
 RTX 3060 (size_domains.py). Domains start from the committed ones (slender
@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(REPO / "concept/pic_sims" / "collection_model" / "fixed_bias_can"))
+sys.path.insert(0, str(REPO / "concept" / "collection_model" / "fixed_bias_can"))
 from helpers import cfl_time_step, ion_sound_speed  # noqa: E402
 
 TE, RATE = 1318.8, 1.04e-6

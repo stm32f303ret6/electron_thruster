@@ -25,8 +25,8 @@ import h5py
 import numpy as np
 import yaml
 
-STAGES = sorted(glob.glob("concept/pic_sims/characterization/*/")) + [
-    "concept/pic_sims/ladder/capstone/2_chipsat_thruster/"
+STAGES = sorted(glob.glob("concept/characterization/*/")) + [
+    "concept/ladder/capstone/2_chipsat_thruster/"
 ]
 MIN_T_END_S = 0.5e-6  # skip smoke runs
 TAIL_FRACTION = 0.2
@@ -92,7 +92,7 @@ def check_run(out_dir):
     skipped = phi_launch - (phi_body - v_supply)
     deficit = (v_supply - phi_body) - ke_mean
     return {
-        "run": out_dir.split("/pic_sims/")[-1].replace("/outputs/", ":")[:48],
+        "run": out_dir.split("concept/")[-1].replace("/outputs/", ":")[:48],
         "V": v_supply, "dz_mm": dz * 1e3, "t_end_ns": float(rows[-1]["t"]) * 1e9,
         "phi": phi_body, "KE": ke_mean, "deficit": deficit, "skipped": skipped,
         "residual": ke_mean + skipped - (v_supply - phi_body),

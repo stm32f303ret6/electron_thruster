@@ -1,6 +1,6 @@
 # gmat_crosscheck: the orbit sims re-run in NASA GMAT
 
-An independent re-run of the `slender_can` validation cases in NASA's General Mission Analysis Tool (GMAT R2026a), to check the Tudat drag demand and decay times in `../../concept/orbit_cases/`.
+An independent re-run of the `slender_can` validation cases in NASA's General Mission Analysis Tool (GMAT R2026a), to check the Tudat drag demand and decay times in `../validation_cases/`.
 
 ## What is shared and what is independent
 

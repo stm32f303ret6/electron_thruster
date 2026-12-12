@@ -25,7 +25,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 OUT = REPO / "spacecraft/flights/results"
-CONFIG = REPO / "spacecraft/orbit_cases/can_10x90_winged/450km_station_keeping_2024/inputs/config.yaml"
+CONFIG = REPO / "orbit_sims/validation_cases/can_10x90_winged/450km_station_keeping_2024/inputs/config.yaml"
 WEATHER = Path.home() / ".tudat/resource/space_weather/sw19571001.txt"
 BURSTS = ("2005 09 09", "2011 03 07")
 
@@ -69,12 +69,11 @@ def write_config(year, alt):
 
 def run_one(case, extra):
     sys.path.insert(0, str(REPO / "orbit_sims"))
-    import cases
     import run_station_keeping as runner
     from tudatpy.dynamics import environment_setup
     atmosphere = environment_setup.atmosphere
     atmosphere.nrlmsise00 = functools.partial(atmosphere.nrlmsise00, str(OUT / "sw_bursts_removed.txt"))
-    cases.ROOTS = (OUT,)
+    runner.CASES_DIR = OUT
     return runner.main([case, *extra])
 
 

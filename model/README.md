@@ -1,9 +1,13 @@
-# Mission model (bare slender can)
+# Mission model
 
 `simple_model.py` is the project's mission model: every mission number in the
-README, the paper and `PROJECT_CONTEXT.md` comes from it. It covers the bare
-`slender_can` only (`Ø10 × 30.5 mm`, `L/r = 6.1`); other bodies are refused.
-Requires only numpy.
+README, the paper and `docs/PROJECT_CONTEXT.md` comes from it. Requires only numpy.
+
+- **Bare can.** The command below, its collection law and its mission table cover the bare `slender_can` only
+  (`Ø10 × 30.5 mm`, `L/r = 6.1`); it refuses the orbit files of other bodies.
+- **Winged cans.** The flights in [`spacecraft/flights/`](../spacecraft/flights/README.md) import the thrust law, gun
+  limits, solver and schedule from here. They replace the strength and voltage exponent of the collection law with
+  values from their own PIC runs.
 
 It replaced the earlier per-row model `mission_model.py` and its companions
 (`altitude_hold.py`, `scale_analysis.py`, `thrust_scheduling.py`), which were
@@ -86,7 +90,7 @@ row (r/λ_D > 2.54) follow the power law downward, which is also conservative.
 - Thrust: all six full gun-in-can runs (100–500 V) give
   c_F / (C · escape) = 0.988–0.992. The ideal law is therefore optimistic by
   the escape loss (1–4 %) plus about 1 % divergence and energy spread.
-- Floor and ceiling: `concept/pic_sims/characterization/gun_short_gap/` runs the
+- Floor and ceiling: `concept/characterization/gun_short_gap/` runs the
   thruster gun with its gap shortened from 4.7 to 1.5 mm at K (1.19× planar
   I_CL at 1.5 mm) at 30 V (the floor) and at 500 V (the cap): collector
   100.007 % and 99.998 %, nothing on the lid, no current back to the cathode
@@ -97,7 +101,7 @@ row (r/λ_D > 2.54) follow the power law downward, which is also conservative.
   gun-in-can runs driven at 8–15× planar, not from low voltage.
 - κ = 1 is not tested here. The evidence is `concept/CATHODE_LAUNCH_PLAN.md`
   (the launch offset accounts for the whole 0.806 deficit) and
-  `concept/pic_sims/characterization/gun_from_rest/` (the gun draws its commanded
+  `concept/characterization/gun_from_rest/` (the gun draws its commanded
   current from rest).
 - The tests (`tests/test_simple_model.py`) check the solver against an
   independent voltage-parametrized brute force (within 1 %), the 500 V limit

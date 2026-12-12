@@ -2,7 +2,7 @@
 
 A small spacecraft is propagated with TudatPy while an idealised thruster fires continuously to cancel drag exactly. Altitude is therefore held, and the per-row drag force is the thrust a real station-keeping system must supply. Every exported pose is enriched with IRI-2020 electron density and electron/ion temperature, turning each orbit into the `(drag_N, n_e, Te, Ti)` timeseries consumed by `model/`.
 
-Cases are grouped by geometry in two folders, listed in `cases.py`: the bare can in `../concept/orbit_cases/`, the winged cans in `../spacecraft/orbit_cases/`. A case is named `<geometry>/<case>` in both. Every cylinder is flown **axial (end-on)**: drag always faces the end cap ($\pi r^2$, $C_d = 2.2$), while the parallel side wall ($2\pi r h$) pays free-molecular grazing shear friction ($C_{d,\mathrm{side}} \approx 0.068$). Broadside (`lateral`) and `tumbling` modes are excluded by schema.
+Cases are grouped by geometry under `validation_cases/<geometry>/<case>/`. Every cylinder is flown **axial (end-on)**: drag always faces the end cap ($\pi r^2$, $C_d = 2.2$), while the parallel side wall ($2\pi r h$) pays free-molecular grazing shear friction ($C_{d,\mathrm{side}} \approx 0.068$). Broadside (`lateral`) and `tumbling` modes are excluded by schema.
 
 ## Environment
 
@@ -31,10 +31,10 @@ python3 run_station_keeping.py slender_can/450km_station_keeping_2024
 python3 run_station_keeping.py slender_can/450km_station_keeping_2024 --days 1   # 1-day smoke test
 ```
 
-Output lands in the case's own `results/` folder (gitignored):
+Output lands in `validation_cases/<geometry>/<case>/results/`:
 
-- `station_keeping.csv` (or `free_fall.csv` when `mission.thruster: off`)
-- `config_used.yaml`, the fully merged config that produced the run
+- `station_keeping.csv` (or `free_fall.csv` when `mission.thruster: off`), gitignored
+- `config_used.yaml`, the fully merged config that produced the run (tracked)
 
 Unit tests:
 
@@ -42,7 +42,7 @@ Unit tests:
 PYTHONPATH="" PYTHONNOUSERSITE=1 python -m pytest tests/ -q
 ```
 
-## Bare-can cases (`../concept/orbit_cases/slender_can/`)
+## Validation cases (`validation_cases/slender_can/`)
 
 **Why 16 cases (`4 × 2 × 2 = 16`):**
 
@@ -56,7 +56,7 @@ All 16 simulate the bare slender cylinder ($r = 5\text{ mm}$, $h = 30\text{ mm}$
 |---|---|---|---|---:|
 | `slender_can` | 400, 450, 500, 550 km | `station_keeping`, `free_fall` | `2024` (solar max), `2019` (solar min) | **16** |
 
-Naming: `slender_can/<alt>km_<mode>_<year>/`. Note: deployed solar wings are intentionally excluded from this bare-body benchmark; adding wings would add both wing mass and wing drag area (free-molecular grazing shear if edge-on, ram area if face-on).
+Naming: `validation_cases/slender_can/<alt>km_<mode>_<year>/`. Note: deployed solar wings are intentionally excluded from this bare-body benchmark; adding wings would add both wing mass and wing drag area (free-molecular grazing shear if edge-on, ram area if face-on).
 
 ## Physics summary
 
@@ -83,7 +83,7 @@ Naming: `slender_can/<alt>km_<mode>_<year>/`. Note: deployed solar wings are int
 
 ## Config schema
 
-Overrides in `<geometry>/<case>/inputs/config.yaml` merge strictly over `config.py:DEFAULTS` (unknown keys such as `rotation` abort immediately):
+Overrides in `validation_cases/<geometry>/<case>/inputs/config.yaml` merge strictly over `config.py:DEFAULTS` (unknown keys such as `rotation` abort immediately):
 
 | key | default | meaning |
 |---|---|---|
