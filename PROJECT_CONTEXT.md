@@ -39,7 +39,7 @@ Every number here is copied from a committed `README.md`, `REFERENCE.md`, `metri
 
 **Evidence base.**
 
-- PIC (WarpX 26.05, electrostatic RZ and 3D, single RTX 3060): an 11-stage verification ladder (9 RZ + 2 3D), 9 thruster characterization spokes (100–500 V, geometry, density, axial B), 3 gun-only spokes, 3 fixed-thrust "U-curve" stages (future work), and a 7-stage settled closed-cylinder current-collection calibration.
+- PIC (WarpX 26.05, electrostatic RZ and 3D, single RTX 3060): an 11-stage verification ladder (9 RZ + 2 3D), 9 thruster characterization spokes (100–500 V, geometry, density, axial B), 3 gun-only spokes, and a 7-stage settled closed-cylinder current-collection calibration.
 - Orbit (TudatPy, NRLMSISE-00 with real F10.7/Ap, IRI-2020 plasma): 16 cases for a 10 g Ø10 × 30 mm slender can in a near-equatorial orbit, 400–550 km, solar maximum (2024) and minimum (2019), station keeping and free fall; cross-checked against NASA GMAT.
 - One mission model (`model/simple_model.py`) coupling the PIC laws to the orbit data row by row.
 - One qualitative bench test of a negative-cathode emitter.
@@ -133,7 +133,7 @@ The PIC runs measure κ = 0.8063 (per anchor 0.797–0.816). This is a **launch-
 
 - The beam is born 2 cells (0.3 mm) above the cathode because a launch on the embedded-boundary face would put macroparticles in the covered cut cell, where WarpX scrapes them.
 - A vacuum Laplace solve puts that plane 19.0 % of V above the cathode.
-- The deficit (V − φ) − KE is a fixed fraction of V (17.4–18.1 % at I/I_CL = 1.46), independent of φ, density and B. At higher loading it shrinks (16.5 / 14.6 / 11.6 % in the U-curve runs), the opposite of a space-charge depression.
+- The deficit (V − φ) − KE is a fixed fraction of V (17.4–18.1 % at I/I_CL = 1.46), independent of φ, density and B. At higher loading it shrinks (16.5 / 14.6 / 11.6 % in the removed fixed-thrust runs, commit `624317e`), the opposite of a space-charge depression.
 - `future_work/launch_deficit_check.py` reads the potential at the launch plane from each run's own last field dump: the skipped potential accounts for 93–99 % of the deficit in all 13 runs with saved fields (100–500 V, φ 4–49 V, n₀/3, B 0–300 µT, both grids); residual +0.5 to +3.2 V in the device's favour. A cathode launch would give KE = (1.00–1.01) e(V − φ).
 - It also explains most of the grid-convergence shift: at 0.10 mm cells the launch is 0.2 mm up, skipping 26.1 V instead of 37.3 V.
 
@@ -335,7 +335,7 @@ Lengthening the body 3.48× in skin dropped the float 3.9× and raised thrust 4�
 
 **Numerical convergence (200 V anchor only).** ppc 16 → 32: ≤ 0.05 % (closed). dx 0.15 → 0.10 mm: F +4.0 %, KE +7.4 %, φ −1.8 %; mostly the launch artifact (offset 0.3 → 0.2 mm); with the skipped potential added back KE agrees to ~1 %. Conservative in sign. No seed or domain repeat.
 
-**Fixed-thrust U-curve (future work, `future_work/ucurve_pic_stages/`, pre-registered 2026-08-07).** Fixed 13.65 nN demand on the squat can at lower voltages, i.e. far above the emission ceiling (2.7× / 5.6× / 10.1× over 1.46 I_CL):
+**Fixed-thrust U-curve (pre-registered 2026-08-07; removed from the tree on 2026-12-12, in git history at commit `624317e`, `future_work/ucurve_pic_stages/`).** Fixed 13.65 nN demand on the squat can at lower voltages, i.e. far above the emission ceiling (2.7× / 5.6× / 10.1× over 1.46 I_CL):
 
 | V | I/I_CL | escape | delivered F (nN) | P/F (mW/nN) |
 |---|---|---|---|---|
@@ -629,7 +629,7 @@ These are this file's suggestions for where a reviewer should push. They are not
 | `pic_sims/collection_model/` | settled closed-cylinder collection deck + 6 parameter-only studies (ion-mass equivalence and five bias curves) |
 | `orbit_sims/` | TudatPy station keeping and free fall; `validation_cases/<geometry>/<case>/`; `gmat_crosscheck/` |
 | `model/simple_model.py` | the mission model (plasma-aware collection, 1.5 mm gun, 500 V schedule); results in `model/results/` |
-| `future_work/` | U-curve stages, cathode-launch confirmation, optimization levers, 3D far-field design note, 1U plan, winged-can geometry and mission-analysis notes |
+| `future_work/` | cathode-launch confirmation, optimization levers, 3D far-field design note, 1U plan, winged-can geometry and mission-analysis notes |
 | `lab_experiments/electron_gun/` | bench test |
 | `SETUP.md` | environments, WarpX build flags, stage costs, GPU memory tuning |
 

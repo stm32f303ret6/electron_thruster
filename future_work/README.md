@@ -33,7 +33,7 @@ Demoted from the main narrative accordingly:
 - the adaptive-controller design
 - geometry-specific escape-vs-perveance fits
 
-The U-curve stays as geometry-specific supporting evidence only (below). The
+The U-curve runs were geometry-specific supporting evidence only (below). The
 full decision memo (`CONCEPT_FEASIBILITY_SCOPE.md`) is preserved in git
 history.
 
@@ -80,12 +80,11 @@ folder's work resumes.
 
 ## The U-curve throttle measurements
 
-The fixed-thrust throttle slice ([`UCURVE_PLAN.md`](UCURVE_PLAN.md))
-measured power at a fixed 13.65 nN demand across four voltages. The PIC
-simulation stages live here under
-[`ucurve_pic_stages/`](ucurve_pic_stages/) (formerly capstone stages 5–7)
-as geometry-specific supporting evidence, with their reference results and
-pre-registration intact.
+The fixed-thrust throttle slice measured power at a fixed 13.65 nN demand
+across four voltages, on the 4.7 mm gap gun. The three PIC stages and their
+plan were removed on 2026-12-12 because nothing current depends on them; the
+code, pre-registration and reference results are in git history at commit
+`624317e` (`future_work/ucurve_pic_stages/`, `future_work/UCURVE_PLAN.md`).
 
 | V | escape | delivered F (nN) | P/F (mW/nN) |
 |---:|---:|---:|---:|
@@ -119,10 +118,10 @@ than to a universal electron-gun limit.
    stages were solved from the calibrated laws at fixed demand by
    `ucurve_targeting.py`, removed on 2026-12-05 with the model it imported
    (git history up to `26cf792`); the targets are recorded in
-   [`UCURVE_PLAN.md`](UCURVE_PLAN.md).
+   `UCURVE_PLAN.md` at commit `624317e`.
 4. The U-curve as a control surface. A tax-aware servo needs the
    escape-vs-perveance surface those three points bracket
-   (results in the amendment of [`UCURVE_PLAN.md`](UCURVE_PLAN.md)).
+   (table above).
 5. Magnetized axis. Tier M1 (field-aligned Bz, executed 2026-08-10) closed
    the near-field half: null at 1× LEO, an ~11 % thrust tax through the
    float at 10× (`../pic_sims/characterization/magnetized_1x/`,
@@ -182,8 +181,7 @@ condition, not a global control law. The portable principle it supports:
    current balance; unreachable thrust target → an explicit infeasible state
    and duty-cycling, never more current.
 5. The untaxed closed form `V_opt = ((2α+1)/α)·φ ≈ 3.1φ` is a hard lower
-   bound only. The measured valley sits at V/φ ≈ 5.9 (`UCURVE_PLAN.md`
-   amendment).
+   bound only. The measured valley sits at V/φ ≈ 5.9.
 6. A field-emitter array improves the plant (emitting area, no heater, fast
    electronic current control, separable extraction/acceleration/
    collimation) but does not remove the collection/charging trade, and

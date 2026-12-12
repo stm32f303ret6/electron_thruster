@@ -219,9 +219,9 @@ Because the full gun-in-can runs settle thrust on the electron clock while stopp
 - `collection.can_15x90_curve` (parameter-only): `Ø15 × 90 mm`, `+4.4 / +14 / +40 V` at `25 mₑ` — `0.5074 / 0.9831 / 1.8053 mA`, $\alpha = 0.5809$, $\beta A = 40.64\ \mathrm{cm}^2$, residuals $\le 0.06\,\%$.
 - `collection.can_20x120_curve` (parameter-only): `Ø20 × 120 mm`, `+4.4 / +14 / +40 V` at `25 mₑ` — `0.7382 / 1.4010 / 2.4874 mA`, $\alpha = 0.5562$, $\beta A = 64.93\ \mathrm{cm}^2$, residuals $\le 0.45\,\%$.
 
-### Fixed-thrust throttle stages (moved to `future_work/`)
+### Fixed-thrust throttle stages (removed 2026-12-12)
 
-Three gated runs (fixed 13.65 nN demand at 125 / 92.4 / 78 V) measured the geometry-specific cost of off-design low-voltage operation inside the can (escape collapses from 93.8 → 80.0 → 57.4 %). They remain in `future_work/ucurve_pic_stages/` with pre-registration and reference results intact.
+Three gated runs (fixed 13.65 nN demand at 125 / 92.4 / 78 V) measured the geometry-specific cost of off-design low-voltage operation inside the can (escape collapses from 93.8 → 80.0 → 57.4 %). They ran on the 4.7 mm gap gun and nothing current depends on them; pre-registration, code and reference results are in git history at commit `624317e` (`future_work/ucurve_pic_stages/`).
 
 
 ## Cross-stage checks (all green in the suite verdict)

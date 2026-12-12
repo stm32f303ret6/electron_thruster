@@ -136,8 +136,8 @@ potential is whatever makes that balance close.
   | 0.5 (square root) | OML-cylinder / thin-sheath square-root theory | ~90 V — a 30 % float tax on the 300 V drive, approaching the 100 V choke |
 
   The 300 V run discriminates. The fixed-thrust throttle stages
-  (`future_work/UCURVE_PLAN.md`, resolved 2026-08-08; stages now under
-  `future_work/ucurve_pic_stages/`)
+  (resolved 2026-08-08; removed on 2026-12-12, in git history at commit
+  `624317e`, `future_work/ucurve_pic_stages/`)
   extended the measured (I_esc, φ) price list to a second slice: all six
   committed equilibria fit `(1+χ)^α` with α_all = 0.922 and residuals
   ≤ 9.3 % (fit by the earlier `mission_model.py --calibrate`). One caveat
@@ -244,15 +244,14 @@ low-voltage optics diverge the plume against the aperture, the 0.81 energy
 fraction, emission-type overheads. The interception is a can phenomenon,
 not generic gun optics: `emitter.voltage_bracket` C ran the same 92.4 V
 command in the isolated-gun geometry and transmitted 0.9999. The full
-fixed-thrust slice (pre-registration, three gated stages, and the
-controller design built on it) lives in `future_work/` (`UCURVE_PLAN.md`,
-`ucurve_pic_stages/`, and the controller distillation in
-`future_work/README.md`).
+fixed-thrust slice (pre-registration and three gated stages) is in git
+history at commit `624317e` (`future_work/UCURVE_PLAN.md`,
+`future_work/ucurve_pic_stages/`); the controller design built on it is
+distilled in `future_work/README.md`.
 
 Two slices of the (V, I) plane, not to be confused:
 
-1. Fixed thrust, varying V (the `future_work/ucurve_pic_stages/`
-   stages): perveance I/I_CL explodes at low V. This is where the
+1. Fixed thrust, varying V (the removed throttle stages above): perveance I/I_CL explodes at low V. This is where the
    geometry-specific taxes live.
 2. Fixed I/I_CL = 1.46, varying V (this repo's frontier stages): the
    perveance-preserving path. Beam optics stay self-similar, escape should

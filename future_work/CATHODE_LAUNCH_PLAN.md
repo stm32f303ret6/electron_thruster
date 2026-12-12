@@ -32,7 +32,7 @@ by gun physics.
    | runs | I/I_CL | ΔV / V |
    |---|---|---|
    | anchor, 100 / 300 / 350 V, slender (200, 350 V), thin plasma, Bz 1× and 10× | 1.46 | 0.174–0.181 |
-   | U-curve valley / left arm / floor (125 / 92.4 / 78 V) | 4.0 / 8.2 / 14.7 | 0.165 / 0.146 / 0.116 |
+   | fixed-thrust runs at 125 / 92.4 / 78 V (removed, commit `624317e`) | 4.0 / 8.2 / 14.7 | 0.165 / 0.146 / 0.116 |
 
    At the frontier loading the deficit is 35.5 V at 200 V whether φ is 4.4 V
    or 48.6 V (Bz 10×, where KE/(V − φ) drops to 0.77). The ~1 % of V between

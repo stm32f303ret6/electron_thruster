@@ -18,7 +18,7 @@ Reference point (200 V anchor, 13.65 nN): ideal bound 57 mW, measured
 | 2 | energy fraction κ = 0.81 (launch artifact) | ~10 % | ~10 % | correction, not a lever — matched A/B | 2 runs (`CATHODE_LAUNCH_PLAN.md`) | medium |
 | 3 | float tax V/(V−φ) = 1.06–1.14 | 6–14 % | 6–14 % | already measured (slender run) | 0 (done) | design trade, no new runs |
 | 4 | plume divergence c_F = 0.97·c_ideal | ~3 % | ~3 % | **no — below the noise band** | — | lowest as power lever |
-| 5 | off-design escape (low-V interception) | 1.5–2× off-optimum only | avoids, not recovers | yes | baseline exists (`ucurve_pic_stages/`) | folded into #1/#2 |
+| 5 | off-design escape (low-V interception) | 1.5–2× off-optimum only | avoids, not recovers | yes | baseline exists (commit `624317e`) | folded into #1/#2 |
 
 ## 1. Emission ceiling: the conclusion-moving lever
 
@@ -50,7 +50,7 @@ Reference point (200 V anchor, 13.65 nN): ideal bound 57 mW, measured
    cathode; electrons miss that part of the drop and exit with 81 % of
    `e(V−φ)`. The deficit is 17–18 % of V in every committed run at
    I/I_CL = 1.46, independent of φ, density and field, and it shrinks at
-   higher loading (11.6 % in the U-curve floor run), the opposite of a
+   higher loading (11.6 % at 10× over the ceiling), the opposite of a
    space-charge depression. Thrust ∝ √KE, so the power tax is `1/√κ ≈ 1.10`.
 2. Optimization. None needed at the gun: a real cathode emits at cathode
    potential and gives κ ≈ 1. The ~10 % power (~13 % in the mission model)
@@ -85,11 +85,11 @@ Reference point (200 V anchor, 13.65 nN): ideal bound 57 mW, measured
 
 1. Mechanism. At low V / high perveance the beam self-scrapes inside the can
    (escape 93.8/80.0/57.4 % at 125/92.4/78 V, the
-   [`ucurve_pic_stages/`](ucurve_pic_stages/) baseline). Off-optimum
+   fixed-thrust runs in git history at commit `624317e`). Off-optimum
    operation costs 1.5–2× the bound.
 2. Optimization. The throttle principle already avoids these points (they
    all command 2.7–10× over the emission ceiling). Raising the ceiling (#1)
-   and improving optics (#2, #4) widen the safe envelope; the moved stages
+   and improving optics (#2, #4) widen the safe envelope; those runs
    are the before-data any such claim gets compared against.
 
 ## Campaign rules (all levers)
