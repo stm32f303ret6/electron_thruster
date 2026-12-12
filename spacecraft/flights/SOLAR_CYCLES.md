@@ -65,7 +65,7 @@ The flight depends on beam power only, so these are the thresholds found earlier
 1. **Orbits** (`scripts/solar_cycle_runs.py`): TudatPy, near-equatorial (0.5°), NRLMSISE-00 with the
    observed F10.7 and Ap, IRI-2020 plasma, every year at 400, 450 and 500 km.
 2. **Collection** (`scripts/can_10x90_power.py`): the settled RZ curve of the can, times the wing gain
-   measured in 3D ([`winged_can_3d`](../winged_can_3d/README.md)): 1.61× at 14 V, exponent 0.565 up to 40 V.
+   measured in 3D ([`wings_3d`](../collection/wings_3d/README.md)): 1.61× at 14 V, exponent 0.565 up to 40 V.
 3. **Supply:** 60 cm² of cells × 136.1 mW/cm² × 30 % × 0.305 (orbit-average sun factor) × 90 % packing,
    minus 20 mW for the electronics, ideal converter = 652 mW of beam power, orbit average. Converter losses are
    out of scope (2026-12-10); the earlier 80 % converter gave 522 mW.
@@ -92,12 +92,12 @@ copy of the file. Smaller bursts (2001, 2003, 2006, 2024) stay in and add about 
 
 ```bash
 # tudat-sk environment, from the repository root
-python future_work/mission_analysis/scripts/solar_cycle_runs.py {1986..2018} {2020..2023} 2025
-python future_work/mission_analysis/scripts/can_10x90_life.py history 1986 brake 0.30 flat bare out.csv
+python spacecraft/flights/scripts/solar_cycle_runs.py {1986..2018} {2020..2023} 2025
+python spacecraft/flights/scripts/can_10x90_life.py history 1986 brake 0.30 flat bare out.csv
 #   start year; brake | coast | off | altitude to hold; cell efficiency; flat | rolling; bare | insulated | "no wings"
 python paper/figs/make_solar_cycle.py
 ```
 
-It also needs the 2019 and 2024 station-keeping runs of `orbit_sims/validation_cases/` (`can_10x90_winged`
-at 450 km, `slender_can` at 400–500 km). Tracks, one point every 3 days:
+It also needs the 2019 and 2024 station-keeping runs of `can_10x90_winged` at 450 km
+(`spacecraft/orbit_cases/`) and `slender_can` at 400–500 km (`concept/orbit_cases/`). Tracks, one point every 3 days:
 [`reference_results/solar_cycles/`](reference_results/solar_cycles/).

@@ -87,7 +87,7 @@ The holes are 4 mm wide, so a pair fits the Ø20 cap. One HV supply can feed all
 
 ```bash
 # tudat-sk environment, from the repository root; needs the orbit runs listed in SOLAR_CYCLES.md
-python future_work/mission_analysis/scripts/can_20x120_attitude.py torque            # 30 s
-python future_work/mission_analysis/scripts/can_20x120_attitude.py deorbit 2024      # or 2019, 2008
-python future_work/mission_analysis/scripts/can_20x120_attitude.py passive 1986 2020
+python spacecraft/flights/scripts/can_20x120_attitude.py torque            # 30 s
+python spacecraft/flights/scripts/can_20x120_attitude.py deorbit 2024      # or 2019, 2008
+python spacecraft/flights/scripts/can_20x120_attitude.py passive 1986 2020
 ```

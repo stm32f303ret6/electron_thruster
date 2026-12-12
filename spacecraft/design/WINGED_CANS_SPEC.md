@@ -1,6 +1,6 @@
 # Winged Cylindrical Small-Satellite Sizing Spec (`—o—` Mid-Wing Family)
 
-Geometry, mass, and power specification for the two edge-on mid-wing (`—o—`) cylindrical spacecraft evaluated across `pic_sims/collection_model/` and `orbit_sims/validation_cases/`. `can_15x90_winged` and `can_20x120_winged` were removed on 2026-12-06 (their spec is in git history up to commit `b864664`); `can_10x90_winged` was added the same day.
+Geometry, mass, and power specification for the two edge-on mid-wing (`—o—`) cylindrical spacecraft evaluated across `concept/pic_sims/collection_model/` and `spacecraft/orbit_cases/`. `can_15x90_winged` and `can_20x120_winged` were removed on 2026-12-06 (their spec is in git history up to commit `b864664`); `can_10x90_winged` was added the same day.
 
 ---
 
@@ -20,7 +20,7 @@ Front view (ram flow enters page, +z):         Top view (+z flow / thrust aft):
 
 - **Mid-wing symmetry (`—o—`):** two equal flat solar wings extend along `±x` from the metal bundle's vertical centerline (`y = 0`), eliminating the aerodynamic pitch-up torque of an asymmetric `T` and enabling passive weathervane stability when mounted slightly aft of center of mass.
 - **No aft overhang:** wing chord `L_p ≤ L` terminates forward of or flush with the aft thruster cap so the wing does not physically obstruct the escaping electron plume.
-- **Insulated wings, bare metal bundle:** solar panels are electrically isolated from the closed conducting metal cylinder (`ØD × L`), which encloses the electronics and serves as the sole ambient electron collector. The solar-cycle flight ([`SOLAR_CYCLES.md`](SOLAR_CYCLES.md)) uses a variant with bare-metal wing backs at body potential, which collect too.
+- **Insulated wings, bare metal bundle:** solar panels are electrically isolated from the closed conducting metal cylinder (`ØD × L`), which encloses the electronics and serves as the sole ambient electron collector. The solar-cycle flight ([`SOLAR_CYCLES.md`](../flights/SOLAR_CYCLES.md)) uses a variant with bare-metal wing backs at body potential, which collect too.
 - **Edge-on aerodynamic model (`orbit_sims/spacecraft.py`):**
   - `A_ram = π r² + W_exp · t_p` (cylinder end cap + wing leading edge, broadside `C_d = 2.2`).
   - `A_parallel = 2 π r L + 2 W_exp · L_p` (cylinder lateral skin + both flat faces of the exposed wings; outer wingtip edges `+2 t_p L_p` exactly cancel the `-2 t_p L_p` wing-root seam on the cylinder, paying grazing shear `C_d,side ≈ 0.068`).

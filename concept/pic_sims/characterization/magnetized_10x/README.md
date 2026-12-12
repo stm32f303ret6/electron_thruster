@@ -4,7 +4,7 @@ Same system as the anchor with the axial field overdriven to 10× flight
 strength, Bz = 300 µT. Tier M1b of the magnetized axis, pre-registered
 2026-08-08 before the run (plan section below). The shared pre-run
 `MAGNETIZED_PLAN.md` is preserved in git history; its never-run tier-M2
-design moved to `../../../future_work/M2_TRANSVERSE_B.md`.
+design moved to `../../../../future_work/M2_TRANSVERSE_B.md`.
 
 [![dashboard](viz/20260810T131955Z_0b81e70a_dashboard.gif)](viz/20260810T131955Z_0b81e70a_dashboard.mp4)
 
@@ -109,7 +109,7 @@ other.
 ## Cost
 
 ~6.4 GPU-h. 159k steps, dt ≈ 5.0 ps, 200 × 440 grid. CUDA build required
-(`../../../SETUP.md`).
+(`../../../../SETUP.md`).
 
 ## Commands
 

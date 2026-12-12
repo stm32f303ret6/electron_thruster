@@ -4,7 +4,7 @@ Single test electrons on the exact grid (64 × 64 × 72 at 1.0 mm) and time
 step (36.7 ps) of `../2_transverse_thruster/`, pushed by the same Boris /
 electrostatic machinery with the same applied-field mechanism, against closed
 forms. Each gate is a numerics claim the measurement rides on. The design
-note for tier M2 (`../../../../future_work/M2_TRANSVERSE_B.md`) asked for exactly
+note for tier M2 (`../../../../../future_work/M2_TRANSVERSE_B.md`) asked for exactly
 this before any measurement run: "single-particle gyro-orbit vs exact r_g and
 T_ce on the coarse grid; E×B drift vs analytic". Pre-registered 2026-09-01.
 

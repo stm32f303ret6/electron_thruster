@@ -65,7 +65,7 @@ Every candidate below was evaluated against primary literature and simulated on 
 
 ### 3.1 Critical Discovery #1 — Magnetic Orientation Hazard of Horizontal Equatorial Wings, and Two Zero/Low-Drag Fixes (Track B)
 
-**The Blind Spot in Current 3D Modeling.** The repository's exploratory 3D script ([`future_work/winged_can_3d/wing_collection.py`](../future_work/winged_can_3d/wing_collection.py)) is electrostatic ($B = 0$). However, on the nominal near-equatorial orbit (`0.5°`), $\mathbf{B}_0 \approx 30\ \mu\mathrm{T}$ points **Northward—parallel to the wingspan ($\pm x$) and grazing the flat wing faces ($\hat{\mathbf{n}} \perp \mathbf{B}_0$)**.
+**The Blind Spot in Current 3D Modeling.** The repository's exploratory 3D script ([`spacecraft/collection/wings_3d/wing_collection.py`](../spacecraft/collection/wings_3d/wing_collection.py)) is electrostatic ($B = 0$). However, on the nominal near-equatorial orbit (`0.5°`), $\mathbf{B}_0 \approx 30\ \mu\mathrm{T}$ points **Northward—parallel to the wingspan ($\pm x$) and grazing the flat wing faces ($\hat{\mathbf{n}} \perp \mathbf{B}_0$)**.
 
 - For the $10\ \mathrm{mm}$ cylinder ($R = 5\ \mathrm{mm}$), $R / r_{ge} = 5 / 26.8 = 0.19 \ll 1$: the cylinder is unmagnetized, which is why the compact-can 3D magnetized check (`magnetized_transverse`) saw only $\Delta\varphi = +2.6\ \mathrm{V}$.
 - For the **$60\ \mathrm{cm}^2$ wings** ($76.7\ \mathrm{mm}$ tip-to-tip span, equivalent disk radius $R_d = 43.7\ \mathrm{mm}$), **$\beta \equiv R_d / r_{ge} = 1.63 > 1$** ($R_d / r_{ge} \approx 1.0\text{–}2.1$ across LEO $T_e$, up to $3.5$ in polar $50\ \mu\mathrm{T}$ fields)!
@@ -84,7 +84,7 @@ Every candidate below was evaluated against primary literature and simulated on 
      - **Triple bonus:** (i) sits clear of any sunward dielectric wing coverglass; (ii) provides passive **yaw weathervane stability** (matching horizontal wings' pitch stability); (iii) extends **nadir**, giving favorable prograde Lorentz force sign instead of zenith retrograde drag!
 2. **Idea A2 — Moderate Roll Cant (`20°–30°`) of Conductive Wings (ZERO Added Drag, ZERO Added Mass):**
    - Rolling the flat conductive wings by $20^\circ\text{–}30^\circ$ about the velocity axis ($+z$) keeps them 100% edge-on to ram flow while projecting $A_{\perp,\mathbf{B}} = 60\sin\theta = 20.5\text{–}30.0\ \mathrm{cm}^2$ unobstructed to both $\pm\mathbf{B}_0$ flux tubes ($I_{\mathrm{PM}}(14\mathrm{V}) = 2.05\text{–}2.49\ \mathrm{mA}$), at only a $6\text{–}13\%$ cosine reduction in equatorial zenith sun ($\cos 20^\circ = 0.940$; and *avoid* symmetric V-dihedral `\/` where the two inner faces magnetically shadow each other along $\mathbf{B}_0$!).
-3. **Idea A3 — Vertical Fin in Dawn–Dusk SSO (Already Flagged in `mission_analysis/README.md`):**
+3. **Idea A3 — Vertical Fin in Dawn–Dusk SSO (Already Flagged in `spacecraft/flights/README.md`):**
    - Yields $2.96\times$ solar supply (`1575 mW` vs `522 mW`) and naturally intercepts horizontal $\mathbf{B}_0$ components over low/mid latitudes (though polar $\mathbf{B}_0$ becomes vertical and polar nightside $n_e$ is thinner, requiring orbit-specific 3D magnetized modeling).
 
 ---
@@ -195,13 +195,13 @@ Primary-source analysis rules out six tempting but physically flawed concepts fo
 
 Ordered by information gain per GPU-hour and direct ability to flip the `can_10x90_winged` 450 km solar-max mission verdict from **FAIL (`769 mW`)** to **PASS (`< 425–545 mW`)**:
 
-1. **Immediate PIC Priority #1 — Add $B_x = 30\ \mu\mathrm{T}$ (along wingspan) to [`future_work/winged_can_3d/wing_collection.py`](../future_work/winged_can_3d/wing_collection.py) and Run a 4-Way Matched Cohort at $+7\ \mathrm{V}$ and $+14\ \mathrm{V}$:**
+1. **Immediate PIC Priority #1 — Add $B_x = 30\ \mu\mathrm{T}$ (along wingspan) to [`spacecraft/collection/wings_3d/wing_collection.py`](../spacecraft/collection/wings_3d/wing_collection.py) and Run a 4-Way Matched Cohort at $+7\ \mathrm{V}$ and $+14\ \mathrm{V}$:**
    - **Arm 0 (Control):** `can` + `insulated` horizontal wings ($B_x = 0$ vs. $B_x = 30\ \mu\mathrm{T}$) — directly measures both negative-dielectric shadowing and magnetic suppression.
    - **Arm 1 (Zero-Drag Conductive Horizontal Wings):** `bare` backsheet + conductive front (representing hybrid 15 nm ITO / Au micro-grid) at $B_x = 0$ vs. **$B_x = 30\ \mu\mathrm{T}$** — directly tests Track B's prediction that parallel-to-$\mathbf{B}_0$ horizontal wings lose $2\text{–}4\times$ collection when $B_x$ turns on!
    - **Arm 2 (Zero-Drag $25^\circ\text{–}30^\circ$ Rolled Conductive Wings at $B_x = 30\ \mu\mathrm{T}$):** Tests whether rolling the existing wings breaks magnetic insulation with zero added drag.
    - **Arm 3 (Horizontal Solar Wings + `20 × 90 × 0.1 mm` Ventral Nadir Bare Fin at $B_x = 30\ \mu\mathrm{T}$):** Directly measures flux-tube-perpendicular fin collection against the `+19.9 %` drag penalty (pre-registered prediction: $> 0.8\ \mathrm{mA}$ at $+7\ \mathrm{V}$, clearing the $3.32\times$ breakeven easily).
    - *Numerical check:* Use realistic wing thickness/rim exclusion, and add a follow-up check in **450 km nightside plasma** ($n_e = 5.9\times 10^{11}\ \mathrm{m}^{-3}$, $\lambda_D = 3.1\ \mathrm{mm}$) and **mesothermal O⁺ ram flow** (at true ion Mach number $M_i \approx 7$, not reduced-mass drift!).
-2. **Immediate Model Priority #2 — Add Exact Marginal-Cost ($\partial P / \partial T = \lambda$) Orbit Scheduling & Surface-$\sigma_t$ Sensitivity to [`model/simple_model.py`](../model/simple_model.py) / [`can_10x90_power.py`](../future_work/mission_analysis/scripts/can_10x90_power.py):**
+2. **Immediate Model Priority #2 — Add Exact Marginal-Cost ($\partial P / \partial T = \lambda$) Orbit Scheduling & Surface-$\sigma_t$ Sensitivity to [`model/simple_model.py`](../model/simple_model.py) / [`can_10x90_power.py`](../spacecraft/flights/scripts/can_10x90_power.py):**
    - Incorporate realistic smooth-surface $\sigma_t = 0.75$ (mirror-smooth TiN/CMG vs. $0.90$ rough baseline) and exact per-orbit marginal-power scheduling with a finite battery model (showing both the $\varphi_{99}$ collapse and eclipse battery savings).
 3. **Medium-Term Hardware / System Priority #3 — Couple Higher-Current CNT FEA Emitter ($4\times K_{\mathrm{EMIT}}$) with Nadir Edge-On Tape Hybrid Architecture:**
    - Benchmark TU Dresden-class compact CNT FEAs ($>2\ \mathrm{mA/W}$, Peiffer et al. 2025) including gate power in the system-power ledger, and evaluate a `1–2 m` nadir edge-on bare-tape hybrid (`38–43 %` Lorentz thrust share, $\varphi_{50} \approx 16\ \mathrm{V}$) including attitude/gravity-gradient stability.

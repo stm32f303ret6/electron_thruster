@@ -4,7 +4,7 @@ Parameter-only spoke off [`emitter.voltage_bracket`](../../ladder/electron_gun/3
 
 ## Why
 
-The capstone launches its beam 2 cells (0.3 mm) above the cathode, where the potential is already ~19 % of V up. That launch skips exhaust energy (κ = 0.81; the energy bookkeeping in [`CATHODE_LAUNCH_PLAN.md`](../../../future_work/CATHODE_LAUNCH_PLAN.md) shows it accounts for the whole deficit), and it also softens the near-cathode space-charge limit, because the beam starts with energy in hand. A real cathode emits from rest. The κ ≈ 1 correction (+11 % thrust at the same current) therefore holds only if the gun can still draw its commanded current from rest. This spoke tests that.
+The capstone launches its beam 2 cells (0.3 mm) above the cathode, where the potential is already ~19 % of V up. That launch skips exhaust energy (κ = 0.81; the energy bookkeeping in [`CATHODE_LAUNCH_PLAN.md`](../../../CATHODE_LAUNCH_PLAN.md) shows it accounts for the whole deficit), and it also softens the near-cathode space-charge limit, because the beam starts with energy in hand. A real cathode emits from rest. The κ ≈ 1 correction (+11 % thrust at the same current) therefore holds only if the gun can still draw its commanded current from rest. This spoke tests that.
 
 ## Setup (parameter deltas from `emitter.voltage_bracket`)
 
@@ -29,7 +29,7 @@ The planar cathode is the conservative case: the capstone's 1.5 mm cathode disk 
 
 1. A and B: collector fraction ≥ 96 % and **cathode return ≤ 1 %**. The 2D Child–Langmuir limit for a circular emitting patch (Lau 2001, $J_{2D}/J_{1D} \approx 1 + D/4R = 3.35$ for D = 4.7 mm, R = 0.5 mm) sits about 2.3× above the 1.46× command. The parent stage already transmits 1.34× planar from rest in its 1.9 mm gap (Lau ≈ 1.95×) with zero cathode return.
 2. A and B give the same fractions (same perveance fraction), as in the parent's A/B bracket.
-3. C (2.92×, under the ~3.35× estimate) is the closest to the limit; either outcome measures the headroom for the emission-ceiling lever ([`OPTIMIZATION_LEVERS.md`](../../../future_work/OPTIMIZATION_LEVERS.md) #1).
+3. C (2.92×, under the ~3.35× estimate) is the closest to the limit; either outcome measures the headroom for the emission-ceiling lever ([`OPTIMIZATION_LEVERS.md`](../../../../future_work/OPTIMIZATION_LEVERS.md) #1).
 
 Gates: [`acceptance.yaml`](acceptance.yaml) (`characterization.gun_from_rest.v1`).
 

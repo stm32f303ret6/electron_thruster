@@ -4,7 +4,7 @@ This file is a self-contained briefing on the whole repository, written so that 
 
 Every number here is copied from a committed `README.md`, `REFERENCE.md`, `metrics.json` digest or generated results file. The source path is given next to each block. Where this file adds its own arithmetic or a reviewer's remark, it says so ("derived here", "reviewer note"). Where two repository documents disagree, the conflict is listed in [§14](#14-documentation-drift-and-inconsistencies-found-while-compiling-this-file) and not silently resolved.
 
-**Snapshot.** 2026-12-05, branch `re-architecture` at commit `26cf792`, which moves every mission number to `simple_model.py` with the 1.5 mm-gap gun, plus the removal of the earlier `mission_model.py` and the move of `simple_model.py` to `model/` (uncommitted at the time of writing); the previous commit `567b98e` added `pic_sims/characterization/gun_short_gap/` (run 2026-12-05) and `orbit_sims/gmat_crosscheck/` (run 2026-12-04). 161 commits since 2026-07-30. Author: Ricardo Sebastián Casimiro (ORCID 0009-0008-5188-1326). License MIT. Concept DOI 10.5281/zenodo.22115923 (v1.2: 10.5281/zenodo.22955751). Public repo: `github.com/stm32f303ret6/electron_thruster`.
+**Snapshot.** 2026-12-05, branch `re-architecture` at commit `26cf792`, which moves every mission number to `simple_model.py` with the 1.5 mm-gap gun, plus the removal of the earlier `mission_model.py` and the move of `simple_model.py` to `model/` (uncommitted at the time of writing); the previous commit `567b98e` added `concept/pic_sims/characterization/gun_short_gap/` (run 2026-12-05) and `orbit_sims/gmat_crosscheck/` (run 2026-12-04). 161 commits since 2026-07-30. Author: Ricardo Sebastián Casimiro (ORCID 0009-0008-5188-1326). License MIT. Concept DOI 10.5281/zenodo.22115923 (v1.2: 10.5281/zenodo.22955751). Public repo: `github.com/stm32f303ret6/electron_thruster`.
 
 ---
 
@@ -55,7 +55,7 @@ Every number here is copied from a committed `README.md`, `REFERENCE.md`, `metri
 | Settled return-current law for the slender body | $I = \beta A\,j_{th}(1+\chi)^\alpha$, α 0.704 → 0.773 as r/λ_D falls 2.54 → 1.60, βA ≈ 8.9–9.3 cm² | 3 plasma states × 3 biases, 23 µs settled, mass-independent to 0.48 % | strong inside χ 30–380, r/λ_D 1.6–2.54; extrapolated on 47–100 % of mission rows |
 | Flight-strength transverse geomagnetic field does not change the operating point | ΔF −0.75 %, Δφ +2.6 V, escape unchanged (settled 6 µs 3D) | 3D Cartesian PIC | strong; 10× field chokes |
 | A 10 g slender can holds 400–550 km near solar max on 15–236 mW and near solar min on 0.44–18 mW, within 3 m of altitude under a 500 V cap | `simple_model.py` (κ = 1, 1.5 mm gun) | model estimates on orbit data | estimate; collection extrapolated, mission gun vacuum-tested only, beam power only |
-| A 39 g can with solar wings stays in orbit through the observed solar activity of 1986–2025 (four maxima) on its own solar power, moving between 450 and 500 km; without thrust it re-enters in 2.3 yr | 652 mW supply (ideal converter); worst year (1989) needs 372 mW mean at 500 km | `future_work/mission_analysis/SOLAR_CYCLES.md`: one-step-per-orbit model on TudatPy/IRI data, wing collection from 3D PIC at 14 and 40 V | estimate; no magnetic field in the wing runs, collection extrapolated above 40 V, hardware life not modeled |
+| A 39 g can with solar wings stays in orbit through the observed solar activity of 1986–2025 (four maxima) on its own solar power, moving between 450 and 500 km; without thrust it re-enters in 2.3 yr | 652 mW supply (ideal converter); worst year (1989) needs 372 mW mean at 500 km | `spacecraft/flights/SOLAR_CYCLES.md`: one-step-per-orbit model on TudatPy/IRI data, wing collection from 3D PIC at 14 and 40 V | estimate; no magnetic field in the wing runs, collection extrapolated above 40 V, hardware life not modeled |
 | Feasibility depends on shape, not size; a 3U flown end-on has the slender can's shape ratio | face-on 1U ~1.6–3.6 W at 500–550 km near solar max (slender-can power × 104 drag area) | area algebra; no model run | first-order estimate across a sheath-regime boundary |
 
 ---
@@ -84,7 +84,7 @@ Energy asymmetry. Beam electrons carry 77–376 eV; the float is 4–49 V in the
 
 The per-step ledger separates $F_{beam}$ (momentum flux of escaped beam electrons) from $F_{net}$ (momentum deposited by everything landing on the craft). Measured $\lvert F_{net}\rvert/F_{beam}$: 0.0035 at the 200 V anchor, 0.0098 at 300 V, 0.011 at 350 V, 0.00044 at 500 V slender, at most 0.029 (thin plasma) and 0.048 (3D, 10× field). The README gives a physics ceiling: at current balance collected electrons arrive with ~eφ, so even if all arrived from directly astern the cancellation could not exceed $\sqrt{\varphi/KE}$ (≈ 34–40 % at the anchor); isotropic arrival brings it to the measured percent level. A "full-return null fixture" (every beam electron returns, thrust must read ~0) is listed as a future falsification test of the momentum diagnostic (`future_work/README.md`).
 
-In the 3D transverse-field deck, momentum conservation is written for a control volume: the force on the craft is $-(\text{net momentum flux out}) + \sum q\,\mathbf{v}\times\mathbf{B}$ over particles in the box. The Lorentz term is the geomagnetic field pushing beam electrons, its reaction is on the source of B, and it grows with box size by construction; the craft only feels the emission recoil, impacts and its own sheath stress (`pic_sims/ladder/magnetized_3d/2_transverse_thruster/README.md`).
+In the 3D transverse-field deck, momentum conservation is written for a control volume: the force on the craft is $-(\text{net momentum flux out}) + \sum q\,\mathbf{v}\times\mathbf{B}$ over particles in the box. The Lorentz term is the geomagnetic field pushing beam electrons, its reaction is on the source of B, and it grows with box size by construction; the craft only feels the emission recoil, impacts and its own sheath stress (`concept/pic_sims/ladder/magnetized_3d/2_transverse_thruster/README.md`).
 
 ### 2.5 Simulated hardware
 
@@ -129,12 +129,12 @@ $$KE = \kappa\,e\,(V - \varphi)$$
 
 The body floats at +φ and the cathode rides at φ − V, so the beam gains $e(V-\varphi)$ while the supply pays $eV$: the float robs the beam.
 
-The PIC runs measure κ = 0.8063 (per anchor 0.797–0.816). This is a **launch-plane artifact**, not device physics (`future_work/CATHODE_LAUNCH_PLAN.md`):
+The PIC runs measure κ = 0.8063 (per anchor 0.797–0.816). This is a **launch-plane artifact**, not device physics (`concept/CATHODE_LAUNCH_PLAN.md`):
 
 - The beam is born 2 cells (0.3 mm) above the cathode because a launch on the embedded-boundary face would put macroparticles in the covered cut cell, where WarpX scrapes them.
 - A vacuum Laplace solve puts that plane 19.0 % of V above the cathode.
 - The deficit (V − φ) − KE is a fixed fraction of V (17.4–18.1 % at I/I_CL = 1.46), independent of φ, density and B. At higher loading it shrinks (16.5 / 14.6 / 11.6 % in the removed fixed-thrust runs, commit `624317e`), the opposite of a space-charge depression.
-- `future_work/launch_deficit_check.py` reads the potential at the launch plane from each run's own last field dump: the skipped potential accounts for 93–99 % of the deficit in all 13 runs with saved fields (100–500 V, φ 4–49 V, n₀/3, B 0–300 µT, both grids); residual +0.5 to +3.2 V in the device's favour. A cathode launch would give KE = (1.00–1.01) e(V − φ).
+- `concept/launch_deficit_check.py` reads the potential at the launch plane from each run's own last field dump: the skipped potential accounts for 93–99 % of the deficit in all 13 runs with saved fields (100–500 V, φ 4–49 V, n₀/3, B 0–300 µT, both grids); residual +0.5 to +3.2 V in the device's favour. A cathode launch would give KE = (1.00–1.01) e(V − φ).
 - It also explains most of the grid-convergence shift: at 0.10 mm cells the launch is 0.2 mm up, skipping 26.1 V instead of 37.3 V.
 
 Consequence at 200 V: +11 % thrust at the same current, η 0.73 → 0.90. Mission numbers always use κ = 1 (since 2026-11-30). The PIC tables in this file keep the measured κ ≈ 0.81.
@@ -216,7 +216,7 @@ WarpX 26.05 on AMReX, electrostatic, RZ (most stages) and Cartesian 3D (transver
 
 ### 4.2 The gun-in-can deck (`capstone.floating_body`)
 
-`pic_sims/ladder/capstone/2_chipsat_thruster/` (README, `config.yaml`):
+`concept/pic_sims/ladder/capstone/2_chipsat_thruster/` (README, `config.yaml`):
 
 - **Grid.** dx = dr = dz = 0.15 mm (13.1 cells per λ_De), squat 200 × 440 cells (rmax 30 mm, z margins 25 mm below, 35 mm above), slender 200 × 608. CFL-derived dt ≈ 5.0 ps at 200 V (3.25 ps at 500 V); 800 ns = 159 160 steps at 200 V, ~3 M macroparticles, ~6 GPU-h.
 - **Ambient plasma.** Maxwellian bulk fill at t = 0 plus one-sided Maxwellian flux injection from the three open faces every step (infinite-ionosphere boundary). ppc = 16 per species. Reduced ion mass 400 mₑ.
@@ -235,10 +235,10 @@ A closed EB cylinder at fixed positive bias (no gun, no aperture) in an open box
 
 Cartesian, 1.0 mm cells (λ_D/dx = 1.97), the squat body as a **solid** single-node EB, the gun not modeled: the escaped exhaust is prescribed on the lid at 0.342 mA and KE_lid = 164.5 eV (anchor exhaust 147.5 eV + anchor float 17.0 V), r < 1.5 mm, anchor thermal spread. Box ±32 mm first, then ±60 mm × [−60, 68] mm (120 × 120 × 128). Thrust ledger adds $F_{Lorentz} = \sum q\,\mathbf{v}\times\mathbf{B}$ over every in-box particle each step (GPU sum); $F_{thrust} = F_{beam} - F_{L,z}$. Up to 6 µs (163 440 steps, ~20 GPU-h per scenario).
 
-### 4.5 The evidence contract (`pic_sims/ARCHITECTURE.md`)
+### 4.5 The evidence contract (`concept/pic_sims/ARCHITECTURE.md`)
 
 - **Ladder rungs** are self-contained folders (`simulation.py`, `helpers.py`, `analyze.py`, `config.yaml`, `acceptance.yaml`, `tests/`, `reference_results/`). Physics duplication between rungs is deliberate so each rung reads alone.
-- **Characterization spokes** are parameter-only: they run the exact code of one rung (`code_stage`) with only `config.yaml` and `acceptance.yaml` changed. Private physics files are forbidden and checked by `run_ladder.py --check` and `pic_sims/tests/test_characterization.py`. New physics must go in `ladder/`.
+- **Characterization spokes** are parameter-only: they run the exact code of one rung (`code_stage`) with only `config.yaml` and `acceptance.yaml` changed. Private physics files are forbidden and checked by `run_ladder.py --check` and `concept/pic_sims/tests/test_characterization.py`. New physics must go in `ladder/`.
 - **Immutable runs.** Run id = UTC stamp + 8 hex of the SHA-256 of the canonical config. States NEW → RUNNING → COMPLETE | FAILED | INVALID; COMPLETE is written atomically and never overwritten. Manifests record config hash, git commit and dirty flag, versions, seed, artifact sizes; the simulation sources are copied into `sources_used/`. Analyses are immutable too (own id, `acceptance_used.yaml`, `metrics.json`, `verdict.json`).
 - **Gates.** PASS/FAIL/ERROR/SKIP; a stage passes only if every required gate passes; empty or non-finite evidence is ERROR, never PASS.
 - **Policy discipline.** Changing a tolerance needs a new `policy_id`; verdicts record policy id and hash; old verdicts are never reinterpreted; **a tolerance tuned after seeing a run makes that run calibration, not validation.** Evidence kinds are labeled (an OML upper bound is a sanity check, not an analytic validation).
@@ -250,7 +250,7 @@ Cartesian, 1.0 mm cells (λ_D/dx = 1.97), the squat body as a **solid** single-n
 
 ## 5. The verification ladder (11 stages)
 
-Source: `pic_sims/ladder/LADDER_SUMMARY.md`. All stages PASS under their policies. The DAG ends at `capstone.floating_body`, which requires `emitter.holed_anode`, `collector.biased_10v`, `collector.floating` and `capstone.two_node_laplace`.
+Source: `concept/pic_sims/ladder/LADDER_SUMMARY.md`. All stages PASS under their policies. The DAG ends at `capstone.floating_body`, which requires `emitter.holed_anode`, `collector.biased_10v`, `collector.floating` and `capstone.two_node_laplace`.
 
 ### Emitter branch (vacuum)
 
@@ -303,7 +303,7 @@ Collector fraction trend 0.992 ≥ 0.853 ≥ 0.809; sheath ordering 4.12 ≤ 6.8
 
 ## 6. Thruster characterization (parameter-only spokes)
 
-All execute `ladder/capstone/2_chipsat_thruster/{simulation,analyze}.py` verbatim. 800 ns unless stated. Sources: `pic_sims/characterization/README.md`, each spoke's README and `REFERENCE.md`, top-level README.
+All execute `ladder/capstone/2_chipsat_thruster/{simulation,analyze}.py` verbatim. 800 ns unless stated. Sources: `concept/pic_sims/characterization/README.md`, each spoke's README and `REFERENCE.md`, top-level README.
 
 | spoke (stage id) | parameter changed from 200 V squat anchor | φ (V) | F (nN) | escape | KE (eV) | P = VI (mW) | notes |
 |---|---|---|---|---|---|---|---|
@@ -366,7 +366,7 @@ Common limitation: vacuum deck transmits ~1.5 % more than the full can at the sa
 
 ## 8. The 3D transverse-B branch
 
-`pic_sims/ladder/magnetized_3d/2_transverse_thruster/README.md`. Pre-registered 2026-09-01.
+`concept/pic_sims/ladder/magnetized_3d/2_transverse_thruster/README.md`. Pre-registered 2026-09-01.
 
 **First cohort (800 ns, ±32 mm box, `joint_21e03d1d`)**: 22/24 gates; both failures in the 10× scenario.
 
@@ -397,7 +397,7 @@ Readings: the settled control closes on the 800 ns RZ anchor within 2 % on thrus
 
 ## 9. The settled current-collection model
 
-`pic_sims/collection_model/`. Why it exists: the gun-in-can runs settle thrust and escape on the electron clock (~100–200 ns) but stop at 800 ns on the 400 mₑ ion clock, so their floats are snapshots. A dedicated fixed-bias closed-cylinder deck ([§4.3](#43-the-settled-closed-cylinder-collection-deck-collectionfixed_bias_can)) isolates the return-current law. 25 mₑ, 23 µs, χ 30–380.
+`concept/pic_sims/collection_model/`. Why it exists: the gun-in-can runs settle thrust and escape on the electron clock (~100–200 ns) but stop at 800 ns on the 400 mₑ ion clock, so their floats are snapshots. A dedicated fixed-bias closed-cylinder deck ([§4.3](#43-the-settled-closed-cylinder-collection-deck-collectionfixed_bias_can)) isolates the return-current law. 25 mₑ, 23 µs, χ 30–380.
 
 ### 9.1 Results
 
@@ -417,7 +417,7 @@ Collection boost $I/I_{th}$ at +40 V: 49.9× (Ø10, anchor), 50.5× (day), 83.6�
 ### 9.2 What the curves show
 
 - **Plasma-state trend.** At fixed body, as r/λ_D falls 2.54 → 2.12 → 1.60, α rises 0.704 → 0.731 → 0.773 while βA drifts only +4.9 %. All three pairs fit α ∝ (r/λ_D)^−0.202 to < 0.3 %. The night currents sit +37 to +60 % above the fixed law the paper then used (P1, the earlier `mission_model.py`) and track the r/λ_D-similarity prediction (P2) within −2.5 to −7.7 %; by day +14 to +21 % above P1, within +0.9 / −3.0 / −0.7 % of P2. So that fixed law was **conservative**: implied night floats at the 200/350/500 V slender currents drop from 47.0 / 157.1 / 337.2 V (P1) to 25.6 / 76.9 / 154.4 V; day floats from 14.6 / 48.9 / 105.2 V to 11.8 / 38.1 / 79.8 V.
-- **Radius trend at fixed plasma.** α falls with radius as the sheath thins: 0.70 → 0.58 → 0.56 for r/λ_D 2.5 → 3.8 → 5.1. Including a future-work PocketQube-size Ø37.4 × 114 mm two-point fit (α 0.4994 at r/λ_D 9.51), $\alpha \approx 0.849\,(r/\lambda_D)^{-0.247}$ with mean β ≈ 0.813 (`future_work/mission_analysis/report/WINGED_CANS_REPORT.md`).
+- **Radius trend at fixed plasma.** α falls with radius as the sheath thins: 0.70 → 0.58 → 0.56 for r/λ_D 2.5 → 3.8 → 5.1. Including a future-work PocketQube-size Ø37.4 × 114 mm two-point fit (α 0.4994 at r/λ_D 9.51), $\alpha \approx 0.849\,(r/\lambda_D)^{-0.247}$ with mean β ≈ 0.813 (`spacecraft/flights/report/WINGED_CANS_REPORT.md`).
 - **Settled vs 800 ns floats.** At the slender beam currents 0.337 / 0.786 / 1.346 mA the settled anchor-row law gives 11.3 / 38.1 / 81.9 V against 4.4 / 14.0 / 33.7 V in the 800 ns gun runs.
 
 ### 9.3 Disclosed systematics (~±5 %)
@@ -470,7 +470,7 @@ Same initial state, epoch, Cd, S_ref and CSSI file; independent atmosphere plugi
 
 ### 10.4 Lower altitudes (future work)
 
-From `future_work/mission_analysis/README.md` (`low_altitude_drag.py`, the committed free-fall runs binned by altitude): below 400 km drag rises 2.5× (350 km), 6.9× (300 km), 21–30× (250 km). At the mission model's 30 V floor with zero float the gun costs at least √30/C = 1.6 mW/nN; holding below 400 km on a body-mounted supply has not been modeled. A dawn–dusk orbit has ~3× the solar power of the equatorial one but thinner plasma (`future_work/mission_analysis/README.md` §4–5).
+From `spacecraft/flights/README.md` (`low_altitude_drag.py`, the committed free-fall runs binned by altitude): below 400 km drag rises 2.5× (350 km), 6.9× (300 km), 21–30× (250 km). At the mission model's 30 V floor with zero float the gun costs at least √30/C = 1.6 mW/nN; holding below 400 km on a body-mounted supply has not been modeled. A dawn–dusk orbit has ~3× the solar power of the equatorial one but thinner plasma (`spacecraft/flights/README.md` §4–5).
 
 ---
 
@@ -517,7 +517,7 @@ The mission model covers the slender can only. The paper scales its powers by dr
 
 ### 11.3 Survival over solar cycles (`can_10x90_winged`)
 
-Source: `future_work/mission_analysis/SOLAR_CYCLES.md` (2026-12-07); also in the paper. Craft: Ø10 × 90 mm can, two edge-on solar wings (60 cm², 30 % cells, flat), bare-metal wing backs that collect electrons, 39 g, 652 mW of beam power after housekeeping (ideal converter). Flown one orbit at a time through January 1986 to August 2025: solar cycles 22–24 complete, plus the rise and maximum of cycle 25. Altitude rule: 500 km when the last 81 days of F10.7 average above 80, 450 km below 75.
+Source: `spacecraft/flights/SOLAR_CYCLES.md` (2026-12-07); also in the paper. Craft: Ø10 × 90 mm can, two edge-on solar wings (60 cm², 30 % cells, flat), bare-metal wing backs that collect electrons, 39 g, 652 mW of beam power after housekeeping (ideal converter). Flown one orbit at a time through January 1986 to August 2025: solar cycles 22–24 complete, plus the rise and maximum of cycle 25. Altitude rule: 500 km when the last 81 days of F10.7 average above 80, 450 km below 75.
 
 | flight from 450 km, January 1986 | outcome |
 |---|---|
@@ -527,7 +527,7 @@ Source: `future_work/mission_analysis/SOLAR_CYCLES.md` (2026-12-07); also in the
 
 Bare backs survive the 1989–92 maximum on 53 % of the power; insulated wings also survive all 39.6 years and tolerate ~28 % power loss. The wing runs have no magnetic field or plasma flow; emitter life, cell ageing and attitude control are not modeled. This uses `can_10x90_life.py` on top of the `simple_model.py` laws, the one mission result not produced by `simple_model.py` alone.
 
-**Bigger can (2026-12-08, not in the paper).** A Ø20 × 120 mm can with two 60 × 120 mm wings (77 g, 1594 mW) survives the same 39.6 years. 3D collection with bare backs: 2.17 / 3.76 / ~5.6 mA at 14 / 40 / 80 V. At 500 km in 2024 it cancels 136 nN with 0.80 W; without thrust it falls in 9 months. It survives losing 32 % of the power or 50 % of the collected current, and falls at 36 % and 60 %. 3D runs with plasma flow and the geomagnetic field (2026-12-10, `future_work/can_20x120_flow_b/`) give 1.73–1.78× the no-flow current at 14 and 40 V and 1.9× the 2D ion drag at 14 V; with these it stays in orbit through 1986–2025. Source: `future_work/mission_analysis/CAN_20x120.md`.
+**Bigger can (2026-12-08, not in the paper).** A Ø20 × 120 mm can with two 60 × 120 mm wings (77 g, 1594 mW) survives the same 39.6 years. 3D collection with bare backs: 2.17 / 3.76 / ~5.6 mA at 14 / 40 / 80 V. At 500 km in 2024 it cancels 136 nN with 0.80 W; without thrust it falls in 9 months. It survives losing 32 % of the power or 50 % of the collected current, and falls at 36 % and 60 %. 3D runs with plasma flow and the geomagnetic field (2026-12-10, `spacecraft/collection/wings_flow_field/`) give 1.73–1.78× the no-flow current at 14 and 40 V and 1.9× the 2D ion drag at 14 V; with these it stays in orbit through 1986–2025. Source: `spacecraft/flights/CAN_20x120.md`.
 
 ---
 
@@ -565,7 +565,7 @@ These are observations from comparing documents on 2026-12-05. None changes a PI
 1. **Resolved: README and paper mission numbers predated `simple_model.py`.** They quoted `mission_model.py` (20–110 mW at 450–550 km 2024; 0.7–23 mW 2019). README, paper, `SCALING_LAWS.md` and this file now quote `simple_model.py`, and `mission_model.py` has since been removed.
 2. **Resolved: the 400 km storm-ceiling statement was model-generation dependent.** Paper and README said storm peaks (119 nN) exceed the ~99 nN single-gun ceiling at 500 V and the orbit dips 303 m. With the current model 500 V delivers 152 nN on the median 400 km 2024 row and the scheduled dip is 3.0 m; both documents now say so.
 3. **Resolved: README headline counts and limitation #1 were stale.** README said a "5-stage" collection calibration and "only one plasma density measured for the settled collection curve"; the 450 km day and night curves (2026-12-01/02) make it 7 stages and three plasma states. It listed one gun-only spoke; there are three. README now says so and lists the day and night curves.
-4. **Resolved: `gun_short_gap` was uncommitted and not registered in `pic_sims/stages.py`.** Committed in `567b98e`, registered with registry tests, and used by `simple_model.py`. Its README's motivating row counts were also wrong (25–30 % ceiling rows in 2024, 22–23 % floor rows at 500–550 km in 2019; a recount gives 65–74 % and 74–85 %) and were corrected.
+4. **Resolved: `gun_short_gap` was uncommitted and not registered in `concept/pic_sims/stages.py`.** Committed in `567b98e`, registered with registry tests, and used by `simple_model.py`. Its README's motivating row counts were also wrong (25–30 % ceiling rows in 2024, 22–23 % floor rows at 500–550 km in 2019; a recount gives 65–74 % and 74–85 %) and were corrected.
 5. **Spacecraft mass.** `future_work/README.md` open item 4 says the mission body is "now the slender can at 3.1 g"; `orbit_sims` defaults, the free-fall runs, README and paper all use 10 g.
 6. **550 km 2024 free-fall lifetime.** README and paper quote 4.9 yr without the GMAT finding that it rests on Ap = 0 after 2025-08-14 (3.6 yr with Ap = 14).
 7. **Resolved: 3U power figures differed by document** (README and `SCALING_LAWS.md` §8c against the old `model/README.md`, and two 3U float estimates). All came from the earlier `mission_model.py` / `scale_analysis.py` and were removed with them; the README and `SCALING_LAWS.md` now give only the paper's area-scaled 1U estimate.
@@ -622,14 +622,16 @@ These are this file's suggestions for where a reviewer should push. They are not
 | `paper/main.tex`, `main.pdf` | concept paper (5 pages, mission numbers from `simple_model.py`); long version at commit `6af0807` |
 | `paper/SCALING_LAWS.md` | the physics scalings, pre-registration history, scale invariance |
 | `paper/NANONEWTON_THRUSTER_REVIEW.md` | flown sub-5 µN propulsion, verified against primary sources |
-| `pic_sims/ARCHITECTURE.md` | the stage contract and evidence rules |
-| `pic_sims/stages.py`, `run_ladder.py`, `ladder_contract.py`, `cross_stage.py` | registry, orchestration, immutable-run plumbing, cross-stage checks |
-| `pic_sims/ladder/` | 11 self-contained validation stages; `LADDER_SUMMARY.md`; `capstone/2_chipsat_thruster/VALIDATION_GAPS.md` |
-| `pic_sims/characterization/` | 14 parameter-only spokes: 11 thruster spokes (9 run) + 3 gun-only spokes |
-| `pic_sims/collection_model/` | settled closed-cylinder collection deck + 6 parameter-only studies (ion-mass equivalence and five bias curves) |
-| `orbit_sims/` | TudatPy station keeping and free fall; `validation_cases/<geometry>/<case>/`; `gmat_crosscheck/` |
+| `concept/pic_sims/ARCHITECTURE.md` | the stage contract and evidence rules |
+| `concept/pic_sims/stages.py`, `run_ladder.py`, `ladder_contract.py`, `cross_stage.py` | registry, orchestration, immutable-run plumbing, cross-stage checks |
+| `concept/pic_sims/ladder/` | 11 self-contained validation stages; `LADDER_SUMMARY.md`; `capstone/2_chipsat_thruster/VALIDATION_GAPS.md` |
+| `concept/pic_sims/characterization/` | 14 parameter-only spokes: 11 thruster spokes (9 run) + 3 gun-only spokes |
+| `concept/pic_sims/collection_model/` | settled closed-cylinder collection deck + 6 parameter-only studies (ion-mass equivalence and five bias curves) |
+| `orbit_sims/` | TudatPy station keeping and free fall, shared by `concept/` and `spacecraft/`; cases in `concept/orbit_cases/` and `spacecraft/orbit_cases/`; `gmat_crosscheck/` |
 | `model/simple_model.py` | the mission model (plasma-aware collection, 1.5 mm gun, 500 V schedule); results in `model/results/` |
-| `future_work/` | cathode-launch confirmation, optimization levers, 3D far-field design note, 1U plan, winged-can geometry and mission-analysis notes |
+| `concept/CATHODE_LAUNCH_PLAN.md` | cathode-launch confirmation (κ = 1) |
+| `spacecraft/` | the winged cans: geometry, 3D collection, ISS probe check, ion drag, 1986–2025 flights |
+| `future_work/` | optimization levers, 3D far-field design note, 1U and T-ChipSat plans |
 | `lab_experiments/electron_gun/` | bench test |
 | `SETUP.md` | environments, WarpX build flags, stage costs, GPU memory tuning |
 
@@ -637,7 +639,7 @@ Commands:
 
 ```bash
 # PIC (warpx-cpu-mpich-dev env)
-cd pic_sims
+cd concept/pic_sims
 python run_ladder.py --check --group all            # contract + topology check, no WarpX needed
 python run_ladder.py                                # 9-stage RZ ladder
 python run_ladder.py --group ladder_3d              # 3D transverse-B branch

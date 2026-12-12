@@ -5,7 +5,7 @@
 The idea is an electron thruster for LEO station keeping on small spacecraft.
 It emits electrons from a cathode and lets the ionosphere return the current to the spacecraft body.
 
-I validated the concept with full PIC simulations (WarpX) across an 11-stage ladder (9 RZ + 2 3D transverse-B), 9 parameter-only RZ thruster characterizations (100–500 V) plus three gun-only checks (emission from rest, the voltage floor and current ceiling, and a 1.5 mm gap), and a 7-stage settled closed-cylinder current-collection calibration on three cylinder sizes and three plasma states (`pic_sims/collection_model/`).
+I validated the concept with full PIC simulations (WarpX) across an 11-stage ladder (9 RZ + 2 3D transverse-B), 9 parameter-only RZ thruster characterizations (100–500 V) plus three gun-only checks (emission from rest, the voltage floor and current ceiling, and a 1.5 mm gap), and a 7-stage settled closed-cylinder current-collection calibration on three cylinder sizes and three plasma states (`concept/pic_sims/collection_model/`).
 The simulations and coupled mission model demonstrate feasibility for chip-scale spacecraft: a 10 g slender body that re-enters in 118–243 days at 400–450 km (and 1.2–4.9 yr at 500–550 km) without propulsion holds 400–550 km in near-equatorial orbit with this thruster on 15–236 mW near solar maximum and 0.44–18 mW near solar minimum (within 3 m of altitude under the tested 500 V supply cap), producing nanonewtons of thrust and refueling from the ionosphere.
 
 **It also survives the solar cycle on its own solar power (model estimate).** A 39 g can with solar wings, flown through the observed solar activity of 1986–2025 (solar cycles 22–24 and the rise and maximum of cycle 25), stays in orbit for all 39.6 years by moving between 450 km in quiet years and 500 km in active ones. Without thrust it re-enters after 2.3 years. [Details below](#does-it-survive-the-solar-cycle).
@@ -72,7 +72,7 @@ They are too fast to recapture.
 The ambient ionospheric electrons are thermal (~0.1 eV), so the same float potential easily collects them.
 
 This asymmetry makes the circuit work: slow electrons get captured, fast electrons escape.
-The [capstone simulation](pic_sims/ladder/capstone/2_chipsat_thruster) measures this directly: 98.4 % of beam electrons escape at the 200 V anchor ($\varphi$ = 17 V), and across the full [characterization campaign](pic_sims/characterization) the escape fraction $f_{\mathrm{esc}}$ stays at 96–99 %.
+The [capstone simulation](concept/pic_sims/ladder/capstone/2_chipsat_thruster) measures this directly: 98.4 % of beam electrons escape at the 200 V anchor ($\varphi$ = 17 V), and across the full [characterization campaign](concept/pic_sims/characterization) the escape fraction $f_{\mathrm{esc}}$ stays at 96–99 %.
 
 ### Does the returning current cancel the thrust?
 
@@ -154,7 +154,7 @@ Divergence factor: 0.97 (measured thrust slope vs ideal).
 These numbers characterize the simulated design, not the concept.
 Each traces to a design parameter (see the theory table above); moving the parameter moves the number.
 
-For example, the fitted $\kappa \approx 0.81$ reflects where the simulated beam is born. It is launched 2 cells (0.3 mm) above the cathode, where a vacuum field solve puts the potential 19 % of V above the cathode, so every electron misses that part of the drop. In every run at this loading the missing energy is 17–18 % of V, whatever the float, plasma density or field; the beam's own space charge lowers it slightly, and at higher loading the deficit shrinks to 12 % (three low-voltage runs, removed; commit `624317e`). Emission at cathode potential increases $\kappa$ to the ideal limit of one. At the 200 V baseline that is about 11 % more thrust at fixed current and floating potential, and $\eta \approx 0.90$ instead of 0.73. The committed runs confirm this bookkeeping: in all 13 runs with saved field maps (100–500 V, both grid resolutions), the potential at the launch plane, read from the run's own field, accounts for the measured deficit to within 0.5–3 V, so no other exhaust-energy loss above ~1 % of V is present ([`launch_deficit_check.py`](future_work/launch_deficit_check.py)). The same artifact explains most of the grid-convergence shift below: the launch sits 2 cells above the cathode, so a finer grid shortens that offset (0.3 → 0.2 mm) and the beam skips less of the drop. A real cathode emits from rest, which is harder on space charge than a launch with 19 % of V in hand; the same gun emitting from 0.05 mm above the cathode ([`gun_from_rest`](pic_sims/characterization/gun_from_rest/README.md)) transmits its full commanded current at 200 and 500 V, and twice that current, with no electron turned back. The mission estimates below therefore use κ = 1; the PIC numbers in this section stay as measured, with κ ≈ 0.81 ([confirmation](future_work/CATHODE_LAUNCH_PLAN.md)).
+For example, the fitted $\kappa \approx 0.81$ reflects where the simulated beam is born. It is launched 2 cells (0.3 mm) above the cathode, where a vacuum field solve puts the potential 19 % of V above the cathode, so every electron misses that part of the drop. In every run at this loading the missing energy is 17–18 % of V, whatever the float, plasma density or field; the beam's own space charge lowers it slightly, and at higher loading the deficit shrinks to 12 % (three low-voltage runs, removed; commit `624317e`). Emission at cathode potential increases $\kappa$ to the ideal limit of one. At the 200 V baseline that is about 11 % more thrust at fixed current and floating potential, and $\eta \approx 0.90$ instead of 0.73. The committed runs confirm this bookkeeping: in all 13 runs with saved field maps (100–500 V, both grid resolutions), the potential at the launch plane, read from the run's own field, accounts for the measured deficit to within 0.5–3 V, so no other exhaust-energy loss above ~1 % of V is present ([`launch_deficit_check.py`](concept/launch_deficit_check.py)). The same artifact explains most of the grid-convergence shift below: the launch sits 2 cells above the cathode, so a finer grid shortens that offset (0.3 → 0.2 mm) and the beam skips less of the drop. A real cathode emits from rest, which is harder on space charge than a launch with 19 % of V in hand; the same gun emitting from 0.05 mm above the cathode ([`gun_from_rest`](concept/pic_sims/characterization/gun_from_rest/README.md)) transmits its full commanded current at 200 and 500 V, and twice that current, with no electron turned back. The mission estimates below therefore use κ = 1; the PIC numbers in this section stay as measured, with κ ≈ 0.81 ([confirmation](concept/CATHODE_LAUNCH_PLAN.md)).
 Similarly, the slender body already shows $\varphi$ dropping from 17 V to 4.4 V by changing geometry alone.
 
 Outside the measured envelope (other gun loadings, geometries, plasmas), new runs are needed; `model/README.md` is the only sanctioned extrapolation and labels its outputs estimates.
@@ -166,12 +166,12 @@ The simulations prescribe beam current; $\eta$ characterizes conversion of beam-
 Yes, at 400–550 km near both solar maximum and solar minimum, and the smaller the spacecraft the more it matters.
 Without the thruster, a 10 g chip-scale body in near-equatorial orbit re-enters from 400 km in 118 days, from 450 km in 243 days, from 500 km in 1.2 years, and from 550 km in 4.9 years near solar maximum.
 With it, the same body holds 400–550 km all year on 15–236 mW near solar maximum and 0.44–18 mW near solar minimum, within 3 m of altitude under the tested 500 V cap.
-These mission figures come from [`model/simple_model.py`](model/README.md). They take a cathode emitting at cathode potential (κ = 1, [Reading these numbers](#reading-these-numbers)), all of the beam escaping (the PIC runs measure 96–99.3 %), and the 1.5 mm-gap gun of [`gun_short_gap`](pic_sims/characterization/gun_short_gap/README.md).
+These mission figures come from [`model/simple_model.py`](model/README.md). They take a cathode emitting at cathode potential (κ = 1, [Reading these numbers](#reading-these-numbers)), all of the beam escaping (the PIC runs measure 96–99.3 %), and the 1.5 mm-gap gun of [`gun_short_gap`](concept/pic_sims/characterization/gun_short_gap/README.md).
 
 Mission body and orbit:
 
-- test body: a Ø10 mm × 30 mm approximation of the 30.5 mm slender PIC body (`orbit_sims/validation_cases/slender_can/`); 10 g, Cd = 2.2, flown **axial only**: drag always faces the end cap ($\pi r^2$), with free-molecular grazing shear on the parallel side wall (+37 %)
-- return-current law: $I = \beta A\, j_{th}(1+\chi)^{\alpha}$ with $\alpha$ depending on $r/\lambda_D$ ($\alpha = 0.7375\,(\max(r/\lambda_D, 1.60)/2)^{-0.2195}$, $\beta A = 9.237\ \text{cm}^2$), fitted on the settled 23 µs closed-cylinder curves at the 450 km day and night plasma ([`slender_450km_day_curve`](pic_sims/collection_model/slender_450km_day_curve/README.md), [`slender_450km_night_curve`](pic_sims/collection_model/slender_450km_night_curve/README.md)) and tested on the held-out [`slender_curve`](pic_sims/collection_model/slender_curve/README.md) (within 2.8 %)
+- test body: a Ø10 mm × 30 mm approximation of the 30.5 mm slender PIC body (`concept/orbit_cases/slender_can/`); 10 g, Cd = 2.2, flown **axial only**: drag always faces the end cap ($\pi r^2$), with free-molecular grazing shear on the parallel side wall (+37 %)
+- return-current law: $I = \beta A\, j_{th}(1+\chi)^{\alpha}$ with $\alpha$ depending on $r/\lambda_D$ ($\alpha = 0.7375\,(\max(r/\lambda_D, 1.60)/2)^{-0.2195}$, $\beta A = 9.237\ \text{cm}^2$), fitted on the settled 23 µs closed-cylinder curves at the 450 km day and night plasma ([`slender_450km_day_curve`](concept/pic_sims/collection_model/slender_450km_day_curve/README.md), [`slender_450km_night_curve`](concept/pic_sims/collection_model/slender_450km_night_curve/README.md)) and tested on the held-out [`slender_curve`](concept/pic_sims/collection_model/slender_curve/README.md) (within 2.8 %)
 - thrust and gun: $F = C\, I \sqrt{V-\varphi}$ with $C = \sqrt{2m_e/e}$; supply 30–500 V; current up to $9.692\cdot10^{-4}\,V^{1.5}$ mA, the 1.5 mm-gap gun (vacuum-gun run only; the PIC thruster runs above all use the 4.7 mm gap)
 - orbit: circular near-equatorial (0.5°) at **400, 450, 500, 550 km** — the most favorable orbit for an electron thruster (densest equatorial ionosphere → ~3× lower floating potential than polar SSO, and weakest geomagnetic field ~30 µT matching the 3D transverse-B PIC validation)
 - solar activity: a year near solar maximum (2024) and a year near minimum (2019), NRLMSISE-00 with real F10.7/Ap, IRI-2020 plasma along the orbit
@@ -232,7 +232,7 @@ It moves between 450 km when the Sun is quiet and 500 km when it is active, usin
 
 It stays at 500 km through the maxima of 1989–91, 2000–02, 2014 and 2024.
 The 3D runs behind the wing collection have no magnetic field, and emitter life, cell ageing and attitude control are not modeled.
-Method, all flights, margins and limits: [`SOLAR_CYCLES.md`](future_work/mission_analysis/SOLAR_CYCLES.md).
+Method, all flights, margins and limits: [`SOLAR_CYCLES.md`](spacecraft/flights/SOLAR_CYCLES.md).
 
 ## Does it scale to cubesats?
 
@@ -250,8 +250,8 @@ Details: `paper/SCALING_LAWS.md` §8c.
 
 Two simulation trees, one direction of flow:
 
-- `orbit_sims/` computes what the mission demands (drag, plasma conditions), grouped by geometry under `validation_cases/<geometry>/`.
-- `pic_sims/` answers whether the device delivers it (full PIC, WarpX): `ladder/` validates every distinct physics mechanism against theory (RZ capstone + 3D transverse-B branch); `characterization/` runs the exact code of a ladder rung (the capstone, or the vacuum gun for the emission-from-rest check) with parameter changes only; `collection_model/` calibrates the settled closed-cylinder return-current law (mass-independence proof + 3-point bias sweeps on Ø10, Ø15 and Ø20 mm cylinders).
+- `orbit_sims/` computes what the mission demands (drag, plasma conditions), with the cases in `concept/orbit_cases/` (bare can) and `spacecraft/orbit_cases/` (winged cans).
+- `concept/pic_sims/` answers whether the device delivers it (full PIC, WarpX): `ladder/` validates every distinct physics mechanism against theory (RZ capstone + 3D transverse-B branch); `characterization/` runs the exact code of a ladder rung (the capstone, or the vacuum gun for the emission-from-rest check) with parameter changes only; `collection_model/` calibrates the settled closed-cylinder return-current law (mass-independence proof + 3-point bias sweeps on Ø10, Ø15 and Ø20 mm cylinders).
 
 ![Ladder and characterization](paper/imgs/ladder_characterization.png)
 
@@ -262,45 +262,45 @@ Each stage is self-contained and gates one piece of physics against theory or a 
 
 | # | stage | validates | result |
 |---|---|---|---|
-| 1 | [`emitter.negative_cathode`](pic_sims/ladder/electron_gun/1_negative_cathode) | negative cathode emits and accelerates electrons toward a grounded body | 35 µV error on 100 V |
-| 2 | [`emitter.holed_anode`](pic_sims/ladder/electron_gun/2_electron_gun) | aperture controls transmission | transmitted fraction 0.97, 0.90, 1.00 as predicted |
-| 3 | [`emitter.voltage_bracket`](pic_sims/ladder/electron_gun/3_voltage_bracket) | transmission is voltage-independent | 0.006 pp spread over 200–300 V |
-| 4 | [`collector.thermal`](pic_sims/ladder/current_collection/1_thermal) | PIC thermal current vs theory | within 1 % |
-| 5 | [`collector.biased_3v`](pic_sims/ladder/current_collection/2_biased_3v) | OML collection at +3 V bias | 0.85 of ceiling (Laframboise) |
-| 6 | [`collector.biased_10v`](pic_sims/ladder/current_collection/3_biased_10v) | larger sheath collects more current | 0.81 of ceiling, sheath 4.1 → 6.9 mm |
-| 7 | [`collector.floating`](pic_sims/ladder/current_collection/4_floating) | unbiased body floats to theory | −0.251 V, inside two-model bracket |
-| 8 | [`capstone.two_node_laplace`](pic_sims/ladder/capstone/1_two_node_laplace) | two potentials on one conductor | exact Laplace, 0.0 V violation |
-| 9 | [`capstone.floating_body`](pic_sims/ladder/capstone/2_chipsat_thruster) | **RZ thruster concept demonstration (200 V anchor)** | φ = 17.0 V, $f_{\mathrm{esc}}$ = 98.4 %, **F = 13.65 nN** |
-| 10 | [`1_boris_numerics`](pic_sims/ladder/magnetized_3d/1_boris_numerics) | 3D Boris gyration & E×B drift vs closed forms | $\omega$ to $3\times 10^{-4}$, $r_g$ and $v_d$ exact |
-| 11 | [`2_transverse_thruster`](pic_sims/ladder/magnetized_3d/2_transverse_thruster) | **3D transverse B ⊥ beam (0 / 30 / 300 µT)** | settled 6 µs 1× null ($\Delta F$ −0.8 %, $\Delta\varphi$ +2.6 V); 10× chokes |
+| 1 | [`emitter.negative_cathode`](concept/pic_sims/ladder/electron_gun/1_negative_cathode) | negative cathode emits and accelerates electrons toward a grounded body | 35 µV error on 100 V |
+| 2 | [`emitter.holed_anode`](concept/pic_sims/ladder/electron_gun/2_electron_gun) | aperture controls transmission | transmitted fraction 0.97, 0.90, 1.00 as predicted |
+| 3 | [`emitter.voltage_bracket`](concept/pic_sims/ladder/electron_gun/3_voltage_bracket) | transmission is voltage-independent | 0.006 pp spread over 200–300 V |
+| 4 | [`collector.thermal`](concept/pic_sims/ladder/current_collection/1_thermal) | PIC thermal current vs theory | within 1 % |
+| 5 | [`collector.biased_3v`](concept/pic_sims/ladder/current_collection/2_biased_3v) | OML collection at +3 V bias | 0.85 of ceiling (Laframboise) |
+| 6 | [`collector.biased_10v`](concept/pic_sims/ladder/current_collection/3_biased_10v) | larger sheath collects more current | 0.81 of ceiling, sheath 4.1 → 6.9 mm |
+| 7 | [`collector.floating`](concept/pic_sims/ladder/current_collection/4_floating) | unbiased body floats to theory | −0.251 V, inside two-model bracket |
+| 8 | [`capstone.two_node_laplace`](concept/pic_sims/ladder/capstone/1_two_node_laplace) | two potentials on one conductor | exact Laplace, 0.0 V violation |
+| 9 | [`capstone.floating_body`](concept/pic_sims/ladder/capstone/2_chipsat_thruster) | **RZ thruster concept demonstration (200 V anchor)** | φ = 17.0 V, $f_{\mathrm{esc}}$ = 98.4 %, **F = 13.65 nN** |
+| 10 | [`1_boris_numerics`](concept/pic_sims/ladder/magnetized_3d/1_boris_numerics) | 3D Boris gyration & E×B drift vs closed forms | $\omega$ to $3\times 10^{-4}$, $r_g$ and $v_d$ exact |
+| 11 | [`2_transverse_thruster`](concept/pic_sims/ladder/magnetized_3d/2_transverse_thruster) | **3D transverse B ⊥ beam (0 / 30 / 300 µT)** | settled 6 µs 1× null ($\Delta F$ −0.8 %, $\Delta\varphi$ +2.6 V); 10× chokes |
 
-Full digest with every gate: [`pic_sims/ladder/LADDER_SUMMARY.md`](pic_sims/ladder/LADDER_SUMMARY.md).
+Full digest with every gate: [`concept/pic_sims/ladder/LADDER_SUMMARY.md`](concept/pic_sims/ladder/LADDER_SUMMARY.md).
 
 ### PIC simulations: parameter-only characterization
 
-Nine RZ spokes off the 200 V capstone anchor, plus three gun-only spokes. Every thruster spoke executes [`ladder/capstone/2_chipsat_thruster`](pic_sims/ladder/capstone/2_chipsat_thruster) verbatim with only `config.yaml` and `acceptance.yaml` changed — zero private physics code (enforced by tests). All PASS their gates.
+Nine RZ spokes off the 200 V capstone anchor, plus three gun-only spokes. Every thruster spoke executes [`ladder/capstone/2_chipsat_thruster`](concept/pic_sims/ladder/capstone/2_chipsat_thruster) verbatim with only `config.yaml` and `acceptance.yaml` changed — zero private physics code (enforced by tests). All PASS their gates.
 
 | spoke | parameter changed | $\varphi$ | $F$ | $f_{\mathrm{esc}}$ | KE (eV) | note |
 |---|---|---|---|---|---|---|
-| [`low_power`](pic_sims/characterization/low_power) | 100 V | 5.4 V | 3.42 nN | 96.12 % | 77.2 | |
-| [`high_thrust`](pic_sims/characterization/high_thrust) | 300 V | 36.3 V | **30.13 nN** | 98.99 % | 210.1 | |
-| [`350V_400km`](pic_sims/characterization/350V_400km) | 350 V | 48.3 V | **40.48 nN** | 99.11 % | 239.0 | 14 % voltage loss from body potential at 800 ns, still rising |
-| [`350V_400km_slender`](pic_sims/characterization/350V_400km_slender) | 350 V + slender body | 14.0 V | **43.33 nN** | 99.14 % | 272.7 | voltage × geometry compose |
-| [`500V_slender`](pic_sims/characterization/500V_slender) | 500 V + slender body | 33.7 V | **86.93 nN** | 99.33 % | 375.6 | top of the tested envelope; PASS under policy v2 (current balance 5.06 % vs ≤ 5.5 %) |
-| [`slender_body`](pic_sims/characterization/slender_body) | L/r = 6 body | 4.4 V | 14.22 nN | 98.42 % | 159.7 | |
-| [`thin_plasma`](pic_sims/characterization/thin_plasma) | density n₀/3 | 42.5 V | 12.39 nN | 99.13 % | 122.0 | settled at 2.4 µs; law conservative along density |
-| [`magnetized_1x`](pic_sims/characterization/magnetized_1x) | axial B = 30 µT (1× LEO) | 17.2 V | 13.64 nN | 98.44 % | 147.3 | null: anchor unchanged |
-| [`magnetized_10x`](pic_sims/characterization/magnetized_10x) | axial B = 300 µT | +33 V | −11 % | 98.32 % | 115.9 | collection tax from B field |
+| [`low_power`](concept/pic_sims/characterization/low_power) | 100 V | 5.4 V | 3.42 nN | 96.12 % | 77.2 | |
+| [`high_thrust`](concept/pic_sims/characterization/high_thrust) | 300 V | 36.3 V | **30.13 nN** | 98.99 % | 210.1 | |
+| [`350V_400km`](concept/pic_sims/characterization/350V_400km) | 350 V | 48.3 V | **40.48 nN** | 99.11 % | 239.0 | 14 % voltage loss from body potential at 800 ns, still rising |
+| [`350V_400km_slender`](concept/pic_sims/characterization/350V_400km_slender) | 350 V + slender body | 14.0 V | **43.33 nN** | 99.14 % | 272.7 | voltage × geometry compose |
+| [`500V_slender`](concept/pic_sims/characterization/500V_slender) | 500 V + slender body | 33.7 V | **86.93 nN** | 99.33 % | 375.6 | top of the tested envelope; PASS under policy v2 (current balance 5.06 % vs ≤ 5.5 %) |
+| [`slender_body`](concept/pic_sims/characterization/slender_body) | L/r = 6 body | 4.4 V | 14.22 nN | 98.42 % | 159.7 | |
+| [`thin_plasma`](concept/pic_sims/characterization/thin_plasma) | density n₀/3 | 42.5 V | 12.39 nN | 99.13 % | 122.0 | settled at 2.4 µs; law conservative along density |
+| [`magnetized_1x`](concept/pic_sims/characterization/magnetized_1x) | axial B = 30 µT (1× LEO) | 17.2 V | 13.64 nN | 98.44 % | 147.3 | null: anchor unchanged |
+| [`magnetized_10x`](concept/pic_sims/characterization/magnetized_10x) | axial B = 300 µT | +33 V | −11 % | 98.32 % | 115.9 | collection tax from B field |
 
-The gun-only spoke [`gun_from_rest`](pic_sims/characterization/gun_from_rest/README.md) runs the vacuum-gun rung ([`ladder/electron_gun/3_voltage_bracket`](pic_sims/ladder/electron_gun/3_voltage_bracket)) at the thruster gun's geometry, with electrons launched 0.05 mm above the cathode instead of the capstone's 0.3 mm. It transmits 99.998 % (200 V) and 99.999 % (500 V) of the commanded current, and 99.993 % of twice the anchor current, with no electron turned back by space charge: the gun draws its current from rest, the condition behind κ = 1 in the mission model. [`gun_floor_ceiling`](pic_sims/characterization/gun_floor_ceiling/README.md) carries twice that loading (2.92× planar $I_{CL}$) at 50 V and 500 V. [`gun_short_gap`](pic_sims/characterization/gun_short_gap/README.md) shortens the gap from 4.7 to 1.5 mm and carries 4× that (9.692·10⁻⁴ mA/V^1.5) at 30 V and 500 V with nothing lost (collector 100.007 % and 99.998 %); this is the gun the mission model uses. The 1.5 mm gap has not been run in the full floating thruster.
+The gun-only spoke [`gun_from_rest`](concept/pic_sims/characterization/gun_from_rest/README.md) runs the vacuum-gun rung ([`ladder/electron_gun/3_voltage_bracket`](concept/pic_sims/ladder/electron_gun/3_voltage_bracket)) at the thruster gun's geometry, with electrons launched 0.05 mm above the cathode instead of the capstone's 0.3 mm. It transmits 99.998 % (200 V) and 99.999 % (500 V) of the commanded current, and 99.993 % of twice the anchor current, with no electron turned back by space charge: the gun draws its current from rest, the condition behind κ = 1 in the mission model. [`gun_floor_ceiling`](concept/pic_sims/characterization/gun_floor_ceiling/README.md) carries twice that loading (2.92× planar $I_{CL}$) at 50 V and 500 V. [`gun_short_gap`](concept/pic_sims/characterization/gun_short_gap/README.md) shortens the gap from 4.7 to 1.5 mm and carries 4× that (9.692·10⁻⁴ mA/V^1.5) at 30 V and 500 V with nothing lost (collector 100.007 % and 99.998 %); this is the gun the mission model uses. The 1.5 mm gap has not been run in the full floating thruster.
 
-Details: [`pic_sims/characterization/README.md`](pic_sims/characterization/README.md).
+Details: [`concept/pic_sims/characterization/README.md`](concept/pic_sims/characterization/README.md).
 
 ### PIC simulations: the transverse field (3D ladder branch)
 
 The RZ decks can only hold an axial field, so the flight orientation, B
 perpendicular to the beam, lives inside the ladder as a Cartesian 3D branch
-([`pic_sims/ladder/magnetized_3d/`](pic_sims/ladder/magnetized_3d/)): the same
+([`concept/pic_sims/ladder/magnetized_3d/`](concept/pic_sims/ladder/magnetized_3d/)): the same
 body resolved at 1 mm cells in a ±60 mm box, the escaped beam prescribed at
 the lid with the anchor's measured energy, and a thrust ledger that adds the
 Lorentz force on every particle in flight (the exit flux alone under-reads
@@ -319,22 +319,22 @@ along the field, the mode the axial spokes validate. And the 6 µs runs
 measure the settling the 800 ns campaign truncates: the float reaches
 about half its settled value at 800 ns while thrust moves under 2 %.
 Pre-registrations, gates and evidence:
-[`pic_sims/ladder/magnetized_3d/2_transverse_thruster/`](pic_sims/ladder/magnetized_3d/2_transverse_thruster/).
+[`concept/pic_sims/ladder/magnetized_3d/2_transverse_thruster/`](concept/pic_sims/ladder/magnetized_3d/2_transverse_thruster/).
 
 ### PIC simulations: settled current-collection calibration (`collection_model/`)
 
-The full gun-in-can runs settle thrust, beam optics, and escape (`96–99 %`) on the electron timescale (~100–200 ns), whereas the surrounding ion sheath settles on the much slower ion clock. [`pic_sims/collection_model/`](pic_sims/collection_model/README.md) isolates the outer closed slender cylinder (`Ø10 × 30.5 mm`, $L/r = 6.1$) in supply-sized open domains (no reservoir, empty start, midplane mirror, energy-corrected weak e–e collisions at $\nu_{ee} \approx 10^6\ \text{s}^{-1}$, settled over 23 µs):
+The full gun-in-can runs settle thrust, beam optics, and escape (`96–99 %`) on the electron timescale (~100–200 ns), whereas the surrounding ion sheath settles on the much slower ion clock. [`concept/pic_sims/collection_model/`](concept/pic_sims/collection_model/README.md) isolates the outer closed slender cylinder (`Ø10 × 30.5 mm`, $L/r = 6.1$) in supply-sized open domains (no reservoir, empty start, midplane mirror, energy-corrected weak e–e collisions at $\nu_{ee} \approx 10^6\ \text{s}^{-1}$, settled over 23 µs):
 
 | stage | what it tests | result |
 |---|---|---|
-| [`fixed_bias_can`](pic_sims/collection_model/fixed_bias_can/README.md) | closed-cylinder RZ deck (`+14 V, 25 mₑ` anchor) | **PASS** — $0.3852 \pm 0.0006\ \mathrm{mA}$, $S = 0.217$ |
-| [`ion_mass_equivalence`](pic_sims/collection_model/ion_mass_equivalence/README.md) | parameter-only: `25 / 100 / 400 mₑ` at `+14 V` | **PASS** — **0.48 %** max spread (`joint_d0306b04`) |
-| [`slender_curve`](pic_sims/collection_model/slender_curve/README.md) | parameter-only: `+4.4 / +14 / +40 V` at `25 mₑ` | **PASS** — `0.1758 / 0.3852 / 0.8186 mA` → $\alpha = 0.704$, $\beta A = 8.91\ \mathrm{cm}^2$ ($\le 1.2\,\%$ resid.); held-out test of the mission law |
-| [`slender_450km_day_curve`](pic_sims/collection_model/slender_450km_day_curve/README.md) | parameter-only: same biases, 450 km 2024 day median plasma ($r/\lambda_D = 2.12$) | **PASS** — `0.1674 / 0.3719 / 0.8229 mA` → $\alpha = 0.731$, $\beta A = 9.14\ \mathrm{cm}^2$; fits the mission law |
-| [`slender_450km_night_curve`](pic_sims/collection_model/slender_450km_night_curve/README.md) | parameter-only: same biases, 450 km 2024 night median plasma ($r/\lambda_D = 1.60$) | **PASS** — `0.0885 / 0.2075 / 0.4797 mA` → $\alpha = 0.773$, $\beta A = 9.34\ \mathrm{cm}^2$; fits the mission law |
-| [`can_10x90_curve`](pic_sims/collection_model/can_10x90_curve/README.md) | parameter-only: `Ø10 × 90 mm` ($r/\lambda_D = 2.5$, $L/r = 18$), same biases | **PASS** — `0.3090 / 0.6542 / 1.3017 mA` → $\alpha = 0.658$, $\beta A = 18.6\ \mathrm{cm}^2$ |
-| [`can_15x90_curve`](pic_sims/collection_model/can_15x90_curve/README.md) | parameter-only: `Ø15 × 90 mm` ($r/\lambda_D = 3.8$), same biases | **PASS** (v2) — `0.5074 / 0.9831 / 1.8053 mA` → $\alpha = 0.581$, $\beta A = 40.6\ \mathrm{cm}^2$ |
-| [`can_20x120_curve`](pic_sims/collection_model/can_20x120_curve/README.md) | parameter-only: `Ø20 × 120 mm` ($r/\lambda_D = 5.1$), same biases | **PASS** (v2) — `0.7382 / 1.4010 / 2.4874 mA` → $\alpha = 0.556$, $\beta A = 64.9\ \mathrm{cm}^2$ |
+| [`fixed_bias_can`](concept/pic_sims/collection_model/fixed_bias_can/README.md) | closed-cylinder RZ deck (`+14 V, 25 mₑ` anchor) | **PASS** — $0.3852 \pm 0.0006\ \mathrm{mA}$, $S = 0.217$ |
+| [`ion_mass_equivalence`](concept/pic_sims/collection_model/ion_mass_equivalence/README.md) | parameter-only: `25 / 100 / 400 mₑ` at `+14 V` | **PASS** — **0.48 %** max spread (`joint_d0306b04`) |
+| [`slender_curve`](concept/pic_sims/collection_model/slender_curve/README.md) | parameter-only: `+4.4 / +14 / +40 V` at `25 mₑ` | **PASS** — `0.1758 / 0.3852 / 0.8186 mA` → $\alpha = 0.704$, $\beta A = 8.91\ \mathrm{cm}^2$ ($\le 1.2\,\%$ resid.); held-out test of the mission law |
+| [`slender_450km_day_curve`](concept/pic_sims/collection_model/slender_450km_day_curve/README.md) | parameter-only: same biases, 450 km 2024 day median plasma ($r/\lambda_D = 2.12$) | **PASS** — `0.1674 / 0.3719 / 0.8229 mA` → $\alpha = 0.731$, $\beta A = 9.14\ \mathrm{cm}^2$; fits the mission law |
+| [`slender_450km_night_curve`](concept/pic_sims/collection_model/slender_450km_night_curve/README.md) | parameter-only: same biases, 450 km 2024 night median plasma ($r/\lambda_D = 1.60$) | **PASS** — `0.0885 / 0.2075 / 0.4797 mA` → $\alpha = 0.773$, $\beta A = 9.34\ \mathrm{cm}^2$; fits the mission law |
+| [`can_10x90_curve`](concept/pic_sims/collection_model/can_10x90_curve/README.md) | parameter-only: `Ø10 × 90 mm` ($r/\lambda_D = 2.5$, $L/r = 18$), same biases | **PASS** — `0.3090 / 0.6542 / 1.3017 mA` → $\alpha = 0.658$, $\beta A = 18.6\ \mathrm{cm}^2$ |
+| [`can_15x90_curve`](concept/pic_sims/collection_model/can_15x90_curve/README.md) | parameter-only: `Ø15 × 90 mm` ($r/\lambda_D = 3.8$), same biases | **PASS** (v2) — `0.5074 / 0.9831 / 1.8053 mA` → $\alpha = 0.581$, $\beta A = 40.6\ \mathrm{cm}^2$ |
+| [`can_20x120_curve`](concept/pic_sims/collection_model/can_20x120_curve/README.md) | parameter-only: `Ø20 × 120 mm` ($r/\lambda_D = 5.1$), same biases | **PASS** (v2) — `0.7382 / 1.4010 / 2.4874 mA` → $\alpha = 0.556$, $\beta A = 64.9\ \mathrm{cm}^2$ |
 
 The exponent falls with radius as the sheath thins (0.70 → 0.58 → 0.56 from $r/\lambda_D$ 2.5 → 5.1). The two larger cylinders measure the radius trend at the sizes of two earlier winged cans (future work, orbit cases since removed), which the mission model does not cover; their v2 settledness bound was set after the runs, so those runs are calibration for that gate.
 
@@ -343,14 +343,14 @@ The exponent falls with radius as the sheath thins (0.70 → 0.58 → 0.56 from 
 | axis | change | effect |
 |---|---|---|
 | particle count | ppc 16 → 32 | ≤ 0.05 % - **closed** |
-| grid | dx 0.15 → 0.10 mm | F +4.0 %, KE +7.4 %, φ −1.8 % - mostly the launch artifact: the 2-cell launch offset shrinks 0.3 → 0.2 mm, and with the skipped potential added back KE agrees across grids to ~1 % ([confirmation](future_work/CATHODE_LAUNCH_PLAN.md)) - **conservative in sign** |
+| grid | dx 0.15 → 0.10 mm | F +4.0 %, KE +7.4 %, φ −1.8 % - mostly the launch artifact: the 2-cell launch offset shrinks 0.3 → 0.2 mm, and with the skipped potential added back KE agrees across grids to ~1 % ([confirmation](concept/CATHODE_LAUNCH_PLAN.md)) - **conservative in sign** |
 
 ### Orbit simulations
 
 - TudatPy propagation with NRLMSISE-00 drag (real F10.7/Ap) and IRI-2020 plasma along the orbit.
 - Station keeping: drag is cancelled exactly, so the per-row drag force is the thrust demand.
 - Free fall: the same orbit with the thruster off, until re-entry (120 km) or 5 years.
-- Geometry-grouped cases under `orbit_sims/validation_cases/slender_can/`: the bare 10 g slender can (no deployed solar wings) flown **axial only** (end-cap ram + parallel-wall grazing shear) across **4 altitudes (`400, 450, 500, 550 km`) × 2 modes (`station_keeping`, `free_fall`) × 2 solar epochs (`2024` max, `2019` min) = 16 cases** in near-equatorial (0.5°) orbit.
+- Geometry-grouped cases under `concept/orbit_cases/slender_can/`: the bare 10 g slender can (no deployed solar wings) flown **axial only** (end-cap ram + parallel-wall grazing shear) across **4 altitudes (`400, 450, 500, 550 km`) × 2 modes (`station_keeping`, `free_fall`) × 2 solar epochs (`2024` max, `2019` min) = 16 cases** in near-equatorial (0.5°) orbit.
 - Deliverables: `station_keeping.csv` per case, every row carrying drag and `(n_e, Te, Ti)`; `free_fall.csv` per free-fall case.
 
 This is a research repository with a working physics model, not a product.
@@ -368,16 +368,24 @@ Ordered by how much they could change the answer.
 
 ## Repository map
 
+| folder | what it is |
+|---|---|
+| [`concept/`](concept/README.md) | does the thruster work? PIC simulations and the bare-can orbits |
+| [`spacecraft/`](spacecraft/README.md) | does a real craft survive? The winged cans: collection, ion drag, flights (current work) |
+| `orbit_sims/`, `model/` | tools both use: the orbit propagator and the mission model |
+| [`future_work/`](future_work/README.md) | plans not started |
+| `paper/`, `research_notes/`, `lab_experiments/` | the paper, literature notes, the bench test |
+
 | document | what it is |
 |---|---|
 | `paper/SCALING_LAWS.md` | the physics laws, measured constants, scaling to larger vehicles |
 | `model/README.md` | the mission model: laws, per-point operating point, 500 V schedule, mission table |
-| `future_work/mission_analysis/SOLAR_CYCLES.md` | the winged can flown through 1986–2025 on its own solar power |
-| `future_work/mission_analysis/CAN_20x120.md` | the same flight with a bigger Ø20 × 120 mm can |
+| `spacecraft/flights/SOLAR_CYCLES.md` | the winged can flown through 1986–2025 on its own solar power |
+| `spacecraft/flights/CAN_20x120.md` | the same flight with a bigger Ø20 × 120 mm can |
 | `paper/NANONEWTON_THRUSTER_REVIEW.md` | the flight-proven sub-µN propulsion options, verified against primary sources |
 | `future_work/README.md` | scope decision, deferred optimization work, open items |
-| `future_work/CATHODE_LAUNCH_PLAN.md` | the κ = 0.81 launch artifact, its confirmation from committed runs, and the κ = 1 mission recalibration |
-| `pic_sims/ladder/LADDER_SUMMARY.md` | stage-by-stage verdicts |
+| `concept/CATHODE_LAUNCH_PLAN.md` | the κ = 0.81 launch artifact, its confirmation from committed runs, and the κ = 1 mission recalibration |
+| `concept/pic_sims/ladder/LADDER_SUMMARY.md` | stage-by-stage verdicts |
 | `lab_experiments/electron_gun/` | the bench experiment, with caveats |
 | `SETUP.md` | reproducing everything |
 
@@ -419,7 +427,7 @@ This research used the open-source particle-in-cell code WarpX. Primary WarpX co
 | tree | conda env |
 |---|---|
 | `orbit_sims/` | `tudat-sk` |
-| `pic_sims/` | `warpx-cpu-mpich-dev` |
+| `concept/pic_sims/` | `warpx-cpu-mpich-dev` |
 
 ```bash
 # orbit demand
@@ -428,7 +436,7 @@ cd orbit_sims && python3 run_station_keeping.py slender_can/500km_station_keepin
 
 # PIC evidence
 conda activate warpx-cpu-mpich-dev
-cd pic_sims && python run_ladder.py --check --group all
+cd concept/pic_sims && python run_ladder.py --check --group all
 ```
 
 Tests in the warpx env need `PYTHONNOUSERSITE=1`.

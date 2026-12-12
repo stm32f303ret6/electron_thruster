@@ -1,7 +1,7 @@
 # Lab experiments
 
 One subfolder per bench experiment. This tree sits outside the
-`orbit_sims → pic_sims` data flow: nothing here is read by or written from the
+`orbit_sims → concept/pic_sims` data flow: nothing here is read by or written from the
 other trees.
 
 | experiment | claim demonstrated | counterpart in the ladder |

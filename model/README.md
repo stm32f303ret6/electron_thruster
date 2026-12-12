@@ -86,7 +86,7 @@ row (r/λ_D > 2.54) follow the power law downward, which is also conservative.
 - Thrust: all six full gun-in-can runs (100–500 V) give
   c_F / (C · escape) = 0.988–0.992. The ideal law is therefore optimistic by
   the escape loss (1–4 %) plus about 1 % divergence and energy spread.
-- Floor and ceiling: `pic_sims/characterization/gun_short_gap/` runs the
+- Floor and ceiling: `concept/pic_sims/characterization/gun_short_gap/` runs the
   thruster gun with its gap shortened from 4.7 to 1.5 mm at K (1.19× planar
   I_CL at 1.5 mm) at 30 V (the floor) and at 500 V (the cap): collector
   100.007 % and 99.998 %, nothing on the lid, no current back to the cathode
@@ -95,9 +95,9 @@ row (r/λ_D > 2.54) follow the power law downward, which is also conservative.
   model used the 4.7 mm gun at 2.92× with a 50 V floor
   (`characterization.gun_floor_ceiling`). The earlier 100 V floor came from
   gun-in-can runs driven at 8–15× planar, not from low voltage.
-- κ = 1 is not tested here. The evidence is `future_work/CATHODE_LAUNCH_PLAN.md`
+- κ = 1 is not tested here. The evidence is `concept/CATHODE_LAUNCH_PLAN.md`
   (the launch offset accounts for the whole 0.806 deficit) and
-  `pic_sims/characterization/gun_from_rest/` (the gun draws its commanded
+  `concept/pic_sims/characterization/gun_from_rest/` (the gun draws its commanded
   current from rest).
 - The tests (`tests/test_simple_model.py`) check the solver against an
   independent voltage-parametrized brute force (within 1 %), the 500 V limit

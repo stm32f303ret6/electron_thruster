@@ -2,7 +2,7 @@
 
 Parameter-only bias sweep executing [`../fixed_bias_can/`](../fixed_bias_can/README.md) verbatim (zero private physics code) for the closed slender cylinder (`Ø10 × 30.5 mm`, $L/r = 6.1$, $A_{\mathrm{geom}} = 11.15\ \mathrm{cm}^2$) at $+4.4, +14.0, +40.0\ \mathrm{V}$ ($25\,m_e$, $23\ \mu\mathrm{s}$, `cell = 0.5 mm`, empty start, supply-sized open mirror domains) in the **450 km 2024 night-side median ionosphere** (`18–06 h` local solar time). Companion: [`../slender_450km_day_curve/`](../slender_450km_day_curve/README.md).
 
-**Used by the mission model.** With the day-side curve, these three points fit the plasma-aware collection law of [`model/simple_model.py`](../../../model/simple_model.py) ($\alpha(r/\lambda_D) = 0.7375\,(\max(r/\lambda_D, 1.60)/2)^{-0.2195}$, $\beta A = 9.237\ \mathrm{cm}^2$; train residuals −1.3 to +2.2 %), the law behind every mission number in the README and the paper.
+**Used by the mission model.** With the day-side curve, these three points fit the plasma-aware collection law of [`model/simple_model.py`](../../../../model/simple_model.py) ($\alpha(r/\lambda_D) = 0.7375\,(\max(r/\lambda_D, 1.60)/2)^{-0.2195}$, $\beta A = 9.237\ \mathrm{cm}^2$; train residuals −1.3 to +2.2 %), the law behind every mission number in the README and the paper.
 
 ## Plasma state moved (vs `collection.slender_curve`)
 
@@ -15,7 +15,7 @@ Parameter-only bias sweep executing [`../fixed_bias_can/`](../fixed_bias_can/REA
 | $I_{\mathrm{th}} = A_{\mathrm{geom}} j_{\mathrm{th}}$ | $16.41\ \mu\mathrm{A}$ | **$5.74\ \mu\mathrm{A}$** ($0.350\times$) | $2.86\times$ lower thermal flux |
 | `ee_coulomb_log` | `8090` | **`19789`** | holds $\nu_{ee} = 1.00\times 10^6\ \mathrm{s}^{-1}$ |
 
-Rows: `orbit_sims/validation_cases/slender_can/450km_station_keeping_2024/results/station_keeping.csv` (near-equatorial $0.5^\circ$, IRI-2020 5-min rows over 2024; separate medians of $n_e, T_e, T_i$, matched within `< 0.5 %` by actual orbit rows). Unlike a single-current floating thruster run, this 3-point curve directly separates $\alpha$ from $\beta A$ at $r/\lambda_D = 1.60$ on the exact same no-reservoir open-supply deck as `slender_curve`.
+Rows: `concept/orbit_cases/slender_can/450km_station_keeping_2024/results/station_keeping.csv` (near-equatorial $0.5^\circ$, IRI-2020 5-min rows over 2024; separate medians of $n_e, T_e, T_i$, matched within `< 0.5 %` by actual orbit rows). Unlike a single-current floating thruster run, this 3-point curve directly separates $\alpha$ from $\beta A$ at $r/\lambda_D = 1.60$ on the exact same no-reservoir open-supply deck as `slender_curve`.
 
 ## Pre-registered predictions (2026-12-01, before any run)
 
@@ -55,7 +55,7 @@ Estimated RTX 3060 cost: `~1.9 + 3.7 + 8.7 ≈ 14.2 GPU-h` total.
 
 ```bash
 conda activate warpx-cpu-mpich-dev
-cd pic_sims/collection_model/fixed_bias_can
+cd concept/pic_sims/collection_model/fixed_bias_can
 for s in 4p4V 14V 40V; do
   python simulation.py --config ../slender_450km_night_curve/config.yaml \
       --outputs-dir ../slender_450km_night_curve/outputs --scenario "$s"

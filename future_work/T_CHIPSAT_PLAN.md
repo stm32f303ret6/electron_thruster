@@ -1,6 +1,6 @@
 # T-Shape ChipSat Feasibility Plan: Built-ChipSat Sizing + Orbit & PIC Simulations
 
-> **Status (2026-11-29): plan only, nothing run.** Circuit, emitter, converter, and solar-cell parameters come from published ChipSats and space hardware; aerodynamic demand, free-fall lifetime, 3D wing-shadowing on return-current collection, floating potential, and thrust are demonstrated with TudatPy (`orbit_sims/`) and WarpX (`pic_sims/`).
+> **Status (2026-11-29): plan only, nothing run.** Circuit, emitter, converter, and solar-cell parameters come from published ChipSats and space hardware; aerodynamic demand, free-fall lifetime, 3D wing-shadowing on return-current collection, floating potential, and thrust are demonstrated with TudatPy (`orbit_sims/`) and WarpX (`concept/pic_sims/`).
 
 ---
 
@@ -9,7 +9,7 @@
 | Step | Scope | Source of Numbers | Environment | Wall-Clock Time | Deliverable |
 |---|---|---|---|---|---|
 | **1. Hardware Sizing** | Fix dimensions & mass of solar T-bar, circuit, and metal bundle | Built ChipSats + SOTA datasheets + preliminary drag/power balance | Python / Markdown | **~15 min** | Frozen T-shape geometry table (`mm`, `g`, `mW`) |
-| **2. Orbit Campaign** | 16 trajectories (`400–550 km` × `SK`/`FF` × `2024`/`2019`, `0.5°` eq.) | **TudatPy + NRLMSISE-00 + IRI-2020** | `tudat-sk` (CPU) | **~35 min** | `orbit_sims/validation_cases/t_chipsat/` (16 CSVs) |
+| **2. Orbit Campaign** | 16 trajectories (`400–550 km` × `SK`/`FF` × `2024`/`2019`, `0.5°` eq.) | **TudatPy + NRLMSISE-00 + IRI-2020** | `tudat-sk` (CPU) | **~35 min** | `spacecraft/orbit_cases/t_chipsat/` (16 CSVs) |
 | **3. 3D PIC Campaign** | Measure T-bar collection shadowing, $\varphi$, $f_{\mathrm{esc}}$, and $F$ | **WarpX 3D Cartesian electrostatic + Boris $B_\perp$** | `warpx-cpu-mpich-dev` (RTX 3060) | **~1.5 h** (3A check) + **~10 h** (3B settled curve, if triggered) | Self-contained 3D PIC stage + `metrics.json` / `verdict.json` |
 | **4. Mission Closure** | Replay 16 TudatPy orbits with PIC-calibrated thruster & solar cap | `model/simple_model.py`, extended to the T-shape body | `warpx-cpu-mpich-dev` (CPU) | **~20 min** | Final T-ChipSat feasibility report, dip table, and plots |
 
@@ -66,7 +66,7 @@ Compute true drag demand and unpropelled re-entry lifetimes for the frozen T-sha
      $$A_{\mathrm{ram}} = \pi r_b^2 + W_p t_p, \qquad A_{\mathrm{parallel}} = 2\pi r_b L_b + 2 W_p L_p + 2 t_p L_p$$
      $$S_{\mathrm{ref}} = A_{\mathrm{ram}} + \frac{C_{d,\mathrm{side}}}{C_d}\, A_{\mathrm{parallel}}$$
    - Add unit tests in `orbit_sims/tests/test_orbit_sims.py` verifying (i) exact zero-diff on `slender_can` when wing keys are omitted/`0.0` and (ii) analytic area closure for `t_chipsat`.
-2. **Create the 16 scenario configs under `orbit_sims/validation_cases/t_chipsat/`:**
+2. **Create the 16 scenario configs under `spacecraft/orbit_cases/t_chipsat/`:**
    - Altitudes: `400, 450, 500, 550 km` (`0.5°` near-equatorial, J2-corrected circular injection).
    - Modes: `station_keeping` (`mission.thruster: cancel`, `365 d`, `300 s` output with IRI-2020 `n_e, Te, Ti`) and `free_fall` (`mission.thruster: off`, up to `1826 d` or `120 km` floor).
    - Epochs: `2024` (solar maximum) and `2019` (solar minimum).
@@ -74,16 +74,16 @@ Compute true drag demand and unpropelled re-entry lifetimes for the frozen T-sha
 
 ---
 
-## Step 3: 3D WarpX PIC Simulations (`pic_sims/`, ~1.5 h check + ~10 h settled if needed)
+## Step 3: 3D WarpX PIC Simulations (`concept/pic_sims/`, ~1.5 h check + ~10 h settled if needed)
 
 Because the T-bar breaks axisymmetry and sits tangent to the positive metal bundle, 3D Cartesian PIC is required to measure whether the insulated solar wing shadows electron collection, alters $\varphi_{\mathrm{bundle}}$, or perturbs the escaping beam.
 
 ### Architecture & Execution Rules
-- Per `pic_sims/ARCHITECTURE.md`, new 3D geometry lives in a self-contained stage (never inside parameter-only `characterization/`), using `ladder_contract.py` immutable manifests, `random_seed: 42`, and pre-registered `acceptance.yaml` gates committed before production runs.
+- Per `concept/pic_sims/ARCHITECTURE.md`, new 3D geometry lives in a self-contained stage (never inside parameter-only `characterization/`), using `ladder_contract.py` immutable manifests, `random_seed: 42`, and pre-registered `acceptance.yaml` gates committed before production runs.
 - Per `SETUP.md` §6, WarpX runs **strictly one job at a time** on the 12 GiB RTX 3060 (`gpu_arena_bytes` verified before launch).
 
 ### Stage 3A: 3D Floating Thruster + Insulated T-Wing Matched Pair (~1.5 h total at 800 ns)
-Built directly on `pic_sims/ladder/magnetized_3d/2_transverse_thruster/` (`dx = 1.0 mm`, flight transverse geomagnetic field `Bx = 30 µT`, `200 V` slender operating current, prescribed aft lid beam):
+Built directly on `concept/pic_sims/ladder/magnetized_3d/2_transverse_thruster/` (`dx = 1.0 mm`, flight transverse geomagnetic field `Bx = 30 µT`, `200 V` slender operating current, prescribed aft lid beam):
 
 1. **Two-node 3D embedded boundary (`bundle` + `wing`):**
    - Union implicit function of the `Ø2r_b × L_b` stem cylinder and the tangential `W_p × L_p × t_p` T-bar slab.

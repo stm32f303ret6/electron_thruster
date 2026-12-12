@@ -1,6 +1,6 @@
 # Does orbital motion raise the electron current? Flight and laboratory evidence
 
-2026-12-08. Asked because the 2D run of [`future_work/ion_drag_2d`](../future_work/ion_drag_2d/) collects
+2026-12-08. Asked because the 2D run of [`spacecraft/ion_drag`](../spacecraft/ion_drag/) collects
 **2.3× more electrons with ion flow** (5.75 mA against 2.49 mA; bare Ø20 × 120 mm can, +40 V, n = 1.6·10¹² m⁻³,
 no magnetic field, ions of 400 mₑ). **The same run with hydrogen-mass ions (1836 mₑ, 2026-12-09) gives the
 same current, 5.75 mA**, and a similar ion drag: 6.7 ± 0.4 nN measured (400 mₑ: 7.4 ± 0.4, both over the last
@@ -50,7 +50,7 @@ Te = 0.109 and 0.149 eV, B = 49 and 45 µT). At +40 V vs the plasma the probe co
 **4.8× and 3.9× Parker–Murphy** (I_PM = ½ I_th (1 + √(φ/φ₁)), φ₁ = eB²a²/8mₑ), and 12–14 % of OML. So this
 probe, like TSS-1R, collects well above the magnetic limit. The guess above (density from the Figure 7 sweep)
 does not hold for these sweeps. The simulation is set up in
-[`future_work/iss_probe`](../future_work/iss_probe/), with the pass mark fixed before any result.
+[`spacecraft/collection/iss_probe`](../spacecraft/collection/iss_probe/), with the pass mark fixed before any result.
 
 ## Simulations and theory
 

@@ -3,7 +3,7 @@
 Friction had only a short section in
 [`electron_collection_sota_and_phi_reduction.md`](electron_collection_sota_and_phi_reduction.md);
 this note fills that gap and checks the collection ideas against the new 3D runs
-([`winged_can_3d`](../future_work/winged_can_3d/README.md)). 2026-12-07.
+([`wings_3d`](../spacecraft/collection/wings_3d/README.md)). 2026-12-07.
 
 **Friction is the stronger lever.** With the measured bare-back law (α = 0.565), power goes as
 drag^1.47 and collecting area^−0.47: 1 % less drag saves 3× as much as 1 % more current.

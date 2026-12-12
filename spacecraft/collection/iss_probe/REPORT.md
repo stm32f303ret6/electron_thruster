@@ -30,15 +30,15 @@ so the timeline in section 2 rests on the session log, not on commits. Since 202
 The project is a small satellite (a Ø20 × 120 mm "winged can") that holds its orbit by collecting
 ionospheric electrons on a positive body and expelling them. The mission model needs the electron
 current that the can collects at a given bias. That current comes from WarpX particle-in-cell (PIC)
-runs ("the collection model"), set up in `pic_sims/collection_model/` and `future_work/ion_drag_2d/`.
+runs ("the collection model"), set up in `concept/pic_sims/collection_model/` and `spacecraft/ion_drag/`.
 
 Two numbers for the can at +40 V (n = 1.627·10¹² m⁻³, Te = 1318.8 K, no magnetic field) frame the problem:
 
 | Run | Flow | Current |
 |---|---|---|
-| `pic_sims/collection_model/can_20x120_curve` (RZ, ions 25 mₑ, mirror plane, 23 µs) | none | 2.487 ± 0.057 mA (what the mission model uses) |
-| `future_work/ion_drag_2d/reference_results/d20_40V_m400` (RZ, ions 400 mₑ with the O⁺ ram energy) | 7.1 km/s | 5.746 ± 0.010 mA |
-| `future_work/ion_drag_2d/reference_results/d20_40V_m1836` (same, ions 1836 mₑ) | 7.1 km/s | 5.755 ± 0.012 mA |
+| `concept/pic_sims/collection_model/can_20x120_curve` (RZ, ions 25 mₑ, mirror plane, 23 µs) | none | 2.487 ± 0.057 mA (what the mission model uses) |
+| `spacecraft/ion_drag/reference_results/d20_40V_m400` (RZ, ions 400 mₑ with the O⁺ ram energy) | 7.1 km/s | 5.746 ± 0.010 mA |
+| `spacecraft/ion_drag/reference_results/d20_40V_m1836` (same, ions 1836 mₑ) | 7.1 km/s | 5.755 ± 0.012 mA |
 
 So flow raised the current 2.3× in 2D, and no magnetic field was included. The question was whether
 to trust this. No flight has measured a body like the can, but the ISS Floating Potential Measurement
@@ -210,7 +210,7 @@ Current measurement: WarpX's boundary buffer records every macroparticle absorbe
 
 Command: `python probe_3d.py --sweep s1 --bias 40 --out outputs/s1_40V_B` (defaults give the table above).
 
-### 4.2 The 2D deck, `../ion_drag_2d/ion_drag_rz.py --sphere` (no field)
+### 4.2 The 2D deck, `../../ion_drag/ion_drag_rz.py --sphere` (no field)
 
 The can's flow deck with the body replaced by the sphere. RZ, the flow along the axis, ions 400 mₑ with the
 O⁺ ram energy, cells 5.25 mm (= the can run's 1 mm × λ_D/λ_D,can, i.e. 0.51 λ_D), box r ≤ 1.26 m, z ∈
@@ -252,8 +252,8 @@ mean of the last four quarter-crossing means that `analyze.py` prints as the his
 
 | Run | Ion mass | Current at +40 V |
 |---|---|---|
-| `../ion_drag_2d/reference_results/d20_40V_m400` | 400 mₑ, O⁺ ram energy | 5.746 ± 0.010 mA |
-| `../ion_drag_2d/reference_results/d20_40V_m1836` | 1836 mₑ (hydrogen), O⁺ ram energy | 5.755 ± 0.012 mA |
+| `../../ion_drag/reference_results/d20_40V_m400` | 400 mₑ, O⁺ ram energy | 5.746 ± 0.010 mA |
+| `../../ion_drag/reference_results/d20_40V_m1836` | 1836 mₑ (hydrogen), O⁺ ram energy | 5.755 ± 0.012 mA |
 
 The shortcut holds without a field. With the field, see 5.5.
 
@@ -333,10 +333,10 @@ within the middle 70 %, z below 85 % of the height) at the last step:
 
 | Run | Current at +40 V | × measured | Machine |
 |---|---|---|---|
-| 2D, sweep 1, flow (`../ion_drag_2d/reference_results/iss_s1_40V_flow`) | 2.500 ± 0.005 mA | 3.55 | RTX 3060 |
-| 2D, sweep 2, flow (`../ion_drag_2d/reference_results/iss_s2_40V_flow`) | 3.102 ± 0.007 mA | 2.66 | RTX 3060 |
+| 2D, sweep 1, flow (`../../ion_drag/reference_results/iss_s1_40V_flow`) | 2.500 ± 0.005 mA | 3.55 | RTX 3060 |
+| 2D, sweep 2, flow (`../../ion_drag/reference_results/iss_s2_40V_flow`) | 3.102 ± 0.007 mA | 2.66 | RTX 3060 |
 | 3D, sweep 1, flow (`reference_results/s1_40V_noB`) | 2.515 ± 0.001 mA | 3.57 | A100 |
-| **2D, sweep 1, no flow** (`../ion_drag_2d/reference_results/iss_s1_40V_noflow_m25`, ions 25 mₑ) | **0.910 ± 0.037 mA** | **1.29** | RTX 3060 |
+| **2D, sweep 1, no flow** (`../../ion_drag/reference_results/iss_s1_40V_noflow_m25`, ions 25 mₑ) | **0.910 ± 0.037 mA** | **1.29** | RTX 3060 |
 
 - The 3D and 2D codes, both without a field, should agree: 3D gives 2.515 mA, 2D 2.500 mA (+0.6 %). The
   3D box walls sit at 0.02–0.07 V, so the no-field structure is contained.
@@ -425,7 +425,7 @@ because flow and field cancel (5.6, Appendix A).
 
 ```bash
 # environment: WarpX with Python bindings and CUDA (or CPU, much slower), numpy, scipy
-cd future_work/iss_probe
+cd spacecraft/collection/iss_probe
 python analyze.py                           # every number in sections 2, 3.3, 5 and 6, from the outputs
 python drift_check.py reference_results/s1_0V_B       # the E x B comparison of 5.2
 python iss_probe.py s1 40                   # the 2D deck arguments
@@ -437,17 +437,17 @@ pip install cdflib ppigrf && python data_check.py iss_sp_fpmu_20060805_v02.cdf
 python digitize_fig4.py wlp_crop.png out.txt   # crop recipe in the script's docstring
 ```
 
-**Every run in this report** (from `future_work/`; times are wall-clock, machine in each 3D run's `machine.txt`):
+**Every run in this report** (from this folder; times are wall-clock, machine in each 3D run's `machine.txt`):
 
 ```bash
 # 2D (RZ), local RTX 3060
-cd ion_drag_2d
+cd ../../ion_drag
 python ion_drag_rz.py --sphere --radius 0.0508 --bias 40.0 --mass 400 --ram-eV 4.5095 --n0 5.6670e+10 --te-K 1268.0 --ti-K 1000.0 --ee-log 40867 --cell 0.00525 --r-max 1.2600 --z-lo -1.0920 --z-hi 1.5960 --t-end 8.537e-05 --out outputs/iss_s1_40V_flow        # 1.85 h
 python ion_drag_rz.py --sphere --radius 0.0508 --bias 40.0 --mass 400 --ram-eV 4.5095 --n0 9.0220e+10 --te-K 1731.0 --ti-K 1000.0 --ee-log 51662 --cell 0.00486 --r-max 1.1664 --z-lo -1.0109 --z-hi 1.4774 --t-end 7.903e-05 --out outputs/iss_s2_40V_flow        # 1.64 h
 python ion_drag_rz.py --sphere --radius 0.0508 --bias 40.0 --mass 25 --ram-eV 0 --n0 5.6670e+10 --te-K 1268.0 --ti-K 1000.0 --ee-log 40867 --cell 0.00525 --r-max 1.2600 --z-lo -1.0920 --z-hi 1.5960 --t-end 1.2e-04 --out outputs/iss_s1_40V_noflow_m25           # 1.98 h
 
 # 3D, all with --arena-gb 8 --bias 40 unless noted
-cd ../iss_probe
+cd ../collection/iss_probe
 python probe_3d.py --sweep s1 --out outputs/s1_40V_B                                                   # the test, RTX 3060, 3.18 h
 python probe_3d.py --sweep s2 --out outputs/s2_40V_B                                                   # the test, A100, 0.74 h
 python probe_3d.py --sweep s1 --bias 0 --out outputs/s1_0V_B                                           # RTX 3060, 0.48 h
@@ -514,16 +514,16 @@ start and end time (UTC) of each cloud run.
 | `drift_check.py` | E×B drift from a run's mean potential (5.2) |
 | `cloud/` | the Colab A100 pipeline and its log (`go.log`) |
 | `session_state/` | working notes in time order (`report_notes.md`), the queue and its log (`q/done.txt`), the deck before `--angle`, smoke tests, the NASA file, the paper; git-ignored |
-| `../ion_drag_2d/ion_drag_rz.py` | the 2D deck (can and sphere) |
-| `../ion_drag_2d/reference_results/` | 2D runs: the can (`d20_*`) and the probe (`iss_*`), without the potential maps |
-| `../mission_analysis/scripts/` | the mission-impact scripts of appendix A |
-| `../../research_notes/flow_and_current_collection_2026-12-08.md` | background: flight and lab evidence |
+| `../../ion_drag/ion_drag_rz.py` | the 2D deck (can and sphere) |
+| `../../ion_drag/reference_results/` | 2D runs: the can (`d20_*`) and the probe (`iss_*`), without the potential maps |
+| `../../flights/scripts/` | the mission-impact scripts of appendix A |
+| `../../../research_notes/flow_and_current_collection_2026-12-08.md` | background: flight and lab evidence |
 
 ## Appendix A. What this means for the Ø20 × 120 mm can
 
 The mission model uses the can's collection curve from 2D runs with **no flow and no field** (2.487 mA at
 +40 V in the anchor plasma). Call f the ratio of the real current to that curve. The 1986–2025 orbit
-flights (`../mission_analysis/scripts/`, run with `/home/rsc/miniforge3/envs/tudat-sk/bin/python`) give:
+flights (`../../flights/scripts/`, run with `/home/rsc/miniforge3/envs/tudat-sk/bin/python`) give:
 
 | Ion drag | f = 1.3 | f = 1.0 | f = 0.85 | f = 0.7 | f = 0.5 |
 |---|---|---|---|---|---|
@@ -544,6 +544,6 @@ The probe test does not give f for the can. Two readings:
   2.3× that flow alone gave the can in 2D (5.75 mA).
 
 The second reading is physics, the first is arithmetic, but neither is a simulation. **The decisive run is a
-3D can run with flow and field in the anchor plasma.** (Done on 2026-12-10, `../can_20x120_flow_b/`: the winged
+3D can run with flow and field in the anchor plasma.** (Done on 2026-12-10, `../wings_flow_field/`: the winged
 can collects 1.73–1.78× its no-flow current at 14 and 40 V, and feels 1.9× the 2D ion drag at 14 V.) The probe test says such a run can be trusted to about
 ±30 %, reading 13–27 % high.

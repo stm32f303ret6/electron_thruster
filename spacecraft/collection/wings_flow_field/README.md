@@ -12,7 +12,7 @@ This folder runs the 14 V point only, as the user decided on 2026-12-10. A curve
 
 `can_flow_b.py` joins two existing decks and adds no physics of its own:
 
-- **Body, grid, plasma, collisions, booking** from `../winged_can_3d/wing_collection.py` (`--shape bare`):
+- **Body, grid, plasma, collisions, booking** from `../wings_3d/wing_collection.py` (`--shape bare`):
   Ø20 × 120 mm can, 60 mm wings (tip 70 mm from the axis), bare-metal wing backs at the can's bias,
   solar-cell faces insulated at −0.4 V. Cells 2 × 1 × 2 mm. n = 1.627·10¹² m⁻³, Te = 1318.8 K,
   Ti = 936.2 K, lnΛ = 8090.
@@ -21,13 +21,13 @@ This folder runs the 14 V point only, as the user decided on 2026-12-10. A curve
   unmagnetized light ions (400 mₑ with the O⁺ ram energy).
 
 Craft frame for a prograde near-equatorial orbit: the plasma flows along the can's axis at 7100 m/s
-(orbit minus corotation, as the 2D can runs in `../ion_drag_2d/`). B = 30 µT along the wing span
+(orbit minus corotation, as the 2D can runs in `../../ion_drag/`). B = 30 µT along the wing span
 (north; the paper's value). E = −V × B = 0.213 V/m toward zenith. The span midplane, normal to B, is a
 mirror: half the craft is simulated.
 
 | | No flow, no field (reference) | This run |
 |---|---|---|
-| Run | `../winged_can_3d/reference_results/d20_bare_14V` | `reference_results/bare_14V_flow_B` |
+| Run | `../wings_3d/reference_results/d20_bare_14V` | `reference_results/bare_14V_flow_B` |
 | Part simulated | a quarter (two mirrors) | a half (span mirror only) |
 | Box | ±192 mm | ±192 mm across; 168 mm upstream, 248 mm downstream (the 2D flow runs' proportions) |
 | Ions | 25 mₑ, thermal | 400 mₑ, O⁺ ram energy |
@@ -94,7 +94,7 @@ downloads, then deletes the VM and the NAT router).
 the run resumed from its last checkpoint (the first time from step 0, so the first 50 minutes were lost).
 A restart appends to `ledger.csv`, so `analyze.py` keeps each step's last row: the segment that continues
 through the checkpoints. The no-flow reference at 40 V is `d20_bare_40V` from 7 µs on, as at 14 V: 3.738 mA
-(`../winged_can_3d/README.md` quotes 3.764 mA from a slightly different window).
+(`../wings_3d/README.md` quotes 3.764 mA from a slightly different window).
 
 ## Results
 
@@ -132,7 +132,7 @@ estimate, the craft survives 1986–2025 at f = 1.0 and falls at f = 0.85. Every
 collection model does not make the can fall. Not covered by these runs: ion drag (not measured here: the 2D
 estimate is used), 80 V (extrapolated), other field directions (B along the span only, 30 µT), one seed.
 
-**Flights with the measured factor** (2026-12-10 18:20, `../mission_analysis/scripts/ion_cur.py` jobs, 1986–1992, the
+**Flights with the measured factor** (2026-12-10 18:20, `../../flights/scripts/ion_cur.py` jobs, 1986–1992, the
 hardest maximum; ion drag 0.36× of the 2D estimate; 450 km, 500 km when the 81-day F10.7 > 80; lowest altitude
 per year 1989–1992):
 
@@ -141,7 +141,7 @@ per year 1989–1992):
 | 80 % | in orbit, 491/491/490/493 km | in orbit, 492/491/491/497 | in orbit, 495/496/493/499 | in orbit, 497/499/496/499 |
 | 70 % | **falls 22 Aug 1990** | | | in orbit, 493/493/492/499 |
 
-**Ion drag is not measured in 3D** (`can_flow_b.py` books currents only; the 2D deck `../ion_drag_2d/ion_drag_rz.py`
+**Ion drag is not measured in 3D** (`can_flow_b.py` books currents only; the 2D deck `../../ion_drag/ion_drag_rz.py`
 books momentum). How much it may grow before the can falls, at f = 1.73 (same flights, 1989–1992 lowest altitudes):
 
 | Ion drag (× the 2D estimate 0.36) | 0 | 1 | 2 | 3 | 4 | 6 |
@@ -200,7 +200,7 @@ plus momentum booking only: particles saved at the five absorbing walls, the box
 momentum, the force of the applied B on the electrons (−e B Σ w u_y), and the electric stress on the x walls
 (½ε₀E_x²). Same inputs and seed; the physics is unchanged, so the current should repeat 3.85 mA within ~2 %.
 
-**Method** (as `../ion_drag_2d/ion_drag_rz.py`, plus the field): force on the half craft along the flow =
+**Method** (as `../../ion_drag/ion_drag_rz.py`, plus the field): force on the half craft along the flow =
 injected x momentum (from the faces, as WarpX samples them: `SampleGaussianFluxDistribution.H`) − momentum
 leaving through the walls + B force on the electrons + wall stress − change of the box's momentum. Whole
 craft = 2×. The ions get no net force from the applied fields (the deck takes the push back every step).
@@ -258,7 +258,7 @@ R = whole-craft drag / 4.89 nN.
 
 ### Flights with an ideal converter (2026-12-10 22:00; converter efficiency set out of scope by the user)
 
-`../mission_analysis/scripts/fly_ideal.py`: 1986–2025, converter efficiency 1.0, 450 km in quiet years and 500 km
+`../../flights/scripts/fly_ideal.py`: 1986–2025, converter efficiency 1.0, 450 km in quiet years and 500 km
 when the 81-day F10.7 > 80. Ion drag x × 4.45 cm²/V (2D estimate 0.36; this 3D 14 V run 0.69).
 
 | Current factor f | Ion drag | Result | Lowest altitude in the 1989–91 maximum |
@@ -275,5 +275,5 @@ In every case the can stays between 450 and 500 km through four maxima. The othe
 ### Converter (2026-12-10 22:00)
 
 Converter efficiency is out of scope for the project: every result now uses an ideal converter (`CONV = 1` in
-`../mission_analysis/scripts/can_10x90_power.py`). The 80 % and 70 % rows and bands above are kept as written, because
+`../../flights/scripts/can_10x90_power.py`). The 80 % and 70 % rows and bands above are kept as written, because
 they were fixed before the runs; the ideal-converter flights are the last table above (in orbit 1986–2025 in every case).

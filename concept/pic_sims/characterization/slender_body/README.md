@@ -281,7 +281,7 @@ other.
 ## Cost
 
 ~6.5 GPU-h. 159k steps, $\Delta t \approx 5.0$ ps, 200 × 608 grid. CUDA
-build required (`../../../SETUP.md`).
+build required (`../../../../SETUP.md`).
 
 ## Commands
 

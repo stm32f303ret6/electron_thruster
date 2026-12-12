@@ -1,7 +1,7 @@
 # Flights with ion drag and a current factor (Ø D × L winged cans)
 
 Exploratory scripts, not a registered stage. They rerun the flight numbers of the ISS probe report
-(`../iss_probe/REPORT.md`, appendix A) and of the flow-and-field can runs (`../can_20x120_flow_b/README.md`).
+(`../collection/iss_probe/REPORT.md`, appendix A) and of the flow-and-field can runs (`../collection/wings_flow_field/README.md`).
 
 | Script in `scripts/` | What it does |
 |---|---|
@@ -20,6 +20,6 @@ Exploratory scripts, not a registered stage. They rerun the flight numbers of th
   - x = 0.36 is the 2D drag area over the 2D ray trace (38 of 105 cm² at 40 V; the committed 2D run gives 34 cm²).
     This estimate does depend on the 4.45.
 - **Run** from the repository root, in the orbit environment (`tudat-sk`), for example
-  `python future_work/mission_analysis/scripts/fly_ideal.py`. They need the 1986–2025 orbit runs of
+  `python spacecraft/flights/scripts/fly_ideal.py`. They need the 1986–2025 orbit runs of
   `scripts/solar_cycle_runs.py`.
 - **Output** per job: "in orbit" or "FALLS <date>", then the lowest altitude per year.

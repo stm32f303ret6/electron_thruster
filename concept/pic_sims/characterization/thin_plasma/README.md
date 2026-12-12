@@ -151,7 +151,7 @@ other.
 ## Cost
 
 ~8.4 GPU-h for the 800 ns reference (159k steps, enlarged domain); the
-2.4 µs continuation is ~3× that. CUDA build required (`../../../SETUP.md`).
+2.4 µs continuation is ~3× that. CUDA build required (`../../../../SETUP.md`).
 
 ## Commands
 

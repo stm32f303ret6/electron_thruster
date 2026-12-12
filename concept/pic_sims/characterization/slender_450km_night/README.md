@@ -14,7 +14,7 @@ ionosphere of the paper's orbit at 450 km near solar maximum**. Companion:
 | Tᵢ | 936.2 K | **1086 K** | same rows |
 | λ_D, r/λ_D | 1.96 mm, 2.54 | 3.13 mm, 1.60 | |
 
-Rows: `orbit_sims/validation_cases/slender_can/450km_station_keeping_2024/`
+Rows: `concept/orbit_cases/slender_can/450km_station_keeping_2024/`
 (near-equatorial 0.5°, IRI-2020 along the TudatPy track, 5-min rows over 2024;
 medians of n_e, Tₑ, Tᵢ taken separately). At 450 km in 2024 the night side
 carries 38 % of the year's beam energy; its floats in the mission model are
@@ -61,7 +61,7 @@ values with `slender_body`.
 
 ```bash
 conda activate warpx-cpu-mpich-dev
-cd pic_sims/ladder/capstone/2_chipsat_thruster
+cd concept/pic_sims/ladder/capstone/2_chipsat_thruster
 python simulation.py --config ../../../characterization/slender_450km_night/config.yaml \
     --outputs-dir ../../../characterization/slender_450km_night/outputs
 python analyze.py --run ../../../characterization/slender_450km_night/outputs/<run-id> \

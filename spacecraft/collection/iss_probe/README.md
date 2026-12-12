@@ -80,7 +80,7 @@ was still filling) when this rule was written.
 ## Setup
 
 - `iss_probe.py`: the measured values above, and the arguments for the 2D deck
-  (`../ion_drag_2d/ion_drag_rz.py --sphere`).
+  (`../../ion_drag/ion_drag_rz.py --sphere`).
 - `probe_3d.py`: 3D, flow along +x, B along +z (taken as 90° to the flow; really 75° and 106°), half box
   (mirror plane z = 0, normal to B), 216 × 176 × 88 cells of 1 λ_D, two ion crossings, ppc 8.
 - **Copied from the can runs, in Debye lengths:** box, cell, flux injection, empty start, ion mass 400 mₑ with the

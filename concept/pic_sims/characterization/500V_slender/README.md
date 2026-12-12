@@ -101,7 +101,7 @@ Every gun law transfers cleanly from 350 V to 500 V:
 - **Zero beam interception:** `0.000 %` cathode return, `0.020 %` body hit (`99.33 %` cumulative escape, highest in the campaign).
 - **Energy coupling:** $\kappa(500\ \mathrm{V}) = 0.8055$ matches the 100–300 V calibrated $\kappa = 0.8063$ to **−0.09 %** (`375.64 eV` measured vs `375.98 eV` predicted).
 - **Thrust slope:** $c_F(500\ \mathrm{V}) = 3.3101$ matches `350V_400km_slender` (`3.3095`) to **+0.02 %**, and sits +1.31 % above the squat-calibrated `3.2675` (`86.93 nN` measured vs `85.85 nN` conservative model prediction).
-- **Finite-time ion transient note:** `phi_body` ended at 37.23 V (`+41.9 mV/ns` over the last 50 ns). The `400 m_e` ion-evacuation wave peaked in `500–600 ns` (`current_balance = 6.24 %`) and decayed monotonically through the tail (`5.63 %` @ 600–700 ns → `5.064 %` @ 640–800 ns → `4.80 %` @ 700–800 ns → `4.50 %` @ 750–800 ns). Settled collection equilibrium is separately supplied by `pic_sims/collection_model/` (`23 µs`, `25 m_e`).
+- **Finite-time ion transient note:** `phi_body` ended at 37.23 V (`+41.9 mV/ns` over the last 50 ns). The `400 m_e` ion-evacuation wave peaked in `500–600 ns` (`current_balance = 6.24 %`) and decayed monotonically through the tail (`5.63 %` @ 600–700 ns → `5.064 %` @ 640–800 ns → `4.80 %` @ 700–800 ns → `4.50 %` @ 750–800 ns). Settled collection equilibrium is separately supplied by `concept/pic_sims/collection_model/` (`23 µs`, `25 m_e`).
 
 Evidence snapshot: `reference_results/20261130T024224Z_cf5819c3/`.
 

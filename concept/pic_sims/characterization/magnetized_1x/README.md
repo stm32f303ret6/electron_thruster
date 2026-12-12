@@ -4,7 +4,7 @@ Same system as the anchor with a uniform axial magnetic field at flight
 strength, Bz = 30 µT. Tier M1a of the magnetized axis, pre-registered
 2026-08-08 before the run (plan section below). The shared pre-run
 `MAGNETIZED_PLAN.md` is preserved in git history; its never-run tier-M2
-design moved to `../../../future_work/M2_TRANSVERSE_B.md`.
+design moved to `../../../../future_work/M2_TRANSVERSE_B.md`.
 
 [![dashboard](viz/20260810T064845Z_5e785001_dashboard.gif)](viz/20260810T064845Z_5e785001_dashboard.mp4)
 
@@ -21,7 +21,7 @@ questions:
    existing RZ deck.
 2. Far field: where does the emitted momentum end up once the exhaust
    gyrates at r_g ≈ 1.4 m? Not answerable in RZ at 30 mm. That is tier M2,
-   still open (`../../../future_work/M2_TRANSVERSE_B.md`).
+   still open (`../../../../future_work/M2_TRANSVERSE_B.md`).
 
 The only external B compatible with the RZ deck is axial, which is exactly
 the field-aligned-firing configuration, the fallback operating mode if the
@@ -113,7 +113,7 @@ other.
 ## Cost
 
 ~6.4 GPU-h. 159k steps, dt ≈ 5.0 ps, 200 × 440 grid. CUDA build required
-(`../../../SETUP.md`).
+(`../../../../SETUP.md`).
 
 ## Commands
 
@@ -127,6 +127,6 @@ python ../../ladder/capstone/2_chipsat_thruster/analyze.py --run outputs/<run-id
 
 ## Limitations
 
-- field-aligned geometry only; the transverse case (tier M2, beam gyroradius ~1.4 m vs the 30 mm domain) is the project's largest unexamined question (`../../../future_work/M2_TRANSVERSE_B.md`)
+- field-aligned geometry only; the transverse case (tier M2, beam gyroradius ~1.4 m vs the 30 mm domain) is the project's largest unexamined question (`../../../../future_work/M2_TRANSVERSE_B.md`)
 - single field point at 1×; the axis is bracketed only by the 10× companion
 - anchor limitations inherited: single grid/PPC/seed, reduced ion mass 400 mₑ

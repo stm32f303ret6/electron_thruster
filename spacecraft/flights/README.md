@@ -1,4 +1,4 @@
-# Mission analysis (future work)
+# Flights: mission analysis of the winged cans
 
 > **Converter (2026-12-10): ideal.** `CONV = 1` in `scripts/can_10x90_power.py` sets every supply; converter
 > losses are out of scope. The flights, tables and power caps in this file, `SOLAR_CYCLES.md`, `CAN_20x120.md` and
@@ -29,16 +29,17 @@
 | [`reference_results/solar_cycles/`](reference_results/solar_cycles/) | Altitude tracks of those flights |
 | [`CAN_20x120.md`](CAN_20x120.md) | A can with 5× the volume (Ø20 × 120 mm, 60 mm wings): also survives 1986–2025, with less margin |
 | [`CAN_20x120_ATTITUDE.md`](CAN_20x120_ATTITUDE.md) | The same can with several emitters: braking without a turn, attitude control, deorbit |
-| [`WINGED_CANS_SPEC.md`](WINGED_CANS_SPEC.md) | Frozen geometry, mass, solar budget and parts fit of the two edge-on `—o—` winged cans |
-| [`T_CHIPSAT_PLAN.md`](T_CHIPSAT_PLAN.md) | Plan for an asymmetric T-shape ChipSat (plan only, nothing run; superseded in pose by the symmetric `—o—`) |
-| [`cad/spacecraft_family.scad`](cad/spacecraft_family.scad) | Real-size OpenSCAD model of the three cans, flight pose, drag and beam directions |
-| [`cad/imgs/`](cad/imgs/) | Renders used below |
+| [`ION_DRAG_FLIGHTS.md`](ION_DRAG_FLIGHTS.md) | Flights with ion drag and a measured current factor |
+| [`WINGED_CANS_SPEC.md`](../design/WINGED_CANS_SPEC.md) | Frozen geometry, mass, solar budget and parts fit of the two edge-on `—o—` winged cans |
+| [`T_CHIPSAT_PLAN.md`](../../future_work/T_CHIPSAT_PLAN.md) | Plan for an asymmetric T-shape ChipSat (plan only, nothing run; superseded in pose by the symmetric `—o—`) |
+| [`cad/spacecraft_family.scad`](../design/cad/spacecraft_family.scad) | Real-size OpenSCAD model of the three cans, flight pose, drag and beam directions |
+| [`cad/imgs/`](../design/cad/imgs/) | Renders used below |
 | [`scripts/sun_factor.py`](scripts/sun_factor.py) | Orbit-averaged sun factor of edge-on panel layouts vs β |
 | [`scripts/beta_by_orbit.py`](scripts/beta_by_orbit.py) | Yearly β range and mean sun factor per orbit |
 | [`scripts/can_10x90_power.py`](scripts/can_10x90_power.py) | Beam power `can_10x90_winged` needs at 450 km against its solar supply |
 | [`scripts/can_10x90_life.py`](scripts/can_10x90_life.py) | Its altitude over time when the solar supply limits the thrust |
 | [`scripts/can_20x120_life.py`](scripts/can_20x120_life.py) | Power and lifetime of the Ø20 × 120 mm can |
-| [`scripts/can_20x120_converter.py`](scripts/can_20x120_converter.py) | The same can through the 1989–92 maximum on a real HV converter ([`ELECTRONICS.md`](../ELECTRONICS.md)); out of scope since 2026-12-10, every other result uses an ideal converter (`CONV = 1` in `can_10x90_power.py`) |
+| [`scripts/can_20x120_converter.py`](scripts/can_20x120_converter.py) | The same can through the 1989–92 maximum on a real HV converter ([`ELECTRONICS.md`](../design/ELECTRONICS.md)); out of scope since 2026-12-10, every other result uses an ideal converter (`CONV = 1` in `can_10x90_power.py`) |
 | [`scripts/can_20x120_attitude.py`](scripts/can_20x120_attitude.py) | Torques, turn times and deorbit times of that can |
 | [`scripts/solar_cycle_runs.py`](scripts/solar_cycle_runs.py) | Recreates the 1986–2025 orbit runs that script needs |
 | [`scripts/low_altitude_drag.py`](scripts/low_altitude_drag.py) | Drag multipliers below 400 km from the committed free-fall runs |
@@ -46,15 +47,15 @@
 
 **Committed evidence for these bodies, outside this folder:**
 
-- `orbit_sims/validation_cases/can_10x30_winged/`: 16 TudatPy cases (station
+- `spacecraft/orbit_cases/can_10x30_winged/`: 16 TudatPy cases (station
   keeping + free fall, 400–550 km, 2024/2019)
-- `orbit_sims/validation_cases/can_10x90_winged/`: 4 TudatPy cases (the same
+- `spacecraft/orbit_cases/can_10x90_winged/`: 4 TudatPy cases (the same
   two modes and epochs, 450 km only)
-- `pic_sims/collection_model/can_10x90_curve/`: settled closed-cylinder
+- `concept/pic_sims/collection_model/can_10x90_curve/`: settled closed-cylinder
   collection curve (4.4/14/40 V) for the `can_10x90_winged` body
-- `pic_sims/collection_model/can_15x90_curve/`, `can_20x120_curve/`: the same
+- `concept/pic_sims/collection_model/can_15x90_curve/`, `can_20x120_curve/`: the same
   for two larger bodies that no longer have orbit cases
-- `future_work/winged_can_3d/`: the Ø10 × 90 and Ø20 × 120 mm cans with their wings, 3D, 14 to 80 V
+- `spacecraft/collection/wings_3d/`: the Ø10 × 90 and Ø20 × 120 mm cans with their wings, 3D, 14 to 80 V
 - `orbit_sims/spacecraft.py`: the edge-on wing drag model (`S_ref`)
 - The PocketQube is a separate design: `future_work/pocketqube_pic_stages/`
 
@@ -62,19 +63,19 @@
 
 ## 1. The spacecraft family
 
-![Top view, all to scale](cad/imgs/spacecraft_top.png)
+![Top view, all to scale](../design/cad/imgs/spacecraft_top.png)
 
 *Top view, everything to scale (100 mm bar). Blue arrows: ram flow, which is
 the drag direction (−Y). Green: velocity and thrust (+Y). Orange: electron beam
 leaving the aft gun (−Y). Noses are aligned at y = 0.*
 
-![3D view from behind and above](cad/imgs/spacecraft_3d.png)
+![3D view from behind and above](../design/cad/imgs/spacecraft_3d.png)
 
 *Chase view: solar cells (dark blue, 10 mm grid) face zenith; the silver can is
 the bare electron collector; the dark aft band is the 4.7 mm gun section with
 the emitter die on the aft face.*
 
-![Front view: what the flow sees](cad/imgs/spacecraft_front.png)
+![Front view: what the flow sees](../design/cad/imgs/spacecraft_front.png)
 
 *Front view, what the ram flow sees. The wings are 0.45 mm lines edge-on, yet
 they dominate the drag of the winged cans through grazing skin friction on
@@ -103,7 +104,7 @@ mounting for weathervane stability); body cells drawn as a 120° zenith strip
 Regenerate the renders (OpenSCAD ≥ 2019.05; preview mode keeps colours):
 
 ```bash
-cd future_work/mission_analysis/cad
+cd spacecraft/design/cad
 openscad -o imgs/spacecraft_top.png   --imgsize=2400,1400 --projection=o --camera=60,-27,0,0,0,0,640 --colorscheme=Tomorrow spacecraft_family.scad
 openscad -o imgs/spacecraft_3d.png    --imgsize=2400,1400 --projection=p --camera=-60,-440,270,110,-30,-20 -D SHOW_LEGEND=false --colorscheme=Tomorrow spacecraft_family.scad
 openscad -o imgs/spacecraft_front.png --imgsize=2400,800  --projection=o --camera=113,0,-8,90,0,180,330 -D SHOW_FLOW=false -D SHOW_LEGEND=false -D SHOW_LABELS=false -D SHOW_BEAM=false -D SHOW_FRONT_LABELS=true --colorscheme=Tomorrow spacecraft_family.scad
@@ -151,7 +152,7 @@ In 2019 it needs only 33–44 mW.
 
 Falls = reaches 200 km, against d 186 with the thruster off. Solar data after
 2025-07-02 is forecast. Bare-back collection is measured at 14 and 40 V
-([`winged_can_3d`](../winged_can_3d/README.md)) and extrapolated to the ~80 V
+([`wings_3d`](../collection/wings_3d/README.md)) and extrapolated to the ~80 V
 median float; insulated wings at 14 V only. Extra ion drag is not included.
 
 **Flown from January 2019, it holds 450 km until mid-2024** (bare backs, either cell type; the mean
@@ -195,7 +196,7 @@ Wings raise the first ratio and lower the second: they add drag (friction on
 their faces) without adding collector, so the body floats higher. The ideal
 craft has both high; with insulated wings they compete for the same surface.
 Bare-metal wing back faces ease this: 2.4× the current of insulated wings at 14 V in 3D
-([`winged_can_3d`](../winged_can_3d/README.md)).
+([`wings_3d`](../collection/wings_3d/README.md)).
 
 **Long thin cylinders** are the right direction for skin/`S_ref`, with limits:
 skin/`S_ref` saturates at ~32 (≈10 at L/r 6, 14 at 12, 19 at 24); gravity
@@ -280,7 +281,7 @@ Any non-equatorial orbit, and much of the equatorial night side, rests on
 the collection law below the densities it was calibrated at. Thinner plasma
 means a larger sheath (λ_D 2.0 → 4–5 mm), which could collect *better* per
 area than the fitted law assumes. The only existing low-density point is
-`pic_sims/characterization/thin_plasma/` (a 2.4 µs gun-in-can run on the old
+`concept/pic_sims/characterization/thin_plasma/` (a 2.4 µs gun-in-can run on the old
 squat body at n₀/3), which found the law conservative. The thinnest *settled*
 collection curve is the 450 km night median (r/λ_D = 1.60); the mission model
 holds α at that value below it.
@@ -324,7 +325,7 @@ In order:
    (2024/2019) with IRI along the track; one 12-year capped run like the
    PocketQube mission cycle to include the feedback the dip estimate ignores.
 4. **Design checks as the gates require:** emitter area if one gun still
-   limits (`../OPTIMIZATION_LEVERS.md` lever #1); attitude stability of long
+   limits (`../../future_work/OPTIMIZATION_LEVERS.md` lever #1); attitude stability of long
    bodies and vertical fins (gravity gradient vs drag torque).
 5. **Write-up:** design rules (two shape ratios, β/orbit selection, the
    winning configuration).
@@ -338,11 +339,11 @@ Non-technical check first: which rideshare orbits are actually available
 
 ```bash
 conda activate tudat-sk                     # tudatpy 1.0, iricore (orbit_sims/README.md)
-python future_work/mission_analysis/scripts/sun_factor.py           # seconds
-python future_work/mission_analysis/scripts/beta_by_orbit.py        # ~30 s
-python future_work/mission_analysis/scripts/low_altitude_drag.py    # seconds
-python future_work/mission_analysis/scripts/can_10x90_power.py      # ~1 min
-python future_work/mission_analysis/scripts/thin_plasma_sizing.py   # seconds
+python spacecraft/flights/scripts/sun_factor.py           # seconds
+python spacecraft/flights/scripts/beta_by_orbit.py        # ~30 s
+python spacecraft/flights/scripts/low_altitude_drag.py    # seconds
+python spacecraft/flights/scripts/can_10x90_power.py      # ~1 min
+python spacecraft/flights/scripts/thin_plasma_sizing.py   # seconds
 ```
 
 **Caveats common to this folder:** κ = 1 throughout (the PIC-measured 0.806

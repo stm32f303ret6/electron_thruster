@@ -1,5 +1,11 @@
 # Future work: controller optimization and geometry-specific studies
 
+**The winged-can work moved to [`../spacecraft/`](../spacecraft/README.md) on 2026-12-12**, and the cathode launch
+check to [`../concept/`](../concept/README.md). What stays here are plans that have not started
+([1U CubeSat](1U_LOW_ORBIT_PLAN.md), [T-shape ChipSat](T_CHIPSAT_PLAN.md),
+[optimization levers](OPTIMIZATION_LEVERS.md)), one design note that was not built
+([`M2_TRANSVERSE_B.md`](M2_TRANSVERSE_B.md)), and the scope decision below.
+
 This folder holds engineering work deliberately excluded from the
 concept-feasibility argument (scope decision below). The main contribution
 claims only that the thruster mechanism is physically and energetically
@@ -48,7 +54,7 @@ P [mW] = F · sqrt(V) / c_eff              c_eff = c_F · sqrt(kappa) = 3.267  (
 
 Validated to 4–6 % against the three PIC frontier anchors (100/200/300 V),
 using their own launch (PIC-measured kappa = 0.806, c_eff = 2.934); the
-mission uses kappa = 1 since 2026-11-30 ([`CATHODE_LAUNCH_PLAN.md`](CATHODE_LAUNCH_PLAN.md)),
+mission uses kappa = 1 since 2026-11-30 ([`CATHODE_LAUNCH_PLAN.md`](../concept/CATHODE_LAUNCH_PLAN.md)),
 and the mission model `model/simple_model.py` uses the ideal constant
 c_eff = C = sqrt(2 m_e / e) = 3.372 (no fitted c_F).
 
@@ -64,7 +70,7 @@ neither of which belongs in the concept argument:
    emission-type overheads (gate power etc.). All of these are geometry- and
    cathode-specific. The 0.81 energy fraction was listed here too, but it is
    a launch-plane artifact of the simulation, not a device loss ("Open
-   items" below, [`CATHODE_LAUNCH_PLAN.md`](CATHODE_LAUNCH_PLAN.md)).
+   items" below, [`CATHODE_LAUNCH_PLAN.md`](../concept/CATHODE_LAUNCH_PLAN.md)).
 
 The theoretical lower bound plus its measured 4–7 % closure in the
 high-escape regime is therefore sufficient for the concept paper. The
@@ -124,10 +130,10 @@ than to a universal electron-gun limit.
    (table above).
 5. Magnetized axis. Tier M1 (field-aligned Bz, executed 2026-08-10) closed
    the near-field half: null at 1× LEO, an ~11 % thrust tax through the
-   float at 10× (`../pic_sims/characterization/magnetized_1x/`,
+   float at 10× (`../concept/pic_sims/characterization/magnetized_1x/`,
    `magnetized_10x/`). Transverse B (tier M2, the flight geometry) is
    executed 2026-09-01 as a 3D deck with the body resolved
-   (`../pic_sims/characterization/magnetized_transverse/`);
+   (`../concept/pic_sims/ladder/magnetized_3d/2_transverse_thruster/`);
    [`M2_TRANSVERSE_B.md`](M2_TRANSVERSE_B.md) keeps the earlier far-field
    design and the reason it was not built. Closed 2026-09-04 with the
    settled 6 µs pair (18/18 gates): at flight strength the operating point
@@ -138,7 +144,7 @@ than to a universal electron-gun limit.
    power, collimation (single-gate angular spread is appreciable; double-gate
    collimation is only demonstrated at 20 keV), and downstream space-charge
    limits in ambient plasma.
-7. Mission analysis (2026-12-01), [`mission_analysis/`](mission_analysis/README.md):
+7. Mission analysis (2026-12-01), moved to [`spacecraft/flights/`](../spacecraft/flights/README.md) on 2026-12-12:
    spacecraft-level design beyond the concept paper. The winged `—o—` can
    family (spec, 500 V coast-and-recover report, OpenSCAD model), altitude
    limits below 400 km, size vs shape, Sun geometry (β) and edge-on panel
@@ -147,9 +153,9 @@ than to a universal electron-gun limit.
    ChipSat plan and GPU-hour estimates for a thin-plasma collection curve.
    Main result (2026-12-07, in the paper): the winged can stays in orbit through
    1986–2025 on its own solar power
-   ([`SOLAR_CYCLES.md`](mission_analysis/SOLAR_CYCLES.md)). A bigger Ø20 × 120 mm can does too, with
-   less margin ([`CAN_20x120.md`](mission_analysis/CAN_20x120.md), not in the paper).
-8. Electronics (2026-12-08), [`ELECTRONICS.md`](ELECTRONICS.md): a −500 V flyback converter for the
+   ([`SOLAR_CYCLES.md`](../spacecraft/flights/SOLAR_CYCLES.md)). A bigger Ø20 × 120 mm can does too, with
+   less margin ([`CAN_20x120.md`](../spacecraft/flights/CAN_20x120.md), not in the paper).
+8. Electronics (2026-12-08), now in `spacecraft/design/`, [`ELECTRONICS.md`](../spacecraft/design/ELECTRONICS.md): a −500 V flyback converter for the
    Ø20 × 120 mm can. Paper design, nothing built.
 
 ## The adaptive controller (distilled from the 2026-08-08 control review)
@@ -229,4 +235,4 @@ campaigns:
    born 0.3 mm above the cathode, 19 % of V up, so a real cathode would give
    ~11 % more thrust per ampere. Docs corrected; the PIC confirmation (a
    matched pair run to settled floats) and the mission recalibration are
-   planned in [`CATHODE_LAUNCH_PLAN.md`](CATHODE_LAUNCH_PLAN.md).
+   planned in [`CATHODE_LAUNCH_PLAN.md`](../concept/CATHODE_LAUNCH_PLAN.md).

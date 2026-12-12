@@ -1,10 +1,10 @@
 # Do bare-metal wing backs collect electrons? (3D, 14 to 80 V)
 
 Exploratory, not a registered stage. `wing_collection.py` puts the solar wings on the
-Ø10 × 90 mm can of `pic_sims/collection_model/can_10x90_curve`, same plasma.
+Ø10 × 90 mm can of `concept/pic_sims/collection_model/can_10x90_curve`, same plasma.
 
 **Yes: 1.61× the can alone at 14 V, about 1.46× at 40 V.** The gain fades with voltage.
-These runs feed the 1986–2025 flight of [`SOLAR_CYCLES.md`](../mission_analysis/SOLAR_CYCLES.md) and the paper.
+These runs feed the 1986–2025 flight of [`SOLAR_CYCLES.md`](../../flights/SOLAR_CYCLES.md) and the paper.
 
 | Body, 14 V | Electrons collected | vs can alone (3D) |
 |---|---|---|
@@ -32,7 +32,7 @@ the spending cap. `reference_results/` holds the ledgers and inputs.
 ## The Ø20 × 120 mm can (60 mm wings, 2026-12-08)
 
 `--radius 10e-3 --half-length 60e-3 --tip 70e-3`, same plasma, bare-metal backs. Used by
-[`CAN_20x120.md`](../mission_analysis/CAN_20x120.md).
+[`CAN_20x120.md`](../../flights/CAN_20x120.md).
 
 | Run | Box | Electrons collected | Can / backs |
 |---|---|---|---|

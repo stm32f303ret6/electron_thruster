@@ -5,7 +5,7 @@ evidence, not from documentation. Versions were read out of the live
 environments; build flags were read out of `build/CMakeCache.txt`. Where a
 number is a measurement (wall time, GPU memory) it says so.
 
-For what the ladder proves, see `pic_sims/ladder/README.md` and
+For what the ladder proves, see `concept/pic_sims/ladder/README.md` and
 `LADDER_SUMMARY.md`. This file is only about making it run.
 
 ---
@@ -167,7 +167,7 @@ python -c "from pywarpx import picmi; print('picmi ok')"
 python -c "import importlib.metadata as m; print('pywarpx', m.version('pywarpx'))"   # -> 26.5
 
 # cheapest real check: the vacuum two-node EB stage (seconds, exact references)
-cd electron_thruster_3/pic_sims
+cd electron_thruster_3/concept/pic_sims
 python run_ladder.py --check                       # contract + topology, no GPU
 python run_ladder.py --stages capstone.two_node_laplace
 ```
@@ -181,7 +181,7 @@ If `run_ladder.py --check` passes but a stage aborts with
 
 ```bash
 conda activate warpx-cpu-mpich-dev
-cd pic_sims
+cd concept/pic_sims
 ```
 
 | goal | command |
@@ -316,18 +316,18 @@ cd paper && pdflatex main.tex && pdflatex main.tex
 Stage unit tests (no WarpX, no GPU, ~6 s for all PIC + model + orbit tests):
 
 ```bash
-for d in pic_sims/tests pic_sims/ladder/*/*/tests pic_sims/collection_model/fixed_bias_can/tests model/tests; do
+for d in concept/pic_sims/tests concept/pic_sims/ladder/*/*/tests concept/pic_sims/collection_model/fixed_bias_can/tests model/tests; do
     PYTHONPATH="" PYTHONNOUSERSITE=1 python -m pytest "$d" -q
 done
 PYTHONPATH="" PYTHONNOUSERSITE=1 /path/to/tudat-sk/bin/python -m pytest orbit_sims/tests/ -q
 ```
 
 One pytest process per ladder stage is required, not a stylistic choice. Stage
-self-containment (`pic_sims/ARCHITECTURE.md`) means every ladder stage ships
+self-containment (`concept/pic_sims/ARCHITECTURE.md`) means every ladder stage ships
 its own `helpers.py`, `tests/test_helpers.py` and `tests/test_analysis.py`,
 and each `tests/conftest.py` puts its own stage directory on `sys.path`.
 Characterization spokes carry no private code and are tested centrally in
-`pic_sims/tests/test_characterization.py`.
+`concept/pic_sims/tests/test_characterization.py`.
 
 ---
 

@@ -1,4 +1,4 @@
-# pic_sims architecture: the stage contract
+# concept/pic_sims architecture: the stage contract
 
 Distilled from the executed refactor spec (`ARCHITECTURE_REFACTOR_PLAN.md`,
 817 lines, preserved in git history) and updated by the parameter-only
@@ -24,7 +24,7 @@ characterization restructure. This file states what applies now.
    `--config`/`--outputs-dir` (simulation) and `--policy`/`--results-dir`
    (analysis) and takes the stage id from the spoke. Spokes are forbidden from
    defining private `simulation.py`, `helpers.py`, or `analyze.py` — enforced
-   by `run_ladder.py --check` and `pic_sims/tests/test_characterization.py`.
+   by `run_ladder.py --check` and `concept/pic_sims/tests/test_characterization.py`.
    If a study requires new physics (like the Cartesian 3D transverse-B deck),
    it belongs inside `ladder/`, not `characterization/`.
 3. **Settled current-collection calibration (`collection_model/`).** Dedicated
@@ -44,7 +44,7 @@ characterization restructure. This file states what applies now.
 ## Layout
 
 ```text
-pic_sims/
+concept/pic_sims/
 |-- ladder_contract.py             # shared plumbing (unit-tested once)
 |-- stages.py                      # literal stage registry (ids, paths, deps, group, code_stage)
 |-- run_ladder.py                  # subprocess orchestration + cross-stage checks

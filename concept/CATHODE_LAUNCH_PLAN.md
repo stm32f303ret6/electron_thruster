@@ -5,7 +5,7 @@
 > from the committed runs' own field maps, confirms that the launch offset
 > accounts for the whole deficit (κ ≈ 1.00–1.01 at a cathode launch). The
 > remaining condition, that the gun draws its current from rest, is measured
-> by [`characterization.gun_from_rest`](../pic_sims/characterization/gun_from_rest/README.md):
+> by [`characterization.gun_from_rest`](pic_sims/characterization/gun_from_rest/README.md):
 > 0 cathode return at 1.46× planar I_CL (200 and 500 V) and at 2.92× (2×
 > headroom). Step 3 is applied: the mission model used κ = 1
 > from 2026-11-30 (mission power −11 to −14 %), and `model/simple_model.py`,
@@ -18,7 +18,7 @@
 by gun physics.
 
 1. The beam is launched 2 cells (0.3 mm) above the cathode face
-   (`pic_sims/ladder/capstone/2_chipsat_thruster/helpers.py`, `z_emit`; the
+   (`concept/pic_sims/ladder/capstone/2_chipsat_thruster/helpers.py`, `z_emit`; the
    comment explains why: a launch on the embedded-boundary face puts
    macroparticles in the covered cut cell, where WarpX scrapes them). The
    body-potential floor ring sits 2 cells from the cathode edge.
@@ -140,8 +140,8 @@ settling). Hence a matched pair, both run to settling:
 > 2A. The settled-float question below is real but separate from κ. The rest
 > of this section is the original 2026-09-23 design, kept for reference.
 
-A new characterization spoke, `pic_sims/characterization/cathode_launch/`,
-self-contained per `pic_sims/ARCHITECTURE.md` (its own `simulation.py`,
+A new characterization spoke, `concept/pic_sims/characterization/cathode_launch/`,
+self-contained per `concept/pic_sims/ARCHITECTURE.md` (its own `simulation.py`,
 `config.yaml`, `helpers.py`, `analyze.py`, `acceptance.yaml`, tests,
 `reference_results/`). The anchor stage and its evidence stay untouched.
 

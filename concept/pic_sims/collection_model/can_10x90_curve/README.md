@@ -2,7 +2,7 @@
 
 Parameter-only bias sweep executing [`../fixed_bias_can/`](../fixed_bias_can/README.md) verbatim for a closed `Ø10 × 90 mm` cylinder ($L/r = 18.0$, $r/\lambda_D = 2.54$, $A_{\mathrm{geom}} = 29.85\ \mathrm{cm}^2$), the body of `can_10x90_winged`, at $+4.4, +14.0, +40.0\ \mathrm{V}$. Numerics and domains are those of [`../can_15x90_curve/`](../can_15x90_curve/README.md) (1.0 mm cells); radius and plasma are those of [`../slender_curve/`](../slender_curve/README.md), so the difference from it is the length (plus the 5–7 % cell-size systematic).
 
-**Status: PASS (2026-12-06, `joint_beac8523`).** The can is simulated alone: the solar wings of `can_10x90_winged` are not in this deck (`future_work/winged_can_3d/` tests them in 3D).
+**Status: PASS (2026-12-06, `joint_beac8523`).** The can is simulated alone: the solar wings of `can_10x90_winged` are not in this deck (`spacecraft/collection/wings_3d/` tests them in 3D).
 
 ## Pre-registered predictions (before run)
 
@@ -31,7 +31,7 @@ Expected exponent: α in [0.50, 0.70].
 
 ## Running
 
-`run_ladder.py --stages collection.can_10x90_curve` also re-runs every stage it depends on. To run only this curve (`warpx-cpu-mpich-dev` environment, from `pic_sims/`):
+`run_ladder.py --stages collection.can_10x90_curve` also re-runs every stage it depends on. To run only this curve (`warpx-cpu-mpich-dev` environment, from `concept/pic_sims/`):
 
 ```bash
 for s in 4p4V 14V 40V; do

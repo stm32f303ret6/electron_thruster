@@ -11,7 +11,7 @@ A05N-12 modules, the first idea, fall in October 1989.
 
 ## What the can needs
 
-From the model of [`CAN_20x120.md`](mission_analysis/CAN_20x120.md), cancelling all the drag:
+From the model of [`CAN_20x120.md`](../flights/CAN_20x120.md), cancelling all the drag:
 
 | | Voltage, median | Current, median / 99 % | Beam power, mean / 99 % / max |
 |---|---|---|---|
@@ -110,9 +110,9 @@ Margin left with the LT8304-1 from one cell:
 
 ```bash
 # tudat-sk environment, from the repository root; needs the orbit runs listed in SOLAR_CYCLES.md; ~3 min each
-python future_work/mission_analysis/scripts/can_20x120_converter.py lt8304
-python future_work/mission_analysis/scripts/can_20x120_converter.py lt8304 --power 0.95
-python future_work/mission_analysis/scripts/can_20x120_converter.py a05n      # or lt8304-12v, 80, 68, 64
+python spacecraft/flights/scripts/can_20x120_converter.py lt8304
+python spacecraft/flights/scripts/can_20x120_converter.py lt8304 --power 0.95
+python spacecraft/flights/scripts/can_20x120_converter.py a05n      # or lt8304-12v, 80, 68, 64
 ```
 
 ## Sources

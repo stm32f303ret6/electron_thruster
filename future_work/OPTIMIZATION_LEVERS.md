@@ -55,7 +55,7 @@ Reference point (200 V anchor, 13.65 nN): ideal bound 57 mW, measured
 2. Optimization. None needed at the gun: a real cathode emits at cathode
    potential and gives κ ≈ 1. The ~10 % power (~13 % in the mission model)
    is a simulation correction, not a design change.
-3. Campaign. The matched pair in [`CATHODE_LAUNCH_PLAN.md`](CATHODE_LAUNCH_PLAN.md):
+3. Campaign. The matched pair in [`CATHODE_LAUNCH_PLAN.md`](../concept/CATHODE_LAUNCH_PLAN.md):
    the capstone deck with today's launch vs an energy-corrected launch,
    same grid, seed, dt and window, so systematics cancel.
 
