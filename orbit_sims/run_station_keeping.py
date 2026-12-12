@@ -18,13 +18,13 @@ enriched with IRI-2020 electron density and electron/ion temperature, which is
 what lets the PIC side be run at the ionosphere the vehicle actually flies
 through.
 
-Cases are grouped by geometry under:
+Cases are grouped by geometry under the roots listed in cases.py:
 
-    validation_cases/<geometry>/<case>/inputs/config.yaml
+    <root>/<geometry>/<case>/inputs/config.yaml
 
 Output lands in:
 
-    validation_cases/<geometry>/<case>/results/{station_keeping.csv, config_used.yaml}
+    <root>/<geometry>/<case>/results/{station_keeping.csv, config_used.yaml}
 
 With `mission.thruster: off` the same runner flies the case WITHOUT the
 thruster: the orbit decays until the decay floor (re-entry) or the end of the
@@ -45,37 +45,11 @@ from tudatpy.astro import time_representation as tr  # noqa: E402
 from tudatpy.interface import spice  # noqa: E402
 import tudatpy  # noqa: E402
 
+import cases as cases_mod  # noqa: E402
 import config as config_mod  # noqa: E402
 import environment as env_mod  # noqa: E402
 import propagate as prop_mod  # noqa: E402
 import spacecraft as sc_mod  # noqa: E402
-
-CASES_DIR = ORBIT_ROOT / "validation_cases"
-
-
-def available_cases(geometry=None):
-    """Return sorted `<geometry>/<case>` identifiers under validation_cases/."""
-    if not CASES_DIR.is_dir():
-        return []
-    out = []
-    for geom_dir in sorted(CASES_DIR.iterdir()):
-        if not geom_dir.is_dir():
-            continue
-        if geometry is not None and geom_dir.name != geometry:
-            continue
-        for case_dir in sorted(geom_dir.iterdir()):
-            if (case_dir / "inputs" / "config.yaml").is_file():
-                out.append(f"{geom_dir.name}/{case_dir.name}")
-    return out
-
-
-def resolve_case(name):
-    cases = available_cases()
-    if name not in cases:
-        listing = "\n".join(f"  {c}" for c in cases) or "  (none found)"
-        raise SystemExit(
-            f"unknown case {name!r}. Available cases in {CASES_DIR}:\n{listing}")
-    return CASES_DIR / name
 
 
 def parse_args(argv=None):
@@ -95,13 +69,13 @@ def main(argv=None):
     args = parse_args(argv)
 
     if args.list:
-        for name in available_cases(geometry=args.geometry):
+        for name in cases_mod.available_cases(args.geometry):
             print(f"  {name}")
         return 0
     if not args.case:
         raise SystemExit("give a case name (or --list). See --help.")
 
-    case_dir = resolve_case(args.case)
+    case_dir = cases_mod.resolve_case(args.case)
     cfg = config_mod.load(case_dir / "inputs" / "config.yaml")
     if args.days is not None:
         if args.days <= 0.0:

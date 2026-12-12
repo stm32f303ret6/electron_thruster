@@ -14,9 +14,9 @@ also the magnetic field near the equator), y up.  Pitch is the turn about x.
 Drag of a tilted craft: free-molecular flat facets (sigma_n 1, sigma_t 0.9, wall 300 K, air
 1000 K, oxygen), no shadowing between can and wings.
 
-  python future_work/mission_analysis/scripts/can_20x120_attitude.py torque
-  python future_work/mission_analysis/scripts/can_20x120_attitude.py deorbit 2024     # minutes
-  python future_work/mission_analysis/scripts/can_20x120_attitude.py passive 2005 2007
+  python spacecraft/flights/scripts/can_20x120_attitude.py torque
+  python spacecraft/flights/scripts/can_20x120_attitude.py deorbit 2024     # minutes
+  python spacecraft/flights/scripts/can_20x120_attitude.py passive 2005 2007
 """
 import math
 import sys

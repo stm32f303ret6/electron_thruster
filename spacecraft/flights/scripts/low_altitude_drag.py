@@ -9,7 +9,7 @@ year-mean estimate. Other craft scale by their 400 km drag ratio to slender_can
 Caveat: each bin is sampled on the date the free fall crossed it (2024 run:
 Mar-Apr 2024; 2019 run: 2020), so the multiplier mixes altitude with season.
 
-    python future_work/mission_analysis/scripts/low_altitude_drag.py
+    python spacecraft/flights/scripts/low_altitude_drag.py
 """
 from __future__ import annotations
 

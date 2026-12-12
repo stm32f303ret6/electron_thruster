@@ -17,7 +17,8 @@ Exploratory scripts, not a registered stage. They rerun the flight numbers of th
 - **Ion drag:** drag area = x × 4.45 cm² per volt for the Ø20 can. The 4.45 is the winged can's drag area from a ray
   trace through no-flow 3D potential maps, which are not in the repository.
   - x = 0.69 comes from the 3D run at 14 V. There the 4.45 cancels: the run measures the product.
-  - x = 0.36 is the 2D flow run over the 2D ray trace (38 of 105 cm² at 40 V). This estimate does depend on the 4.45.
+  - x = 0.36 is the 2D drag area over the 2D ray trace (38 of 105 cm² at 40 V; the committed 2D run gives 34 cm²).
+    This estimate does depend on the 4.45.
 - **Run** from the repository root, in the orbit environment (`tudat-sk`), for example
   `python future_work/mission_analysis/scripts/fly_ideal.py`. They need the 1986–2025 orbit runs of
   `scripts/solar_cycle_runs.py`.

@@ -24,7 +24,7 @@ plus `strip()`: the 120-deg zenith strip of body cells on slender_can.
 
 No eclipse when beta > acos(sqrt(1 - (R/a)^2)), i.e. ~68 deg at 500 km.
 
-    python future_work/mission_analysis/scripts/sun_factor.py [--alt 500]
+    python spacecraft/flights/scripts/sun_factor.py [--alt 500]
 """
 from __future__ import annotations
 

@@ -12,7 +12,7 @@ to the converter input, not to the beam.  Converters:
 
 A flat 80 % gives the 495 km low point of CAN_20x120.md; a flat 68 % gives 488 km (there: 482).
 
-  python future_work/mission_analysis/scripts/can_20x120_converter.py lt8304 [--power 1.0] [--current 1.0]
+  python spacecraft/flights/scripts/can_20x120_converter.py lt8304 [--power 1.0] [--current 1.0]
       # tudat-sk environment, needs the runs of solar_cycle_runs.py; ~3 min
 """
 import argparse

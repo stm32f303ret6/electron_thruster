@@ -13,9 +13,9 @@ the 400 and 500 km runs every 1500 s moves 2024 altitudes by < 0.1 km; 150 s ste
 within 6 m and 0.2 % drag of 60 s steps over 60 days of 1989.
 Solar data after 2025-07-02 is forecast.
 
-  python future_work/mission_analysis/scripts/can_10x90_life.py ["bare" ...]    # ~2 min per law
-  python future_work/mission_analysis/scripts/can_10x90_life.py cycle [500]       # bare backs, 2019 to 2025, climbing to 500 km
-  python future_work/mission_analysis/scripts/can_10x90_life.py history 1986 500|coast|brake|off   # several solar cycles
+  python spacecraft/flights/scripts/can_10x90_life.py ["bare" ...]    # ~2 min per law
+  python spacecraft/flights/scripts/can_10x90_life.py cycle [500]       # bare backs, 2019 to 2025, climbing to 500 km
+  python spacecraft/flights/scripts/can_10x90_life.py history 1986 500|coast|brake|off   # several solar cycles
 """
 import math
 import sys
@@ -27,8 +27,8 @@ import numpy as np
 import can_10x90_power as C
 import simple_model as S
 
-CASES = C.REPO / "orbit_sims/validation_cases"
-EXTRA = C.REPO / "future_work/mission_analysis/results"
+BARE, WINGED = C.REPO / "orbit_sims/validation_cases", C.REPO / "spacecraft/orbit_cases"
+EXTRA = C.REPO / "spacecraft/flights/results"
 SPACE_WEATHER = Path.home() / ".tudat/resource/space_weather/sw19571001.txt"
 _F107 = None
 STEP = 300.0                                                 # s, row spacing
@@ -53,7 +53,7 @@ def f107(year):
 
 
 def read(craft, alt, year):
-    base = CASES / craft if year in (2019, 2024) else EXTRA / f"y{year}"
+    base = (WINGED if craft.endswith("_winged") else BARE) / craft if year in (2019, 2024) else EXTRA / f"y{year}"
     path = base / f"{alt}km_station_keeping_{year}/results/station_keeping.csv"
     d = np.genfromtxt(path, delimiter=",", names=True, usecols=(2, 3, 4, 5, 7))
     with open(path) as f:

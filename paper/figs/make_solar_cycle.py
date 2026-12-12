@@ -6,7 +6,7 @@ flight, which is at 450 km on 1 January 2019) and held at 450 km.  Thruster off:
 the same craft, and the can without wings.  Lower strip: the 81-day mean F10.7
 that the altitude rule uses, with its two thresholds.
 
-Reads future_work/mission_analysis/reference_results/solar_cycles/ (written by
+Reads spacecraft/flights/reference_results/solar_cycles/ (written by
 scripts/can_10x90_life.py).  Writes solar_cycle.pdf (paper) and
 ../imgs/solar_cycle.png (READMEs).
 """
@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-DATA = REPO / "future_work/mission_analysis/reference_results/solar_cycles"
+DATA = REPO / "spacecraft/flights/reference_results/solar_cycles"
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 # file, color, line style, label, label position
 LINES = (("1986_moves", "#1c5cab", "-", "thruster on, moves 450–500 km", (2022.15, 511)),

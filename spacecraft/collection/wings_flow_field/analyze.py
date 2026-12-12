@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The numbers of README.md, from the raw outputs, by the rule fixed there before the run.
 
-    python analyze.py [reference_results/bare_14V_flow_B]      # from future_work/can_20x120_flow_b
+    python analyze.py [reference_results/bare_14V_flow_B]      # from spacecraft/collection/wings_flow_field
 
 Current = electrons on the can + wing backs + wing rims (the insulated cell face is not counted), as the
-no-flow reference books it.  Reference: ../winged_can_3d/reference_results/d20_bare_<bias>V, mean from 7 us on.
+no-flow reference books it.  Reference: ../wings_3d/reference_results/d20_bare_<bias>V, mean from 7 us on.
 Window: the last half ion crossing, error from 8 block means.  Last crossing: mean of the last four
 quarter-crossing means.  Works on an unfinished run too (then marked partial).
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-REFS = HERE.parent / "winged_can_3d" / "reference_results"      # d20_bare_<bias>V: no flow, no field
+REFS = HERE.parent / "wings_3d" / "reference_results"      # d20_bare_<bias>V: no flow, no field
 METHOD_HIGH = 1.20          # the ISS check: this method read 13-27 % high
 
 

@@ -5,7 +5,7 @@ Reads the two 450 km station_keeping.csv runs and flies them with the laws and
 the 500 V schedule of model/simple_model.py.  Collection:
 
   no wings       measured RZ curve, pic_sims/collection_model/can_10x90_curve (4.4/14/40 V)
-  insulated      that curve x 0.663: 3D runs at 14 V, future_work/winged_can_3d
+  insulated      that curve x 0.663: 3D runs at 14 V, spacecraft/collection/wings_3d
   bare           that curve x 1.614 at 14 V, exponent 0.565 from the 14 and 40 V 3D runs
 
 The 2024 medians float above 40 V, so those rows are extrapolated; the insulated
@@ -15,7 +15,7 @@ Supply: 136.1 mW/cm2 x cells x sun factor x 90 % packing, minus 20 mW
 housekeeping (assumed), ideal HV converter (CONV = 1; converter losses are out of scope), orbit average
 (ideal battery).
 
-  python future_work/mission_analysis/scripts/can_10x90_power.py    # ~1 min
+  python spacecraft/flights/scripts/can_10x90_power.py    # ~1 min
 """
 import sys
 from pathlib import Path
@@ -30,7 +30,7 @@ R, WING_CM2, P_HK = 5e-3, 60.0, 20.0                         # m, cm2, mW
 CONV = 1.0                    # HV converter efficiency: ideal (out of scope, decided 2026-12-10; was 0.80)
 X_ANCHOR, BETA_A, ALPHA = 2.54, 18.618e-4, 0.6583            # can_10x90_curve fit
 CHI_14V, CHI_40V = 14.0 / 0.11365, 40.0 / 0.11365
-I3D = {"can": 0.7402, "insulated": 0.4909, "bare": 1.1946}   # mA at 14 V, winged_can_3d
+I3D = {"can": 0.7402, "insulated": 0.4909, "bare": 1.1946}   # mA at 14 V, wings_3d
 BARE_40V = 2.155                                             # mA at 40 V, same deck
 SUN = {"flat": 0.305, "rolling": 0.39}
 
@@ -52,7 +52,7 @@ def supply(cells, f_sun):
 
 
 def load(year):
-    path = (REPO / "orbit_sims/validation_cases/can_10x90_winged"
+    path = (REPO / "spacecraft/orbit_cases/can_10x90_winged"
             / f"450km_station_keeping_{year}/results/station_keeping.csv")
     d = np.genfromtxt(path, delimiter=",", names=True, usecols=(2, 4, 5, 7))
     return d["drag_N"] * 1e9, d["electron_density_m3"], d["electron_temperature_K"], d["latitude_deg"]

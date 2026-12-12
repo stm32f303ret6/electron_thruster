@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recompute every number of REPORT.md from reference_results/ (ledgers, run.json, log extracts, digitized sweeps).
 
-    python analyze.py            # from future_work/iss_probe
+    python analyze.py            # from spacecraft/collection/iss_probe
 
 Window: the last half ion crossing of each run.  Error: standard error of 8 block means.
 Drift: change of the block means across the window, per ion crossing (settling check).
@@ -16,7 +16,7 @@ from scipy import constants as scc
 from iss_probe import RADIUS, SWEEPS
 
 HERE = Path(__file__).resolve().parent
-D2 = HERE.parent / "ion_drag_2d" / "reference_results"
+D2 = HERE.parents[1] / "ion_drag" / "reference_results"
 D3 = HERE / "reference_results"
 PASS_BAND = 0.30
 

@@ -8,7 +8,7 @@ Sun-synchronous orbits keep the node local time fixed; the near-equatorial
 orbit has beta ~ declination (|beta| <= ~24 deg). Also prints the dawn-dusk
 vertical-fin seasonal range against the equatorial flat wing.
 
-    python future_work/mission_analysis/scripts/beta_by_orbit.py
+    python spacecraft/flights/scripts/beta_by_orbit.py
 """
 from __future__ import annotations
 

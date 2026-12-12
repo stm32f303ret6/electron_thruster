@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TudatPy station-keeping runs that feed can_10x90_life.py outside 2019 and 2024.
 
-Writes future_work/mission_analysis/results/y<year>/<alt>km_station_keeping_<year>/ (git-ignored,
+Writes spacecraft/flights/results/y<year>/<alt>km_station_keeping_<year>/ (git-ignored,
 ~10 MB a year) at 400, 450 and 500 km, from the committed 450 km 2024 config.  The 450 km
 run is saved every 300 s, the others every 1500 s; 150 s integration steps.
 
@@ -13,7 +13,7 @@ mean of its neighbours, and the 81-day averages follow.  Smaller bursts (2001, 2
 The committed tracks used 60 s steps for 2020-2023, 2025 and part of 1986-1991, and the
 original space-weather file outside 2005 and 2011.
 
-  python future_work/mission_analysis/scripts/solar_cycle_runs.py 1986 1987 ... 2018 2020 ... 2025
+  python spacecraft/flights/scripts/solar_cycle_runs.py 1986 1987 ... 2018 2020 ... 2025
       [--jobs 14] [--days N]      # tudat-sk env; ~80 min for 1986-2018 on 8 cores
 """
 import argparse
@@ -24,8 +24,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-OUT = REPO / "future_work/mission_analysis/results"
-CONFIG = REPO / "orbit_sims/validation_cases/can_10x90_winged/450km_station_keeping_2024/inputs/config.yaml"
+OUT = REPO / "spacecraft/flights/results"
+CONFIG = REPO / "spacecraft/orbit_cases/can_10x90_winged/450km_station_keeping_2024/inputs/config.yaml"
 WEATHER = Path.home() / ".tudat/resource/space_weather/sw19571001.txt"
 BURSTS = ("2005 09 09", "2011 03 07")
 
@@ -69,11 +69,12 @@ def write_config(year, alt):
 
 def run_one(case, extra):
     sys.path.insert(0, str(REPO / "orbit_sims"))
+    import cases
     import run_station_keeping as runner
     from tudatpy.dynamics import environment_setup
     atmosphere = environment_setup.atmosphere
     atmosphere.nrlmsise00 = functools.partial(atmosphere.nrlmsise00, str(OUT / "sw_bursts_removed.txt"))
-    runner.CASES_DIR = OUT
+    cases.ROOTS = (OUT,)
     return runner.main([case, *extra])
 
 

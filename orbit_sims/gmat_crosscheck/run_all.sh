@@ -8,7 +8,7 @@ GMAT_BIN="${GMAT_BIN:-$HOME/opt/gmat/GMAT/R2026a/bin}"
 PY="${PY:-$HOME/miniforge3/envs/tudat-sk/bin/python}"
 JOBS="${JOBS:-$(nproc)}"
 
-cases=$(cd "$HERE/../validation_cases" && ls -d "$GEOM"/*/ | sed 's:/$::')
+cases=$("$PY" -c 'import sys; sys.path.insert(0, sys.argv[1]); import cases; print(*cases.available_cases(sys.argv[2]), sep="\n")' "$HERE/.." "$GEOM")
 "$PY" "$HERE/make_gmat_scripts.py" $cases > /dev/null
 
 cd "$GMAT_BIN"   # GMAT resolves its data paths relative to bin/

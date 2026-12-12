@@ -40,11 +40,11 @@ HERE = Path(__file__).resolve().parent
 ORBIT_ROOT = HERE.parent
 sys.path.insert(0, str(ORBIT_ROOT))
 
+import cases as cases_mod  # noqa: E402
 import config as config_mod  # noqa: E402
 import propagate as prop_mod  # noqa: E402
 import spacecraft as sc_mod  # noqa: E402
 
-CASES_DIR = ORBIT_ROOT / "validation_cases"
 OUT_ROOT = HERE / "results"
 SPACE_WEATHER = Path.home() / ".tudat" / "resource" / "space_weather" / "sw19571001.txt"
 GM_DE431 = 3.98600435436e14     # Earth GM in Tudat's standard SPICE kernels [m^3/s^2]
@@ -128,12 +128,11 @@ EndWhile
 
 
 def all_cases():
-    return sorted(f"{p.parent.name}/{p.name}" for p in CASES_DIR.glob("*/*")
-                  if (p / "inputs" / "config.yaml").is_file())
+    return cases_mod.available_cases()
 
 
 def write_case(case, days=None, space_weather=SPACE_WEATHER, tag=None):
-    cfg = config_mod.load(CASES_DIR / case / "inputs" / "config.yaml")
+    cfg = config_mod.load(cases_mod.resolve_case(case) / "inputs" / "config.yaml")
     craft = sc_mod.build(cfg)
     free_fall = cfg.mission.thruster == "off"
     state = prop_mod.initial_state(cfg, GM_DE431)          # [m, m/s], J2000 frame

@@ -11,10 +11,9 @@ ORBIT_ROOT = Path(__file__).resolve().parents[1]
 if str(ORBIT_ROOT) not in sys.path:
     sys.path.insert(0, str(ORBIT_ROOT))
 
+import cases as cases_mod  # noqa: E402
 import config as config_mod  # noqa: E402
 import spacecraft as sc_mod  # noqa: E402
-
-CASES_DIR = ORBIT_ROOT / "validation_cases"
 
 
 def test_axial_drag_includes_ram_cap_and_grazing_wall():
@@ -47,14 +46,13 @@ def test_config_rejects_lateral_or_rotation_key(tmp_path):
 
 
 def test_slender_can_cases_cover_400_450_500_550_both_modes_and_epochs():
-    geoms = sorted(p.name for p in CASES_DIR.iterdir() if p.is_dir())
-    assert geoms == [
+    assert cases_mod.geometries() == [
         "can_10x30_winged",
         "can_10x90_winged",
         "slender_can",
     ]
 
-    slender_dir = CASES_DIR / "slender_can"
+    slender_dir = cases_mod.geometry_dir("slender_can")
     expected = {
         f"{alt}km_{mode}_{year}"
         for alt in (400, 450, 500, 550)
@@ -109,7 +107,7 @@ def test_winged_midwing_drag_and_cases():
         },
     }
     for geom, names in expected.items():
-        gdir = CASES_DIR / geom
+        gdir = cases_mod.geometry_dir(geom)
         actual = {p.name for p in gdir.iterdir() if p.is_dir()}
         assert actual == names, geom
         for name in sorted(actual):

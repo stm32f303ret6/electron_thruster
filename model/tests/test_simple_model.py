@@ -111,8 +111,8 @@ def test_only_the_slender_body_is_accepted():
     S.body_radius(cases / "slender_can" / "500km_station_keeping_2024" / "results"
                   / "station_keeping.csv")
     with pytest.raises(ValueError):
-        S.body_radius(cases / "can_10x90_winged" / "450km_station_keeping_2024" / "results"
-                      / "station_keeping.csv")
+        S.body_radius(S.REPO / "spacecraft" / "orbit_cases" / "can_10x90_winged"
+                      / "450km_station_keeping_2024" / "results" / "station_keeping.csv")
 
 
 def test_capability_at_500V_matches_a_fine_current_scan(col):

@@ -17,7 +17,7 @@ would lengthen every run by n_committed / n.
 
 Check against committed runs is printed first (model vs measured hours).
 
-    python future_work/mission_analysis/scripts/thin_plasma_sizing.py
+    python spacecraft/flights/scripts/thin_plasma_sizing.py
 """
 from __future__ import annotations
 
