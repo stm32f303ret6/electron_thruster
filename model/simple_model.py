@@ -76,13 +76,13 @@ SLENDER_R = (4.5e-3, 5.5e-3)
 SLENDER_LR = (5.0, 7.0)
 
 REPO = Path(__file__).resolve().parents[1]
-COLLECTION = REPO / "pic_sims" / "collection_model"
+COLLECTION = REPO / "concept/pic_sims" / "collection_model"
 TRAIN_CURVES = ("slender_450km_day_curve", "slender_450km_night_curve")
 TEST_CURVE = "slender_curve"
 X_REF = 2.0          # reference r/lambda_D of the alpha law (between night 1.60 and day 2.12)
 
-CHAR = REPO / "pic_sims" / "characterization"
-CAP = REPO / "pic_sims" / "ladder" / "capstone"
+CHAR = REPO / "concept/pic_sims" / "characterization"
+CAP = REPO / "concept/pic_sims" / "ladder" / "capstone"
 # Full gun-in-can runs, read only by validate() to check C against the PIC thrust.
 GUN_RUNS = [
     (CHAR / "low_power", "20260804T230218Z_0adb478f"),
@@ -476,7 +476,7 @@ def main(argv=None) -> None:
     if args.mission:
         paths = [args.mission]
     elif args.all:
-        paths = sorted((REPO / "orbit_sims" / "validation_cases" / "slender_can")
+        paths = sorted((REPO / "concept" / "orbit_cases" / "slender_can")
                        .glob("*_station_keeping_*/results/station_keeping.csv"))
     else:
         return

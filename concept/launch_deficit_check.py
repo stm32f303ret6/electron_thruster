@@ -13,7 +13,7 @@ the deficit, a beam emitted at cathode potential has KE = e(V - phi), i.e. kappa
 
 No simulation is run. Usage, from the repository root:
 
-    python future_work/launch_deficit_check.py
+    python concept/launch_deficit_check.py
 """
 
 import csv
@@ -25,8 +25,8 @@ import h5py
 import numpy as np
 import yaml
 
-STAGES = sorted(glob.glob("pic_sims/characterization/*/")) + [
-    "pic_sims/ladder/capstone/2_chipsat_thruster/"
+STAGES = sorted(glob.glob("concept/pic_sims/characterization/*/")) + [
+    "concept/pic_sims/ladder/capstone/2_chipsat_thruster/"
 ]
 MIN_T_END_S = 0.5e-6  # skip smoke runs
 TAIL_FRACTION = 0.2

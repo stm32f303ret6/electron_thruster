@@ -51,7 +51,7 @@ LADDER_3D = [
     ("2_transverse_thruster", "3D B = 0 / 30 / 300 µT ⊥ (null at 1×, choke at 10×)"),
 ]
 
-# Settled current-collection calibration (pic_sims/collection_model/)
+# Settled current-collection calibration (concept/pic_sims/collection_model/)
 COLLECTION_MODEL = [
     ("fixed_bias_can",        "closed Ø10×30.5 mm cylinder, +14 V, 23 µs (0.385 mA)"),
     ("ion_mass_equivalence",  "param-only: 25 / 100 / 400 mₑ agree to 0.48 % (PASS)"),

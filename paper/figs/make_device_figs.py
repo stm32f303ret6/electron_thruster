@@ -27,7 +27,7 @@ from matplotlib.colors import TwoSlopeNorm
 
 HERE = Path(__file__).resolve().parent
 IMGS = HERE.parent / "imgs"
-CASE = HERE.parent.parent / "pic_sims" / "ladder" / "capstone" / "2_chipsat_thruster"
+CASE = HERE.parent.parent / "concept/pic_sims" / "ladder" / "capstone" / "2_chipsat_thruster"
 DEFAULT_RUN = CASE / "outputs" / "20260805T045954Z_b87fbefc"
 
 BODY = "#a93226"

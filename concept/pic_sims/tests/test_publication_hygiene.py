@@ -25,13 +25,15 @@ BANNED = (
 ALLOWLIST: set[str] = set()
 
 # This guard's own definition of the banned strings is not a violation.
-SELF = "pic_sims/tests/test_publication_hygiene.py"
+SELF = "concept/pic_sims/tests/test_publication_hygiene.py"
 
 
 def _tracked_files() -> list[str]:
     out = subprocess.run(["git", "ls-files"], cwd=REPO, check=True,
                          capture_output=True, text=True).stdout
-    return [line for line in out.splitlines() if line]
+    files = [line for line in out.splitlines() if line]
+    assert SELF in files, f"{REPO} is not the root of this repository"
+    return files
 
 
 def test_no_external_project_references_in_tracked_files():

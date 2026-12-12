@@ -15,7 +15,7 @@ Phase 1:
   11  Rung 9 — Chipsat Thruster / RZ Capstone (capstone/2_chipsat_thruster)
 
 Uses each stage's actual README isometric schematic PNG on a clean light-paper
-layout (zero drop shadows, zero synthetic plots). Original files under pic_sims/
+layout (zero drop shadows, zero synthetic plots). Original files under concept/pic_sims/
 are never modified.
 
 Usage:
@@ -38,8 +38,8 @@ import numpy as np
 from PIL import Image
 
 REPO = Path(__file__).resolve().parents[2]
-LADDER = REPO / "pic_sims" / "ladder"
-COLLECTION = REPO / "pic_sims" / "collection_model"
+LADDER = REPO / "concept/pic_sims" / "ladder"
+COLLECTION = REPO / "concept/pic_sims" / "collection_model"
 OUT_DIR = Path(__file__).resolve().parent
 
 # Exact group palette from paper/figs/make_ladder.py
@@ -78,7 +78,7 @@ def trim_white_to_data_uri(img_path: Path, pad: int = 36, max_dim: int = 2000) -
 
 def render_voltage_bracket_schematic(tmp_dir: Path) -> Path:
     """Render an isometric CAD schematic for 3_voltage_bracket using its own viz/schematic.py
-    geometry primitives, with accurate 200 V / 300 V / 92.4 V labels (never modifies pic_sims/)."""
+    geometry primitives, with accurate 200 V / 300 V / 92.4 V labels (never modifies concept/pic_sims/)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -555,7 +555,7 @@ RUNG_SLIDES = [
         "color": BLUE,
         "title": "1. Negative Cathode",
         "stage_id": "emitter.negative_cathode",
-        "path": "pic_sims/ladder/electron_gun/1_negative_cathode",
+        "path": "concept/pic_sims/ladder/electron_gun/1_negative_cathode",
         "what": "Core idea: a negative cathode emits and accelerates electrons toward a grounded plate.",
         "validates": [
             "Setup: −100 V cathode, 10 µA beam, 4.0 mm vacuum gap, no EB",
@@ -574,7 +574,7 @@ RUNG_SLIDES = [
         "color": BLUE,
         "title": "2. Electron Gun (Holed Anode)",
         "stage_id": "emitter.holed_anode",
-        "path": "pic_sims/ladder/electron_gun/2_electron_gun",
+        "path": "concept/pic_sims/ladder/electron_gun/2_electron_gun",
         "what": "Core idea: aperture size controls beam transmission under space charge.",
         "validates": [
             "Adds grounded holed-anode plate (EB, V = 0 V)",
@@ -602,7 +602,7 @@ RUNG_SLIDES = [
         "color": BLUE,
         "title": "3. Voltage Bracket",
         "stage_id": "emitter.voltage_bracket",
-        "path": "pic_sims/ladder/electron_gun/3_voltage_bracket",
+        "path": "concept/pic_sims/ladder/electron_gun/3_voltage_bracket",
         "what": "Core idea: gun transmission is voltage-independent.",
         "validates": [
             "Same holed-anode gun (r_hole = 1.4 mm), voltage swept 92.4–300 V",
@@ -625,7 +625,7 @@ RUNG_SLIDES = [
         "color": RED,
         "title": "4. Thermal Current",
         "stage_id": "collector.thermal",
-        "path": "pic_sims/ladder/current_collection/1_thermal",
+        "path": "concept/pic_sims/ladder/current_collection/1_thermal",
         "what": "Core idea: PIC thermal current vs exact kinetic theory.",
         "validates": [
             "0 V sphere (a = 0.75 mm) in plasma (n₀ = 1.63×10¹² m⁻³, kT_e = 113.6 meV)",
@@ -644,7 +644,7 @@ RUNG_SLIDES = [
         "color": RED,
         "title": "5. Biased Sphere (+3 V)",
         "stage_id": "collector.biased_3v",
-        "path": "pic_sims/ladder/current_collection/2_biased_3v",
+        "path": "concept/pic_sims/ladder/current_collection/2_biased_3v",
         "what": "Core idea: OML electron collection at +3 V bias.",
         "validates": [
             "Same sphere at +3 V (χ = eV / kT_e = 26.4) in 28.8 mm open box",
@@ -663,7 +663,7 @@ RUNG_SLIDES = [
         "color": RED,
         "title": "6. Biased Sphere (+10 V)",
         "stage_id": "collector.biased_10v",
-        "path": "pic_sims/ladder/current_collection/3_biased_10v",
+        "path": "concept/pic_sims/ladder/current_collection/3_biased_10v",
         "what": "Core idea: larger sheath collects more current.",
         "validates": [
             "Bias raised to +10 V (χ = 88, I_OML = 9.249 µA) in 43.2 mm box",
@@ -682,7 +682,7 @@ RUNG_SLIDES = [
         "color": RED,
         "title": "7. Floating Sphere",
         "stage_id": "collector.floating",
-        "path": "pic_sims/ladder/current_collection/4_floating",
+        "path": "concept/pic_sims/ladder/current_collection/4_floating",
         "what": "Core idea: unbiased body floats to theory.",
         "validates": [
             "Unbiased sphere updated every step by charge pump (Gauss-law C, scraped charge)",
@@ -701,7 +701,7 @@ RUNG_SLIDES = [
         "color": AMBER,
         "title": "8. Two-Node Laplace",
         "stage_id": "capstone.two_node_laplace",
-        "path": "pic_sims/ladder/capstone/1_two_node_laplace",
+        "path": "concept/pic_sims/ladder/capstone/1_two_node_laplace",
         "what": "Core idea: two potentials on one conductor (vacuum Laplace).",
         "validates": [
             "Chipsat can (Ø10 × 5.5 mm) in vacuum: body +16 V, cathode −184 V",
@@ -720,7 +720,7 @@ RUNG_SLIDES = [
         "color": AMBER,
         "title": "9. Chipsat Thruster (RZ Capstone)",
         "stage_id": "capstone.floating_body",
-        "path": "pic_sims/ladder/capstone/2_chipsat_thruster",
+        "path": "concept/pic_sims/ladder/capstone/2_chipsat_thruster",
         "what": "Core idea: full device (emitter + floating body + return collection).",
         "validates": [
             "Floating Ø10 × 5.5 mm can, 200 V internal supply, 0.342 mA beam in plasma",
@@ -742,7 +742,7 @@ COLLECTION_SLIDES = [
         "color": TEAL,
         "title": "1. Fixed-Bias Can (+14 V)",
         "stage_id": "collection.fixed_bias_can",
-        "path": "pic_sims/collection_model/fixed_bias_can",
+        "path": "concept/pic_sims/collection_model/fixed_bias_can",
         "what": "Core idea: isolate the closed slender cylinder at +14 V to settle collection on the 23 µs ion clock.",
         "validates": [
             "Body: closed Ø10 × 30.5 mm cylinder (L/r = 6.1, A = 11.15 cm²), no gun",
@@ -767,7 +767,7 @@ COLLECTION_SLIDES = [
         "color": TEAL,
         "title": "2. Ion-Mass Equivalence",
         "stage_id": "collection.ion_mass_equivalence",
-        "path": "pic_sims/collection_model/ion_mass_equivalence",
+        "path": "concept/pic_sims/collection_model/ion_mass_equivalence",
         "what": "Core idea: repelled ions are mass-independent Boltzmann, authorizing fast 25 m_e runs.",
         "validates": [
             "Parameter-only on fixed_bias_can (zero private .py); +14 V, 80 mm box",
@@ -791,7 +791,7 @@ COLLECTION_SLIDES = [
         "color": TEAL,
         "title": "3. Slender Collection Curve",
         "stage_id": "collection.slender_curve",
-        "path": "pic_sims/collection_model/slender_curve",
+        "path": "concept/pic_sims/collection_model/slender_curve",
         "what": "Core idea: bias sweep at 25 m_e fits I_e(φ) = βA j_th (1 + χ)^α for model/.",
         "validates": [
             "Parameter-only sweep at +4.4, +14.0, +40.0 V (χ = 38.7–352.0), 48–128 mm boxes",
@@ -1227,7 +1227,7 @@ def build_html(tmp_dir: Path) -> str:
     <section class="slide">
       <div class="topbar">
         <span class="topbar-left">Architecture of Simulations</span>
-        <span class="topbar-right">Slide 2 / {total_slides}  ·  pic_sims/ladder/</span>
+        <span class="topbar-right">Slide 2 / {total_slides}  ·  concept/pic_sims/ladder/</span>
       </div>
       <h2 class="ov-title">Electron Thruster Concept Validation</h2>
       <p class="ov-sub">
@@ -1364,7 +1364,7 @@ def build_html(tmp_dir: Path) -> str:
     <section class="slide">
       <div class="topbar">
         <span class="topbar-left">Architecture of Simulations</span>
-        <span class="topbar-right">Slide {ov2_no} / {total_slides}  ·  pic_sims/collection_model/</span>
+        <span class="topbar-right">Slide {ov2_no} / {total_slides}  ·  concept/pic_sims/collection_model/</span>
       </div>
       <h2 class="ov-title">Current Collection Model</h2>
       <p class="ov-sub">

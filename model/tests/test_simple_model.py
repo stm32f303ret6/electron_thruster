@@ -107,7 +107,7 @@ def test_explicit_solver_matches_brute_force_and_obeys_the_laws(col, F, n, Te):
 
 
 def test_only_the_slender_body_is_accepted():
-    cases = S.REPO / "orbit_sims" / "validation_cases"
+    cases = S.REPO / "concept" / "orbit_cases"
     S.body_radius(cases / "slender_can" / "500km_station_keeping_2024" / "results"
                   / "station_keeping.csv")
     with pytest.raises(ValueError):

@@ -4,7 +4,7 @@
 Reads the two 450 km station_keeping.csv runs and flies them with the laws and
 the 500 V schedule of model/simple_model.py.  Collection:
 
-  no wings       measured RZ curve, pic_sims/collection_model/can_10x90_curve (4.4/14/40 V)
+  no wings       measured RZ curve, concept/pic_sims/collection_model/can_10x90_curve (4.4/14/40 V)
   insulated      that curve x 0.663: 3D runs at 14 V, spacecraft/collection/wings_3d
   bare           that curve x 1.614 at 14 V, exponent 0.565 from the 14 and 40 V 3D runs
 

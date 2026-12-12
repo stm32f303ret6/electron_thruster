@@ -5,7 +5,7 @@
 # Question: can the thruster gun draw its commanded current when electrons
 # start (nearly) at rest on the cathode?  The capstone launches its beam 2
 # cells (0.3 mm) above the cathode, where the potential is already ~19 % of
-# V up (future_work/CATHODE_LAUNCH_PLAN.md); that launch both skips energy
+# V up (concept/CATHODE_LAUNCH_PLAN.md); that launch both skips energy
 # (kappa = 0.81) and softens the near-cathode space-charge limit.  Here the
 # cathode is the z_min Dirichlet plane and the beam is launched one cell
 # (0.05 mm) above it, i.e. with <= ~1 % of V in hand.

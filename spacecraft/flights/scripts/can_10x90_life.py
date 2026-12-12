@@ -27,7 +27,7 @@ import numpy as np
 import can_10x90_power as C
 import simple_model as S
 
-BARE, WINGED = C.REPO / "orbit_sims/validation_cases", C.REPO / "spacecraft/orbit_cases"
+BARE, WINGED = C.REPO / "concept/orbit_cases", C.REPO / "spacecraft/orbit_cases"
 EXTRA = C.REPO / "spacecraft/flights/results"
 SPACE_WEATHER = Path.home() / ".tudat/resource/space_weather/sw19571001.txt"
 _F107 = None

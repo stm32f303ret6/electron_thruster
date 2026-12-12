@@ -8,8 +8,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 ROOTS = (
-    REPO / "orbit_sims" / "validation_cases",   # bare can
-    REPO / "spacecraft" / "orbit_cases",        # winged cans
+    REPO / "concept" / "orbit_cases",      # bare can
+    REPO / "spacecraft" / "orbit_cases",   # winged cans
 )
 
 

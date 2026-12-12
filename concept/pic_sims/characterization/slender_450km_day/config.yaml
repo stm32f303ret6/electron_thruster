@@ -1,21 +1,21 @@
 # ----------------------------------------------------------------------
-# characterization.slender_450km_night -- the plasma-state axis: 450 km night median (2024)
+# characterization.slender_450km_day -- the plasma-state axis: 450 km day median (2024)
 #
 # characterization.slender_body carried verbatim (slender can, L/r = 6, the
 # paper's body; 200 V, 0.342 mA) with ONE axis moved: the plasma row is the
-# night-side median of the near-equatorial (0.5 deg) 450 km orbit in 2024
-# (solar maximum), from orbit_sims/validation_cases/slender_can/
-# 450km_station_keeping_2024 (IRI-2020 along the TudatPy track; night =
-# 18-06 h local solar time; medians of n_e, Te, Ti taken separately):
-#   n0 5.918e11 m^-3, Te 1220.0 K (kTe 105.1 meV), Ti 1086.0 K
-#   lambda_D 3.13 mm, r/lambda_D 1.60 (slender_body: 1.96 mm, 2.54).
+# day-side median of the near-equatorial (0.5 deg) 450 km orbit in 2024
+# (solar maximum), from concept/orbit_cases/slender_can/
+# 450km_station_keeping_2024 (IRI-2020 along the TudatPy track; day =
+# 06-18 h local solar time; medians of n_e, Te, Ti taken separately):
+#   n0 1.433e12 m^-3, Te 1678.0 K (kTe 144.6 meV), Ti 1289.0 K
+#   lambda_D 2.36 mm, r/lambda_D 2.12 (slender_body: 1.96 mm, 2.54).
 # Domain, run length and choke ceiling follow characterization.thin_plasma,
 # the precedent for a plasma axis: rmax 40 mm (sheath growth), t_end 2.4 us
 # (settled float; the 800 ns value stays in the time series for the
 # comparison with slender_body), phi_ceiling 180 V.
 # Pre-registered predictions: README.md (written before any run).
 # ----------------------------------------------------------------------
-stage_id: characterization.slender_450km_night
+stage_id: characterization.slender_450km_day
 
 electrical:
   cathode_offset: -200.0   # [V] cathode relative to the floating body: the supply
@@ -47,10 +47,10 @@ geometry:                  # all lengths [m]; labelled cross-section in README.m
   r_cathode: 1.5e-3        # cathode-disk radius (the emitting electrode).
   emit_radius: 0.5e-3      # emission-spot radius; < r_cathode and < r_slit.
 
-plasma:                    # 450 km 2024 night-side median (the axis moved)
-  n0: 5.918e11             # [m^-3]
-  Te_K: 1220.0             # [K]  (kTe = 105.1 meV)
-  Ti_K: 1086.0             # [K]
+plasma:                    # 450 km 2024 day-side median (the axis moved)
+  n0: 1.433e12             # [m^-3]
+  Te_K: 1678.0             # [K]  (kTe = 144.6 meV)
+  Ti_K: 1289.0             # [K]
   ion_mass_me: 400.0       # [-] reduced ion mass (NOT real O+; ladder-wide caveat).
 
 reservoir:                 # infinite-ionosphere recycle.  REQUIRED for the floating
