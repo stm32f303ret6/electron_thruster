@@ -61,6 +61,9 @@ def test_grid_is_shared_and_dt_follows_the_supply():
         assert cfg.cfl == pytest.approx(0.3, rel=1e-6)
         assert cfg.wpe * cfg.dt < 0.2
         assert cfg.max_steps % cfg.diag_period == 0
+        # scrape dumps empty a GPU buffer: often, and always on a field dump
+        assert cfg.diag_period % cfg.scrape_period == 0
+        assert cfg.scrape_period < 1000
 
 
 def test_launch_velocity_carries_the_launch_energy():

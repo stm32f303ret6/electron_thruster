@@ -554,7 +554,7 @@ def build_simulation(cfg: Config, geom: Geometry, diags_dir: Path,
         warpx_format="openpmd", warpx_openpmd_backend="h5",
         write_dir=str(diags_dir)))
     sim.add_diagnostic(picmi.ParticleBoundaryScrapingDiagnostic(
-        name="scrape", period=cfg.diag_period, species=species,
+        name="scrape", period=cfg.scrape_period, species=species,
         warpx_format="openpmd", warpx_openpmd_backend="h5",
         warpx_dump_last_timestep=True, write_dir=str(diags_dir)))
     # ParticleNumber heartbeat at the CSV cadence (observer-side addition;

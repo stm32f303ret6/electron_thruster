@@ -33,6 +33,7 @@ EPS0 = scc.epsilon_0
 KB = scc.k
 
 C_THRUST = math.sqrt(2.0 * ME / E) * 1e6   # 3.3721 nN / (mA sqrt(V)), as model/simple_model.py
+SCRAPES_PER_DUMP = 10   # scrape dumps per field dump (memory, not physics)
 K_EMIT = 9.692e-4                          # mA / V^1.5, the 1.5 mm gun (emitter.short_gap)
 
 
@@ -469,7 +470,15 @@ class Config:
     # ---- steps: whole dump intervals, so every stop lands on a dump ----
     @property
     def diag_period(self) -> int:
-        return max(1, int(round(self.dump_interval / self.dt)))
+        n = int(round(self.dump_interval / self.dt / SCRAPES_PER_DUMP))
+        return max(1, n) * SCRAPES_PER_DUMP
+
+    @property
+    def scrape_period(self) -> int:
+        """Steps between dumps of the particles that left the box.  They stay in
+        GPU memory until then: at one dump per field dump (25 ns) a run grew past
+        12-19 GB."""
+        return self.diag_period // SCRAPES_PER_DUMP
 
     @property
     def max_steps(self) -> int:
