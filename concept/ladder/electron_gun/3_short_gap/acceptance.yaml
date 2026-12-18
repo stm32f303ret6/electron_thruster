@@ -1,0 +1,86 @@
+# ----------------------------------------------------------------------
+# Acceptance policy for emitter.short_gap, written 2026-12-18 before its runs.
+#
+# Not blind: the same deck already passed as characterization.gun_short_gap
+# (2026-12-05: 100.0 % transmitted, 0 returned, in all three scenarios).  The
+# per-scenario limits are that policy's, unchanged; the 30 V vs 500 V spread
+# takes the 2-point limit of the retired emitter.voltage_bracket.v2.
+#
+# Changing any tolerance requires a new policy_id.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: emitter.short_gap.v1
+stage_id: emitter.short_gap
+evidence_kind: operating_point_extension
+gates:
+  - id: A_collector_transmits
+    required: true
+    metric: A_30v_floor__collector_fraction
+    comparison: at_least
+    minimum: 0.96
+  - id: A_no_space_charge_return
+    required: true
+    metric: A_30v_floor__cathode_fraction
+    comparison: at_most
+    maximum: 0.01
+  - id: A_collector_ke_conserved
+    required: true
+    metric: A_30v_floor__ke_error_eV
+    comparison: abs_within
+    target: 0.0
+    tolerance: 1.5
+  - id: A_budget_closure
+    required: true
+    metric: A_30v_floor__budget_closure_pct
+    comparison: abs_within
+    target: 0.0
+    tolerance: 0.1
+  - id: B_collector_transmits
+    required: true
+    metric: B_500v_ceiling__collector_fraction
+    comparison: at_least
+    minimum: 0.96
+  - id: B_no_space_charge_return
+    required: true
+    metric: B_500v_ceiling__cathode_fraction
+    comparison: at_most
+    maximum: 0.01
+  - id: B_collector_ke_conserved
+    required: true
+    metric: B_500v_ceiling__ke_error_eV
+    comparison: abs_within
+    target: 0.0
+    tolerance: 1.5
+  - id: B_budget_closure
+    required: true
+    metric: B_500v_ceiling__budget_closure_pct
+    comparison: abs_within
+    target: 0.0
+    tolerance: 0.1
+  - id: transmission_flat_30V_to_500V
+    required: true
+    metric: transmission_spread_A_to_B
+    comparison: at_most
+    maximum: 0.02
+  - id: C_headroom_collector_transmits
+    required: false
+    metric: C_30v_headroom__collector_fraction
+    comparison: at_least
+    minimum: 0.96
+  - id: C_headroom_no_space_charge_return
+    required: false
+    metric: C_30v_headroom__cathode_fraction
+    comparison: at_most
+    maximum: 0.01
+  - id: C_collector_ke_conserved
+    required: true
+    metric: C_30v_headroom__ke_error_eV
+    comparison: abs_within
+    target: 0.0
+    tolerance: 1.5
+  - id: C_budget_closure
+    required: true
+    metric: C_30v_headroom__budget_closure_pct
+    comparison: abs_within
+    target: 0.0
+    tolerance: 0.1

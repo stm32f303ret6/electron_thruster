@@ -23,7 +23,7 @@ def test_every_stage_satisfies_folder_contract():
 
 
 def test_ladder_is_acyclic_and_dependencies_exist():
-    order = topological_order(list(STAGE_BY_ID))   # full registry, both groups
+    order = topological_order(list(STAGE_BY_ID))   # full registry, every group
     seen = set()
     for stage in order:              # every dependency appears before its dependents
         for dep in stage.requires:

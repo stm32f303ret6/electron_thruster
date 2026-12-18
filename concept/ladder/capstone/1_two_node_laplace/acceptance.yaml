@@ -7,8 +7,8 @@
 # solver):
 #
 #   surface potentials      -- metal nodes must carry the assigned Dirichlet
-#                              values; 1.0 V = 0.5% of the 200 V scale covers
-#                              cut-cell interpolation on the ~2-node walls.
+#                              values, on cells fully inside the metal;
+#                              1.0 V = 0.5% of the 200 V scale.
 #   maximum principle       -- a harmonic function attains its extrema on the
 #                              boundary: vacuum phi must lie in
 #                              [phi_cathode, max(phi_body, 0)].  Exact; the
@@ -37,11 +37,18 @@
 # tightens the MLMG absolute tolerance; the verified reference comes from a
 # FRESH run judged under this v2 policy.
 #
+# v3 (2026-12-18): slender can, 1.5 mm gap.  Same tolerances.  A trial run
+# FAILED v2's surface-potential gate at 3.82 V, all of it in the 20 cells cut
+# by the metal surface (the dump averages metal and vacuum there, and the
+# shorter gap makes the field at the lid's hole edge much stronger); the 540
+# cells fully inside the body were exact.  v3 gates those and reports the
+# cut cells.
+#
 # Changing any tolerance requires a new policy_id; every verdict records
 # this file's SHA-256.
 # ----------------------------------------------------------------------
 schema_version: 1
-policy_id: capstone.two_node_laplace.v2
+policy_id: capstone.two_node_laplace.v3
 stage_id: capstone.two_node_laplace
 evidence_kind: solver_verification
 

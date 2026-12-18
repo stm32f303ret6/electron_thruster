@@ -21,13 +21,15 @@ Every distinct physics mechanism lives here inside `ladder/`. Parameter-only swe
 |---|---|---|---|---|
 | 1 | [`electron_gun/1_negative_cathode`](electron_gun/1_negative_cathode/README.md) | `emitter.negative_cathode` | plane diode, no EB | ~3 min |
 | 2 | [`electron_gun/2_electron_gun`](electron_gun/2_electron_gun/README.md) | `emitter.holed_anode` | + holed-anode plate (3 scenarios) | ~10 min |
-| 3 | [`electron_gun/3_voltage_bracket`](electron_gun/3_voltage_bracket/README.md) | `emitter.voltage_bracket` | voltage independence 200–300 V & 92.4 V over-scale check | ~15 min |
+| 3 | [`electron_gun/3_short_gap`](electron_gun/3_short_gap/README.md) | `emitter.short_gap` | the thruster's 1.5 mm gun at its current limit, 30 V and 500 V | ~27 min |
 | 4 | [`current_collection/1_thermal`](current_collection/1_thermal/README.md) | `collector.thermal` | sphere at 0 V, exact theory | ~16 min |
 | 5 | [`current_collection/2_biased_3v`](current_collection/2_biased_3v/README.md) | `collector.biased_3v` | OML ceiling, χ = 26.4 | ~1 h |
 | 6 | [`current_collection/3_biased_10v`](current_collection/3_biased_10v/README.md) | `collector.biased_10v` | sheath growth, χ = 88 | ~2 h |
 | 7 | [`current_collection/4_floating`](current_collection/4_floating/README.md) | `collector.floating` | charge pump → floating potential | ~35 min |
 | 8 | [`capstone/1_two_node_laplace`](capstone/1_two_node_laplace/README.md) | `capstone.two_node_laplace` | two-node EB in vacuum | seconds |
-| 9 | [`capstone/2_chipsat_thruster`](capstone/2_chipsat_thruster/README.md) | `capstone.floating_body` | **RZ thruster concept demonstration (200 V anchor)** | ~6 h |
+| 9 | [`capstone/2_emission`](capstone/2_emission/README.md) | `capstone.emission` | **does the thrust equation hold?** Body held at a known voltage, 3 scenarios (not run yet) | ~2.5–5.5 h each (estimate) |
+
+Superseded by steps 3 and 9, and kept until those have results: [`3_voltage_bracket`](electron_gun/3_voltage_bracket/README.md) and [`2_chipsat_thruster`](capstone/2_chipsat_thruster/README.md), both with the old 4.7 mm gun.
 
 ## Magnetized 3D branch (`group="ladder_3d"`)
 

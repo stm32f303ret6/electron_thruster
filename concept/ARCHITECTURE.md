@@ -51,9 +51,9 @@ concept/
 |-- cross_stage.py                 # config-consistency checks between stages
 |-- tests/                         # contract, registry, characterization & collection tests
 |-- ladder/                        # self-contained validation rungs & new-physics branches
-|   |-- electron_gun/              # 1_negative_cathode, 2_electron_gun, 3_voltage_bracket
+|   |-- electron_gun/              # 1_negative_cathode, 2_electron_gun, 3_short_gap (3_voltage_bracket: superseded)
 |   |-- current_collection/        # 1_thermal, 2_biased_3v, 3_biased_10v, 4_floating
-|   |-- capstone/                  # 1_two_node_laplace, 2_chipsat_thruster (200 V RZ anchor)
+|   |-- capstone/                  # 1_two_node_laplace, 2_emission (2_chipsat_thruster: superseded)
 |   `-- magnetized_3d/             # 1_boris_numerics, 2_transverse_thruster (3D Cartesian)
 |-- characterization/              # 14 parameter-only RZ spokes
 |   |-- low_power/  high_thrust/  350V_400km/        # off capstone.floating_body
@@ -72,7 +72,7 @@ concept/
     `-- can_20x120_curve/          # parameter-only: Ø20x120 (4.4 / 14 / 40 V)
 ```
 
-1. The RZ ladder (`group="ladder"`) is a DAG terminating at `capstone.floating_body`.
+1. The RZ ladder (`group="ladder"`) is a DAG terminating at `capstone.emission`. `emitter.voltage_bracket` and `capstone.floating_body` (`group="superseded"`) use the old 4.7 mm gun and stay only until the new stages have results.
 2. The 3D transverse-B branch (`group="ladder_3d"`) lives inside `ladder/magnetized_3d/` with an explicit DAG edge `1_boris_numerics` → `2_transverse_thruster`.
 3. Characterization spokes (`group="characterization"`) each depend only on their `code_stage` (`capstone.floating_body`, or `emitter.voltage_bracket` for `gun_from_rest`, `gun_floor_ceiling` and `gun_short_gap`).
 4. Collection-model studies (`group="collection"`) live under `collection_model/`: `fixed_bias_can` owns the code; `ion_mass_equivalence` and `slender_curve` set `code_stage="collection.fixed_bias_can"`.

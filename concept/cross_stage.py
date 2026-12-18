@@ -149,13 +149,13 @@ def _emitter_transmission(results, root) -> dict:
 
 
 def _capstone_config_inheritance(results, root) -> dict:
-    """The chipsat capstone must ride on the exact configuration the collector
+    """The thruster capstone must ride on the exact configuration the collector
     rungs validated: same plasma row, same cell size, same ambient ppc."""
-    if not (_stage_passed(results, "capstone.floating_body")
+    if not (_stage_passed(results, "capstone.emission")
             and _stage_passed(results, "collector.thermal")):
         return _result("capstone_inherits_validated_configuration", SKIP,
                        "capstone and collector.thermal not both passed")
-    cap = _run_config(results, "capstone.floating_body")
+    cap = _run_config(results, "capstone.emission")
     col = _run_config(results, "collector.thermal")
     if cap is None or col is None:
         return _result("capstone_inherits_validated_configuration", SKIP,
@@ -203,13 +203,14 @@ def _floating_shares_thermal_configuration(results, root) -> dict:
 
 def _two_node_matches_capstone_geometry(results, root) -> dict:
     """The vacuum two-node stage must solve EXACTLY the geometry the capstone
-    runs: same can dimensions, same cell size, same supply offset."""
+    runs: same can dimensions, same cell size, and the supply offset of its first
+    scenario (chipsat)."""
     if not (_stage_passed(results, "capstone.two_node_laplace")
-            and _stage_passed(results, "capstone.floating_body")):
+            and _stage_passed(results, "capstone.emission")):
         return _result("two_node_matches_capstone_geometry", SKIP,
                        "two-node and capstone stages not both passed")
     two = _run_config(results, "capstone.two_node_laplace")
-    cap = _run_config(results, "capstone.floating_body")
+    cap = _run_config(results, "capstone.emission")
     if two is None or cap is None:
         return _result("two_node_matches_capstone_geometry", SKIP,
                        "frozen configs unavailable")
@@ -218,7 +219,7 @@ def _two_node_matches_capstone_geometry(results, root) -> dict:
                                 "offset": two["electrical"]["cathode_offset"]})
     cap_key = lc.config_sha256({"geometry": cap["geometry"],
                                 "dx": round(cap["numerics"]["dx"], 9),
-                                "offset": cap["electrical"]["cathode_offset"]})
+                                "offset": cap["scenario"]["cathode_offset"]})
     ok = two_key == cap_key
     return _result(
         "two_node_matches_capstone_geometry", PASS if ok else FAIL,

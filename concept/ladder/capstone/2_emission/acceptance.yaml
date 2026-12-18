@@ -1,0 +1,179 @@
+# ----------------------------------------------------------------------
+# Acceptance policy for capstone.emission, written 2026-12-18 before any full run.
+# Predictions: README.md, "Predictions".  Seen before writing: the vacuum launch
+# pilots, and one full-box vacuum pilot of the chipsat scenario (eta = 0.990).
+#
+# First six gates of each scenario: is the run usable at all?
+#   steady          stopped because thrust and current were flat, not at the limit
+#   current         within 2 % of the command
+#   launch energy   within 1 % of V of the potential it stands for (0.5 % thrust)
+#   exhaust energy  within 2 % of what the potentials say (1 % thrust)
+#   ledger          per-step bookkeeping vs openPMD dumps, 2 % (as the old capstone)
+#   momentum        the craft cannot catch more momentum than the beam carries
+# Last two: the claims.  95 % of the beam escapes, and F = C I sqrt(V - phi), the
+# equation the flights use with eta = 1, is right within 5 %.  Not required for
+# winged_peak: full gun current at 231 V body, 0.1 % of the 1989 rows.
+#
+# Changing any tolerance requires a new policy_id.
+# ----------------------------------------------------------------------
+schema_version: 1
+policy_id: capstone.emission.v1
+stage_id: capstone.emission
+evidence_kind: equation_test
+
+gates:
+  # ---- chipsat ----
+
+  - id: chipsat_is_steady
+    required: true
+    metric: chipsat__steady
+    comparison: at_least
+    minimum: 1.0
+
+  - id: chipsat_emits_the_commanded_current
+    required: true
+    metric: chipsat__emitted_over_commanded
+    comparison: abs_within
+    target: 1.0
+    tolerance: 0.02
+
+  - id: chipsat_launch_energy_is_right
+    required: true
+    metric: chipsat__launch_energy_error_over_V
+    comparison: at_most
+    maximum: 0.01
+
+  - id: chipsat_exhaust_energy_closes
+    required: true
+    metric: chipsat__exhaust_energy_error_over_drop
+    comparison: at_most
+    maximum: 0.02
+
+  - id: chipsat_ledger_matches_dumps
+    required: true
+    metric: chipsat__beam_ledger_error
+    comparison: at_most
+    maximum: 0.02
+
+  - id: chipsat_momentum_sanity
+    required: true
+    metric: chipsat__f_net_over_f_beam
+    comparison: at_most
+    maximum: 1.0
+
+  - id: chipsat_beam_escapes
+    required: true
+    metric: chipsat__escape_fraction
+    comparison: at_least
+    minimum: 0.95
+
+  - id: chipsat_thrust_equation_holds
+    required: true
+    metric: chipsat__eta
+    comparison: within_range
+    minimum: 0.95
+    maximum: 1.01
+
+  # ---- winged_median ----
+
+  - id: winged_median_is_steady
+    required: true
+    metric: winged_median__steady
+    comparison: at_least
+    minimum: 1.0
+
+  - id: winged_median_emits_the_commanded_current
+    required: true
+    metric: winged_median__emitted_over_commanded
+    comparison: abs_within
+    target: 1.0
+    tolerance: 0.02
+
+  - id: winged_median_launch_energy_is_right
+    required: true
+    metric: winged_median__launch_energy_error_over_V
+    comparison: at_most
+    maximum: 0.01
+
+  - id: winged_median_exhaust_energy_closes
+    required: true
+    metric: winged_median__exhaust_energy_error_over_drop
+    comparison: at_most
+    maximum: 0.02
+
+  - id: winged_median_ledger_matches_dumps
+    required: true
+    metric: winged_median__beam_ledger_error
+    comparison: at_most
+    maximum: 0.02
+
+  - id: winged_median_momentum_sanity
+    required: true
+    metric: winged_median__f_net_over_f_beam
+    comparison: at_most
+    maximum: 1.0
+
+  - id: winged_median_beam_escapes
+    required: true
+    metric: winged_median__escape_fraction
+    comparison: at_least
+    minimum: 0.95
+
+  - id: winged_median_thrust_equation_holds
+    required: true
+    metric: winged_median__eta
+    comparison: within_range
+    minimum: 0.95
+    maximum: 1.01
+
+  # ---- winged_peak ----
+
+  - id: winged_peak_is_steady
+    required: true
+    metric: winged_peak__steady
+    comparison: at_least
+    minimum: 1.0
+
+  - id: winged_peak_emits_the_commanded_current
+    required: true
+    metric: winged_peak__emitted_over_commanded
+    comparison: abs_within
+    target: 1.0
+    tolerance: 0.02
+
+  - id: winged_peak_launch_energy_is_right
+    required: true
+    metric: winged_peak__launch_energy_error_over_V
+    comparison: at_most
+    maximum: 0.01
+
+  - id: winged_peak_exhaust_energy_closes
+    required: true
+    metric: winged_peak__exhaust_energy_error_over_drop
+    comparison: at_most
+    maximum: 0.02
+
+  - id: winged_peak_ledger_matches_dumps
+    required: true
+    metric: winged_peak__beam_ledger_error
+    comparison: at_most
+    maximum: 0.02
+
+  - id: winged_peak_momentum_sanity
+    required: true
+    metric: winged_peak__f_net_over_f_beam
+    comparison: at_most
+    maximum: 1.0
+
+  - id: winged_peak_beam_escapes
+    required: false
+    metric: winged_peak__escape_fraction
+    comparison: at_least
+    minimum: 0.95
+
+  - id: winged_peak_thrust_equation_holds
+    required: false
+    metric: winged_peak__eta
+    comparison: within_range
+    minimum: 0.95
+    maximum: 1.01

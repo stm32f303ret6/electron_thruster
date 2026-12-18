@@ -1,12 +1,12 @@
 # capstone.two_node_laplace: the can geometry in vacuum
 
-The chipsat's two-node EB geometry solved in vacuum (no particles). BODY at +16 V, CATHODE at −184 V, using the same `set_potential_on_eb` per-step rewrite the capstone uses. This shows the vacuum Laplace field is correct before any plasma is added.
+The thruster's two-node EB geometry (slender can, 1.5 mm gun gap) solved in vacuum, without particles. BODY at +11.5 V, CATHODE at −188.5 V, using the same `set_potential_on_eb` per-step rewrite the capstone uses. This shows the vacuum Laplace field is correct before any plasma is added.
 
 ## Setup
 
 ![schematic](viz/schematic_1_two_node_laplace.png)
 
-- grid: the capstone's exact grid (200 × 440, dx = 0.15 mm)
+- grid: the capstone's exact grid (200 × 608, dx = 0.15 mm)
 - particles: none
 - solver: every solve is Laplace's equation ($\nabla^2 \varphi = 0$)
 
@@ -14,13 +14,13 @@ The chipsat's two-node EB geometry solved in vacuum (no particles). BODY at +16 
 
 1. No particles: grid, EB and electrostatic solver only.
 2. EB init: the boundary starts at uniform 1 V (mirrors the capstone's capacitance calibration).
-3. Two-node imposition: an after-init callback rewrites BODY = +16 V, CATHODE = −184 V via `set_potential_on_eb`.
+3. Two-node imposition: an after-init callback rewrites BODY = +11.5 V, CATHODE = −188.5 V via `set_potential_on_eb`.
 4. Per step: 5 multigrid solves. Re-imposing the unchanged potential tests idempotency.
 5. Output: φ dumped every step. The analysis gates surface values, the maximum principle, the independent solver match, and rewrite drift.
 
 ## Results
 
-Reference run `20260806T142600Z_f44044c6`, all gates PASS:
+Not run yet with the slender can and the 1.5 mm gap (2026-12-18). The reference run below, `20260806T142600Z_f44044c6`, is the same check on the earlier squat can with a 4.7 mm gap (+16 V / −184 V); all gates PASS under policy v2. Policy v3 keeps the limits but gates only cells fully inside the metal: in a trial run of the new geometry the cells cut by the lid's surface, which average metal and vacuum, were off by 3.8 V while the 540 cells inside the body were exact.
 
 | check | measured | target |
 |---|---|---|

@@ -2,8 +2,8 @@
 """Stage-local geometry and configuration for capstone.two_node_laplace.
 
 The chipsat capstone's conducting-can Geometry (transcribed verbatim from
-capstone/2_chipsat_thruster/helpers.py, which transcribed the float200 geometry: the EB
-implicit function and the piecewise two-node potential string), plus a slim
+capstone/2_emission/helpers.py: the EB implicit function and the
+piecewise two-node potential string), plus a slim
 config: this stage solves the VACUUM Laplace problem for that geometry with
 BODY and CATHODE pinned at fixed potentials -- no plasma, no beam, no pump.
 
@@ -36,7 +36,7 @@ _SCHEMA: dict[str, tuple[str, ...]] = {
     "electrical": ("phi_body", "cathode_offset"),
     "geometry": ("r_probe", "wall_thickness", "lid_thickness",
                  "floor_thickness", "z_bot", "z_top", "r_slit", "r_cathode",
-                 "emit_radius"),
+                 "emit_radius", "cathode_standoff"),
     "domain": ("rmax", "aspect", "zmargin_lo", "zmargin_hi"),
     "numerics": ("dx", "dt", "max_steps"),
 }
@@ -77,7 +77,7 @@ def _i(section: Mapping[str, Any], key: str) -> int:
 
 
 # ======================================================================
-# geometry (capstone/2_chipsat_thruster/helpers.py, transcribed verbatim)
+# geometry (capstone/2_emission/helpers.py, transcribed verbatim)
 # ======================================================================
 
 def _disk(zlo, zhi, R):
@@ -94,17 +94,17 @@ def _ring(zlo, zhi, rin, rout):
 class Geometry:
     """The conducting can and its two electrical nodes, as WarpX EB expressions.
 
-    Identical to the capstone's Geometry (see capstone/2_chipsat_thruster/helpers.py for the full
+    Identical to the capstone's Geometry (see capstone/2_emission/helpers.py for the full
     labelled cross-section).  Two nodes only:
-      BODY    = wall + perforated lid + floor annulus
-      CATHODE = central disk on the floor
+      BODY    = wall + perforated lid + floor annulus + closed can bottom
+      CATHODE = central disk, cathode_standoff below the lid
     separated by a >= 2*dx insulating gap so no EB cut-cell straddles both.
     """
 
     def __init__(self, *, dx: float, r_probe: float, wall_thickness: float,
                  lid_thickness: float, floor_thickness: float, z_bot: float,
                  z_top: float, r_slit: float, r_cathode: float,
-                 emit_radius: float):
+                 emit_radius: float, cathode_standoff: float):
         self.dx = dx
         self.pad = 0.5 * dx
         self.r_p = r_probe
@@ -116,11 +116,13 @@ class Geometry:
         self.we = emit_radius
         self.r_slit = r_slit
         self.r_cath = r_cathode
+        self.standoff = cathode_standoff
 
         # derived
         self.r_in = self.r_p - self.tw                 # inner cavity radius
-        self.zfloort = self.z_bot + self.tfloor        # cathode (floor top) surface
         self.zlidb = self.z_top - self.tlid            # lid bottom
+        self.zfloort = self.zlidb - cathode_standoff   # cathode (floor top) surface
+        self.z_floorb = self.zfloort - self.tfloor     # floor-assembly underside
         self.r_cath_out = self.r_cath + 2.0 * dx       # BODY floor-annulus inner radius
         self.z_emit = self.zfloort + 2.0 * dx
         self.d_gap = self.zlidb - self.zfloort         # cathode top -> lid front
@@ -144,14 +146,19 @@ class Geometry:
         req((self.r_cath_out - self.r_cath) >= 2 * dx - 1e-12,
             "cathode/body-floor gap < 2 cells")
         req(self.r_cath_out < self.r_p - 2 * dx, "body floor annulus has no metal")
+        req(self.standoff > 0, "geometry.cathode_standoff must be positive")
+        req(self.z_floorb >= self.z_bot + self.tfloor + 2 * dx,
+            "raised floor assembly leaves no cavity above the bottom cap: "
+            "shorten cathode_standoff or lengthen the can")
 
     # ---- solid region (implicit function): union (max) of all conductors ----
     def implicit_function(self) -> str:
         regions = [
             _ring(self.z_bot, self.z_top, self.r_in, self.r_p),           # can wall (BODY)
-            _disk(self.z_bot, self.zfloort, self.r_cath),                 # CATHODE disk
-            _ring(self.z_bot, self.zfloort, self.r_cath_out, self.r_p),   # BODY floor annulus
+            _disk(self.z_floorb, self.zfloort, self.r_cath),              # CATHODE disk
+            _ring(self.z_floorb, self.zfloort, self.r_cath_out, self.r_p),# BODY floor annulus
             _ring(self.zlidb, self.z_top, self.r_slit, self.r_p),         # perforated lid (BODY)
+            _disk(self.z_bot, self.z_bot + self.tfloor, self.r_p),        # can bottom (BODY)
         ]
         return functools.reduce(lambda acc, r: f"max({acc}, {r})", regions)
 
@@ -160,15 +167,17 @@ class Geometry:
         p = self.pad
         wall = (f"(z>{self.z_bot-p:.10g})*(z<{self.z_top+p:.10g})"
                 f"*(x>{self.r_in-p:.10g})*(x<{self.r_p+p:.10g})")
-        floor_ann = (f"(z>{self.z_bot-p:.10g})*(z<{self.zfloort+p:.10g})"
+        floor_ann = (f"(z>{self.z_floorb-p:.10g})*(z<{self.zfloort+p:.10g})"
                      f"*(x>{self.r_cath_out-p:.10g})*(x<{self.r_p+p:.10g})")
         lid = (f"(z>{self.zlidb-p:.10g})*(z<{self.z_top+p:.10g})"
                f"*(x>{self.r_slit-p:.10g})*(x<{self.r_p+p:.10g})")
-        return f"({wall}+{floor_ann}+{lid})"
+        bottom = (f"(z>{self.z_bot-p:.10g})"
+                  f"*(z<{self.z_bot+self.tfloor+p:.10g})*(x<{self.r_p+p:.10g})")
+        return f"({wall}+{floor_ann}+{lid}+{bottom})"
 
     def _cathode_bools(self) -> str:
         p = self.pad
-        return (f"((z>{self.z_bot-p:.10g})*(z<{self.zfloort+p:.10g})"
+        return (f"((z>{self.z_floorb-p:.10g})*(z<{self.zfloort+p:.10g})"
                 f"*(x<{self.r_cath+p:.10g}))")
 
     def potential_string(self, phi_body: float, phi_cathode: float) -> str:
@@ -185,12 +194,14 @@ class Geometry:
         z = np.asarray(z)
         wall = ((z >= self.z_bot) & (z <= self.z_top)
                 & (r >= self.r_in) & (r <= self.r_p))
-        zfloor = (z >= self.z_bot) & (z <= self.zfloort)
+        zfloor = (z >= self.z_floorb) & (z <= self.zfloort)
         cathode = zfloor & (r <= self.r_cath)
         floor_ann = zfloor & (r >= self.r_cath_out) & (r <= self.r_p)
         lid = ((z >= self.zlidb) & (z <= self.z_top)
                & (r >= self.r_slit) & (r <= self.r_p))
-        return dict(body=(wall | floor_ann | lid), cathode=cathode)
+        bottom = ((z >= self.z_bot) & (z <= self.z_bot + self.tfloor)
+                  & (r <= self.r_p))
+        return dict(body=(wall | floor_ann | lid | bottom), cathode=cathode)
 
     def describe(self) -> str:
         return (f"can r<{self.r_p*1e3:.1f} mm, z in [{self.z_bot*1e3:.1f},"
@@ -207,7 +218,7 @@ class Config:
     """Typed view of the two-node Laplace config plus derived grid numbers.
 
     The grid derivation (snap-to-8 cells) is transcribed from the capstone's
-    Config so both stages produce the identical 200x440 mesh from the same
+    Config so both stages produce the identical 200x608 mesh from the same
     geometry/domain numbers.
     """
     stage_id: str
@@ -223,6 +234,7 @@ class Config:
     r_slit: float
     r_cathode: float
     emit_radius: float
+    cathode_standoff: float
     # domain
     rmax_requested: float
     aspect: float
@@ -246,7 +258,7 @@ class Config:
             wall_thickness=self.wall_thickness, lid_thickness=self.lid_thickness,
             floor_thickness=self.floor_thickness, z_bot=self.z_bot,
             z_top=self.z_top, r_slit=self.r_slit, r_cathode=self.r_cathode,
-            emit_radius=self.emit_radius)
+            emit_radius=self.emit_radius, cathode_standoff=self.cathode_standoff)
 
     # ---- grid (capstone Config, transcribed: snap up to multiples of 8) ----
     @property
@@ -294,6 +306,7 @@ class Config:
                 "z_bot": self.z_bot, "z_top": self.z_top,
                 "r_slit": self.r_slit, "r_cathode": self.r_cathode,
                 "emit_radius": self.emit_radius,
+                "cathode_standoff": self.cathode_standoff,
             },
             "domain": {
                 "rmax": self.rmax_requested, "aspect": self.aspect,
@@ -348,6 +361,7 @@ def load_config(path: Path | str, scenario: str | None = None) -> Config:
         z_bot=_f(geo, "z_bot"), z_top=_f(geo, "z_top"),
         r_slit=_f(geo, "r_slit"), r_cathode=_f(geo, "r_cathode"),
         emit_radius=_f(geo, "emit_radius"),
+        cathode_standoff=_f(geo, "cathode_standoff"),
         rmax_requested=_f(dom, "rmax"), aspect=_f(dom, "aspect"),
         zmargin_lo=_f(dom, "zmargin_lo"), zmargin_hi=_f(dom, "zmargin_hi"),
         dx=_f(num, "dx"), dt=_f(num, "dt"), max_steps=_i(num, "max_steps"),

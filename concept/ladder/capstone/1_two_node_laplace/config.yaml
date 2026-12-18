@@ -1,37 +1,36 @@
 # ----------------------------------------------------------------------
 # capstone.two_node_laplace -- physics/numerics config
 #
-# The chipsat capstone's conducting-can geometry, solved in VACUUM with the
-# two EB nodes pinned: BODY = phi_body, CATHODE = phi_body + cathode_offset.
-# No plasma, no beam, no charge pump -- with zero space charge the solve is
-# Laplace's equation, so exact mathematical properties (assigned surface
-# values, the maximum principle) and an independent finite-difference solve
-# become gates.  The operating point (+16 V body) is the capstone's floating
-# equilibrium; the offset is the capstone's supply.
+# The thruster's conducting-can geometry, solved in VACUUM with the two EB
+# nodes pinned: BODY = phi_body, CATHODE = phi_body + cathode_offset.  With zero
+# space charge the solve is Laplace's equation, so exact mathematical properties
+# (assigned surface values, the maximum principle) and an independent
+# finite-difference solve become gates.
 #
-# The geometry/domain/dx numbers are IDENTICAL to capstone/2_chipsat_thruster/config.yaml; the
-# cross-stage check two_node_matches_capstone_geometry hash-compares the
-# frozen values so this stage always validates exactly what the capstone runs.
+# Geometry, domain and dx are IDENTICAL to capstone/2_emission/config.yaml and the
+# operating point is its chipsat scenario; the cross-stage check
+# two_node_matches_capstone_geometry hash-compares the frozen values.
 # ----------------------------------------------------------------------
 stage_id: capstone.two_node_laplace
 
 electrical:
-  phi_body: 16.0           # [V] BODY node (the capstone's observed equilibrium).
-  cathode_offset: -200.0   # [V] CATHODE = phi_body + offset = -184 V (the supply).
+  phi_body: 11.5           # [V] BODY node (the chipsat scenario's held voltage).
+  cathode_offset: -200.0   # [V] CATHODE = phi_body + offset = -188.5 V (the supply).
 
-geometry:                  # all lengths [m]; verbatim from capstone/2_chipsat_thruster/config.yaml.
+geometry:                  # all lengths [m]; verbatim from capstone/2_emission/config.yaml.
   r_probe: 5.0e-3
   wall_thickness: 0.4e-3
   lid_thickness: 0.4e-3
   floor_thickness: 0.4e-3
-  z_bot: -5.0e-3
+  z_bot: -30.0e-3
   z_top: 0.5e-3
   r_slit: 2.0e-3
   r_cathode: 1.5e-3
   emit_radius: 0.5e-3      # unused here (no beam) but kept so the geometry
                            # section hash-matches the capstone's exactly.
+  cathode_standoff: 1.5e-3 # accelerating gap: cathode face -> lid underside.
 
-domain:                    # verbatim from capstone/2_chipsat_thruster/config.yaml (same 200x440 grid).
+domain:                    # verbatim from capstone/2_emission/config.yaml (same 200x608 grid).
   rmax: 0.030
   aspect: 1.12
   zmargin_lo: 25.0e-3

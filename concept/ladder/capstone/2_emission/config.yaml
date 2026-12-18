@@ -1,0 +1,95 @@
+# ----------------------------------------------------------------------
+# capstone.emission -- physics/numerics config (source study, three scenarios)
+#
+# What the gun's beam does once it leaves the thruster, at a KNOWN body voltage.
+# The slender can (Ø10 x 30.5 mm) sits in the capstone plasma with its body HELD
+# at phi_body (the collection curves say which voltage a given current needs);
+# the 1.5 mm gun fires through the lid.  Output: escape, thrust and the
+# efficiency eta in  F = eta * C * I * sqrt(V - phi).
+#
+# Three scenarios, one table (the only thing that changes between runs):
+#   chipsat         the Ø10 x 30.5 mm chipsat itself, 200 V
+#   winged_median   the Ø20 x 120 mm winged can's 2024 / 500 km medians
+#   winged_peak     the hardest point the winged can reaches: full gun current
+#                   at the 500 V cap (1989 / 500 km rows; median float 231 V)
+# The body is the slender can in all three: RZ cannot carry the wings, and the
+# beam only sees the lid, the gun and the voltage.
+#
+# Launch: the beam starts 2 cells above the cathode, so it would miss the first
+# part of the accelerating voltage.  launch_energy_eV gives that energy back as
+# a directed velocity.  The values are measured by `simulation.py --launch-pilot`
+# (vacuum, beam on, minutes) and checked again by a gate in every full run.
+#
+# PyYAML 1.1: decimal point AND signed exponent.
+# ----------------------------------------------------------------------
+stage_id: capstone.emission
+
+beam:
+  rms_velocity: 2.6e5      # [m/s] per-axis thermal spread of the emitted beam.
+  flux_correction: 1.0     # [-] RZ over-emission divisor (emitted current is gated).
+
+timing:
+  t_supply: 50.0e-9        # [s] supply on; the body is held at phi_body from t = 0.
+  t_on: 100.0e-9           # [s] gun on (50 ns of supply-on/gun-off before it).
+
+geometry:                  # slender can; gun as in emitter.short_gap.
+  r_probe: 5.0e-3
+  wall_thickness: 0.4e-3
+  lid_thickness: 0.4e-3
+  floor_thickness: 0.4e-3
+  z_bot: -30.0e-3
+  z_top: 0.5e-3
+  r_slit: 2.0e-3           # lid exhaust-hole radius.
+  r_cathode: 1.5e-3
+  emit_radius: 0.5e-3
+  cathode_standoff: 1.5e-3 # accelerating gap: cathode face -> lid underside.
+
+plasma:                    # capstone "PLASMA_MAX" row -- IDENTICAL to collector.*.
+  n0: 1.627e12
+  Te_K: 1318.8
+  Ti_K: 936.2
+  ion_mass_me: 400.0
+
+reservoir:
+  enabled: true
+  frac: 0.7
+  every: 25
+
+domain:
+  rmax: 0.030
+  aspect: 1.12
+  zmargin_lo: 25.0e-3
+  zmargin_hi: 35.0e-3
+
+numerics:
+  dx: 0.15e-3
+  dt: null                 # null -> 0.3*dx/(v_beam + 4*vth_e), per scenario.
+  ppc: 16
+  ppc_beam: 16
+
+run:
+  t_end: 1.0e-6            # [s] hard limit; a run normally stops earlier:
+  steady_window: 50.0e-9   # [s] compare thrust and escaping current of one window
+  steady_tol: 0.005        # [-]   with the previous one; both within this,
+  steady_hold: 200.0e-9    # [s]   for this long -> steady, stop.
+  dump_interval: 25.0e-9   # [s] field / beam / scrape dumps.
+
+compute:
+  gpu_arena_bytes: 3000000000
+
+scenarios:
+  - name: chipsat
+    cathode_offset: -200.0   # [V] supply
+    i_beam: 0.342e-3         # [A]
+    phi_body: 11.5           # [V] held; slender_curve at 0.336 mA
+    launch_energy_eV: 39.1   # [eV] from the launch pilot (19.5 % of V)
+  - name: winged_median
+    cathode_offset: -261.0
+    i_beam: 2.6e-3
+    phi_body: 64.0
+    launch_energy_eV: 47.35  # 18.1 % of V
+  - name: winged_peak
+    cathode_offset: -500.0
+    i_beam: 10.8e-3
+    phi_body: 231.0
+    launch_energy_eV: 85.0   # 17.0 % of V: the beam's own charge lowers it

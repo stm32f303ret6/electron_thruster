@@ -149,3 +149,24 @@ def test_nonfinite_metric_is_error_exit2():
     verdict = lc.evaluate_gates(_metrics(laplace_bounds_violation_V=float("nan")),
                                 lc.load_policy(POLICY))
     assert verdict.status == lc.V_ERROR and verdict.exit_code == 2
+
+
+def test_fully_inside_excludes_cells_cut_by_the_surface():
+    """Only whole-metal cells are gated, every conductor keeps some, and a
+    wrong body potential would still be seen by them."""
+    from helpers import load_config
+    cfg = load_config(STAGE_DIR / "config.yaml")
+    geom = cfg.geometry()
+    r = (np.arange(cfg.nr) + 0.5) * cfg.dx
+    z = cfg.zmin + (np.arange(cfg.nz) + 0.5) * cfg.dx
+    R, Z = np.meshgrid(r, z, indexing="ij")
+    masks = geom.node_masks(R, Z)
+    for node in ("body", "cathode"):
+        inside = analyze.fully_inside(geom, R, Z, node)
+        assert inside.any()
+        assert not (inside & ~masks[node]).any()
+    body = analyze.fully_inside(geom, R, Z, "body")
+    assert body.sum() >= 0.9 * masks["body"].sum()
+    # the lid's lower face is at z = 0.1 mm: no gated cell may straddle it
+    lid = (R > cfg.r_slit) & (np.abs(Z - geom.zlidb) < 0.5 * cfg.dx)
+    assert not (body & lid & (R < geom.r_in - cfg.dx)).any()

@@ -192,7 +192,7 @@ cd concept
 | run a parameter-only characterization spoke (executes capstone code) | `python run_ladder.py --stages characterization.slender_body` |
 | run all characterization spokes | `python run_ladder.py --group characterization` |
 | run the settled current-collection calibration (`collection_model/`) | `python run_ladder.py --group collection` |
-| one stage (dependencies must already have passed) | `python run_ladder.py --stages capstone.floating_body` |
+| one stage (dependencies must already have passed) | `python run_ladder.py --stages capstone.emission` |
 | re-analyze existing runs without re-simulating | `python run_ladder.py --analyze-only` |
 
 The orchestrator runs each stage in a fresh subprocess. `libwarpx` cannot
@@ -207,7 +207,7 @@ ladder/
   electron_gun/                 EMITTER side (RZ)
     1_negative_cathode   emitter.negative_cathode    plane diode, no EB        ~3 min
     2_electron_gun       emitter.holed_anode         + holed anode, 3 scenarios ~10 min
-    3_voltage_bracket    emitter.voltage_bracket     200/300/92.4 V bracket    ~15 min
+    3_short_gap          emitter.short_gap           1.5 mm gun, 30 and 500 V  ~27 min
   current_collection/           COLLECTOR side (RZ)
     1_thermal            collector.thermal           sphere at 0 V, exact      ~16 min
     2_biased_3v          collector.biased_3v         OML ceiling, chi = 26.4   ~65 min
@@ -215,6 +215,9 @@ ladder/
     4_floating           collector.floating          charge pump -> phi_f      ~35 min
   capstone/                     THE DEVICE (RZ concept demonstration)
     1_two_node_laplace   capstone.two_node_laplace   two-node EB in vacuum     seconds
+    2_emission           capstone.emission           body held, 3 scenarios    ~2.5-5.5 h each (estimate)
+  superseded (4.7 mm gun; kept until the two stages above have results)
+    3_voltage_bracket    emitter.voltage_bracket     200/300/92.4 V bracket    ~15 min
     2_chipsat_thruster   capstone.floating_body      200 V anchor              ~6.3 h
   magnetized_3d/                TRANSVERSE B BRANCH (Cartesian 3D, --group ladder_3d)
     1_boris_numerics     characterization.transverse_b_numerics  3D test electrons  minutes
@@ -245,10 +248,9 @@ and they stay valid until a config or the code changes.
 `run_ladder.py` is a wrapper. A stage is self-contained and runs on its own:
 
 ```bash
-cd ladder/capstone/2_chipsat_thruster
+cd ladder/current_collection/4_floating
 python simulation.py                                  # uses the committed config.yaml
 python analyze.py --run outputs/<run-id>              # --run is REQUIRED
-python analyze.py --run outputs/<run-id> --policy acceptance_exploratory.yaml
 ```
 
 `analyze.py` writes `metrics.json` + `verdict.json` and exits 0 if all

@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """The literal stage registry: a visible, hand-maintained stage list.
 
-Four groups share one contract and one runner:
+Five groups share one contract and one runner:
 
 - ``ladder``: the RZ concept-validation ladder -- self-contained rungs that
   validate each physics mechanism against theory in dependency order, up to the
-  chipsat thruster concept demonstration (``capstone.floating_body``).
-  ``run_ladder.py`` runs this group by default.
+  thruster's beam at a known body voltage (``capstone.emission``), all with the
+  1.5 mm gun.  ``run_ladder.py`` runs this group by default.
+- ``superseded``: the two old 4.7 mm rungs that ``emitter.short_gap`` and
+  ``capstone.emission`` replace.  They and the ``characterization`` spokes stay
+  until the new evidence is in (``model/simple_model.py`` and the paper figures
+  still read them), then go.
 - ``ladder_3d``: the 3D Cartesian transverse-field branch inside ``ladder/``
   (``1_boris_numerics`` -> ``2_transverse_thruster``).  Contains genuinely new
   3D physics (transverse B-field, prescribed lid beam, GPU Lorentz-force
@@ -47,7 +51,7 @@ class Stage:
     directory: Path
     requires: tuple[str, ...] = ()
     scenarios: tuple[str, ...] = ()     # empty means single-run stage
-    group: str = "ladder"               # "ladder" | "ladder_3d" | "characterization"
+    group: str = "ladder"               # see the module docstring
     code_stage: str | None = None       # if set, executes that ladder stage's PIC/analysis code
 
     @property
@@ -65,12 +69,12 @@ STAGES: tuple[Stage, ...] = (
           scenarios=("A_low_current_small_hole",
                      "B_high_current_small_hole",
                      "C_high_current_big_hole")),
-    Stage("emitter.voltage_bracket",
-          Path("ladder/electron_gun/3_voltage_bracket"),
+    Stage("emitter.short_gap",
+          Path("ladder/electron_gun/3_short_gap"),
           requires=("emitter.holed_anode",),
-          scenarios=("A_200v_anchor_drive",
-                     "B_300v_ceiling_drive",
-                     "C_ucurve_overperveance")),
+          scenarios=("A_30v_floor",
+                     "B_500v_ceiling",
+                     "C_30v_headroom")),
     Stage("collector.thermal",
           Path("ladder/current_collection/1_thermal")),
     Stage("collector.biased_3v",
@@ -84,10 +88,25 @@ STAGES: tuple[Stage, ...] = (
           requires=("collector.thermal",)),
     Stage("capstone.two_node_laplace",
           Path("ladder/capstone/1_two_node_laplace")),
+    Stage("capstone.emission",
+          Path("ladder/capstone/2_emission"),
+          requires=("emitter.short_gap", "collector.biased_10v",
+                    "collector.floating", "capstone.two_node_laplace"),
+          scenarios=("chipsat", "winged_median", "winged_peak")),
+
+    # ---- superseded 4.7 mm rungs (removed once the new evidence is in) --
+    Stage("emitter.voltage_bracket",
+          Path("ladder/electron_gun/3_voltage_bracket"),
+          requires=("emitter.holed_anode",),
+          scenarios=("A_200v_anchor_drive",
+                     "B_300v_ceiling_drive",
+                     "C_ucurve_overperveance"),
+          group="superseded"),
     Stage("capstone.floating_body",
           Path("ladder/capstone/2_chipsat_thruster"),
           requires=("emitter.holed_anode", "collector.biased_10v",
-                    "collector.floating", "capstone.two_node_laplace")),
+                    "collector.floating"),
+          group="superseded"),
 
     # ---- 3D Cartesian transverse-field branch inside ladder/ -----------
     # New 3D physics (Cartesian grid, transverse Bx, prescribed lid exhaust,
@@ -95,12 +114,12 @@ STAGES: tuple[Stage, ...] = (
     # Frozen stage ids are retained for committed manifest provenance.
     Stage("characterization.transverse_b_numerics",
           Path("ladder/magnetized_3d/1_boris_numerics"),
-          requires=("capstone.floating_body",),
+          requires=("capstone.emission",),
           scenarios=("gyro_1x", "gyro_10x", "exb_10x"),
           group="ladder_3d"),
     Stage("characterization.magnetized_transverse",
           Path("ladder/magnetized_3d/2_transverse_thruster"),
-          requires=("capstone.floating_body",
+          requires=("capstone.emission",
                     "characterization.transverse_b_numerics"),
           scenarios=("b0_control", "transverse_1x", "transverse_10x"),
           group="ladder_3d"),

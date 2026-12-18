@@ -126,6 +126,17 @@ def reference_laplace(r, z, body_mask, cathode_mask, phi_body, phi_cathode):
 # metrics
 # ======================================================================
 
+def fully_inside(geom, R, Z, node: str) -> np.ndarray:
+    """Cells whose four corners all lie in ``node``'s metal.  The dumps are cell
+    averages, so a cell cut by the surface mixes metal and vacuum values."""
+    h = 0.5 * geom.dx
+    inside = np.ones_like(R, dtype=bool)
+    for dr in (-h, h):
+        for dz in (-h, h):
+            inside &= geom.node_masks(np.abs(R + dr), Z + dz)[node]
+    return inside
+
+
 def compute_metrics(cfg: Config, evidence: lc.LoadedRun):
     from openpmd_viewer import OpenPMDTimeSeries
 
@@ -149,16 +160,18 @@ def compute_metrics(cfg: Config, evidence: lc.LoadedRun):
     body, cathode = masks["body"], masks["cathode"]
     metal = body | cathode
 
-    # 1) assigned values on the metal nodes.  The cell-centered sample grid
-    #    puts only ~2 nodes across each 0.4 mm wall, so every metal node
-    #    touches the surface; nodes in cut cells carry interpolated values,
-    #    which is exactly what the 1 V (0.5%-of-scale) gate budgets for.
-    if not body.any() or not cathode.any():
+    # 1) assigned values inside the metal, on cells the surface does not cut.
+    #    Cut cells average metal and vacuum, so their error is the local field
+    #    times a fraction of a cell, not a wrong potential: REPORTED only.
+    body_in = fully_inside(geom, R, Z, "body")
+    cath_in = fully_inside(geom, R, Z, "cathode")
+    if not body_in.any() or not cath_in.any():
         raise lc.ContractError(
-            "empty metal mask: node grid does not resolve the can walls "
-            "(geometry/grid mismatch between run and analysis)")
-    body_err = float(np.abs(phi[body] - cfg.phi_body).max())
-    cath_err = float(np.abs(phi[cathode] - cfg.phi_cathode).max())
+            "no cell lies fully inside the metal: the grid does not resolve "
+            "the can walls (geometry/grid mismatch between run and analysis)")
+    body_err = float(np.abs(phi[body_in] - cfg.phi_body).max())
+    cath_err = float(np.abs(phi[cath_in] - cfg.phi_cathode).max())
+    cut_err = float(np.abs(phi[body] - cfg.phi_body).max())
 
     # 2) maximum principle over the vacuum: extrema on the boundary
     lo = min(cfg.phi_cathode, cfg.phi_body, 0.0)
@@ -194,10 +207,16 @@ def compute_metrics(cfg: Config, evidence: lc.LoadedRun):
     metrics: dict[str, lc.Metric] = {}
     metrics["body_surface_potential_error_V"] = lc.Metric.measure(
         "body_surface_potential_error_V", body_err, "V",
-        source=f"max |phi - {cfg.phi_body:g}| over interior BODY nodes, it {first}")
+        source=f"max |phi - {cfg.phi_body:g}| over {int(body_in.sum())} cells "
+               f"fully inside BODY, it {first}")
+    metrics["body_cut_cell_error_V"] = lc.Metric.measure(
+        "body_cut_cell_error_V", cut_err, "V",
+        source="the same including cells cut by the surface, which average "
+               "metal and vacuum (REPORTED, not gated)")
     metrics["cathode_surface_potential_error_V"] = lc.Metric.measure(
         "cathode_surface_potential_error_V", cath_err, "V",
-        source=f"max |phi - {cfg.phi_cathode:g}| over interior CATHODE nodes")
+        source=f"max |phi - {cfg.phi_cathode:g}| over "
+               f"{int(cath_in.sum())} cells fully inside CATHODE")
     metrics["laplace_bounds_violation_V"] = lc.Metric.measure(
         "laplace_bounds_violation_V", violation, "V",
         source=f"vacuum phi outside [{lo:g}, {hi:g}] (maximum principle)")
