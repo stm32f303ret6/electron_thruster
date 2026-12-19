@@ -1,8 +1,7 @@
 # Paper
 
 The manuscript is [`main.tex`](main.tex); the compiled version is
-[`main.pdf`](main.pdf). [`arxiv_submission.zip`](arxiv_submission.zip) contains
-an older manuscript, its three figure assets and `orcidlink.sty` for source submission.
+[`main.pdf`](main.pdf).
 
 The simulated thruster is the 30.5 mm chipsat with the 1.5 mm gun gap, 200 V and
 0.342 mA (`concept/ladder/capstone/2_emission/`): the validation of the concept. The
@@ -14,9 +13,6 @@ The section "Survival over solar cycles" (2026-12-07) uses a different craft, th
 39 g winged can, and its own flight script. It shows what the thruster could do and is
 not a full mission analysis; the full record is
 [`SOLAR_CYCLES.md`](../spacecraft/flights/SOLAR_CYCLES.md).
-
-`arxiv_submission.zip` predates the 2026-12-05 switch to `simple_model.py` and the
-solar-cycle section; rebuild it, with `figs/solar_cycle.pdf`, before submitting.
 
 Build from this directory:
 

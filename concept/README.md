@@ -222,7 +222,6 @@ For a cubesat this is a propellantless option for altitude control; for a chip-s
 Mass never enters the thrust demand, only how fast a craft sinks while thrust falls short.
 
 These are first-order estimates, not model runs: collection at CubeSat size crosses a regime boundary (limitation 3 below) and needs its own calibration.
-Details: `paper/SCALING_LAWS.md` §8c.
 
 ## Simulations
 

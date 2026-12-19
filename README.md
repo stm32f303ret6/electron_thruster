@@ -48,7 +48,7 @@ This is a research repository with a working physics model, not a product.
 | [`spacecraft/`](spacecraft/README.md) | what could a craft do with it? The winged cans, a capability demonstration |
 | [`model/`](model/README.md) | shared: thrust, gun, collection and thrust schedule |
 | [`orbit_sims/`](orbit_sims/README.md) | shared: the orbit propagator and all its cases |
-| [`paper/`](paper/README.md) | the paper ([PDF](paper/main.pdf)), its figures, [scaling laws](paper/SCALING_LAWS.md), [review of flown thrusters](paper/NANONEWTON_THRUSTER_REVIEW.md) |
+| [`paper/`](paper/README.md) | the paper ([PDF](paper/main.pdf)) and its figures |
 | `docs/` | [setup](docs/SETUP.md), [full briefing for reviewers](docs/PROJECT_CONTEXT.md), [plans not started](docs/plans/README.md), [bench test](docs/lab_experiments/README.md), research notes, slides |
 
 ## How to run
