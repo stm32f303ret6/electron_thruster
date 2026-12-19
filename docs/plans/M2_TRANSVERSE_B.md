@@ -9,8 +9,8 @@
 > feels only emission recoil, impacts, and sheath stress. The executed
 > instrument is therefore the anchor body, resolved, in a Cartesian 3D deck
 > with B ⊥ ẑ and a thrust ledger corrected for the in-box Lorentz term:
-> `concept/characterization/magnetized_transverse/` (pre-registration in
-> its README) with `transverse_b_numerics/` as the validation mini-ladder
+> `concept/ladder/magnetized_3d/2_transverse_thruster/` (pre-registration in
+> its README) with `1_boris_numerics/` as the validation mini-ladder
 > this note asked for. Closed 2026-09-04. At flight strength the
 > operating point survives, at the 800 ns snapshot and at the settled
 > 6 µs equilibrium alike (settled: Δφ +2.6 V, ΔF −0.75 %, escape
@@ -23,8 +23,8 @@
 
 Extracted from the magnetized-axis plan (pre-registered 2026-08-08 as
 `MAGNETIZED_PLAN.md`, preserved in git history) when tier M1 was unified into
-the executed spokes (`concept/characterization/magnetized_1x/`,
-`magnetized_10x/`). Tier M1 closed the near-field half of the magnetized
+the executed spokes (`magnetized_1x` and `magnetized_10x`, at the git
+tag `old-gun-4.7mm`). Tier M1 closed the near-field half of the magnetized
 question: null at 1× LEO, a collection tax at 10×. This document holds the
 open half, the far-field design. It is the project's largest unexamined
 question (hypothesis H1 of the 2026-08-07 external review

@@ -38,14 +38,6 @@ def test_default_order_is_ladder_group_only():
         [s.id for s in STAGES if s.group == "ladder"]
 
 
-def test_characterization_spokes_depend_only_on_their_code_stage():
-    for stage in STAGES:
-        if stage.group == "characterization":
-            assert stage.code_stage in ("capstone.floating_body",
-                                        "emitter.voltage_bracket"), stage.id
-            assert stage.requires == (stage.code_stage,), stage.id
-
-
 def test_ladder_3d_branch_is_self_contained_inside_ladder():
     l3d = [s for s in STAGES if s.group == "ladder_3d"]
     assert [s.id for s in l3d] == [

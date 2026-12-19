@@ -45,6 +45,9 @@ history.
 
 ## The simple power law used for the concept paper
 
+> Written with the earlier 4.7 mm gun, whose runs are at the git tag `old-gun-4.7mm`. The chipsat with the 1.5 mm gun
+> gives 0.994 of the ideal law at 200 V ([`capstone.emission`](../../concept/ladder/capstone/2_emission/README.md)).
+
 The concept paper uses the ideal law only:
 
 ```
@@ -54,7 +57,7 @@ P [mW] = F · sqrt(V) / c_eff              c_eff = c_F · sqrt(kappa) = 3.267  (
 
 Validated to 4–6 % against the three PIC frontier anchors (100/200/300 V),
 using their own launch (PIC-measured kappa = 0.806, c_eff = 2.934); the
-mission uses kappa = 1 since 2026-11-30 ([`CATHODE_LAUNCH_PLAN.md`](../../concept/CATHODE_LAUNCH_PLAN.md)),
+mission uses kappa = 1 since 2026-11-30,
 and the mission model `model/simple_model.py` uses the ideal constant
 c_eff = C = sqrt(2 m_e / e) = 3.372 (no fitted c_F).
 
@@ -70,7 +73,7 @@ neither of which belongs in the concept argument:
    emission-type overheads (gate power etc.). All of these are geometry- and
    cathode-specific. The 0.81 energy fraction was listed here too, but it is
    a launch-plane artifact of the simulation, not a device loss ("Open
-   items" below, [`CATHODE_LAUNCH_PLAN.md`](../../concept/CATHODE_LAUNCH_PLAN.md)).
+   items" below).
 
 The theoretical lower bound plus its measured 4–7 % closure in the
 high-escape regime is therefore sufficient for the concept paper. The
@@ -130,8 +133,7 @@ than to a universal electron-gun limit.
    (table above).
 5. Magnetized axis. Tier M1 (field-aligned Bz, executed 2026-08-10) closed
    the near-field half: null at 1× LEO, an ~11 % thrust tax through the
-   float at 10× (`../../concept/characterization/magnetized_1x/`,
-   `magnetized_10x/`). Transverse B (tier M2, the flight geometry) is
+   float at 10× (runs at the git tag `old-gun-4.7mm`). Transverse B (tier M2, the flight geometry) is
    executed 2026-09-01 as a 3D deck with the body resolved
    (`../../concept/ladder/magnetized_3d/2_transverse_thruster/`);
    [`M2_TRANSVERSE_B.md`](M2_TRANSVERSE_B.md) keeps the earlier far-field
@@ -231,8 +233,6 @@ campaigns:
    free fall, and lifetime under a power-limited thruster in the orbit loop.
    [`1U_LOW_ORBIT_PLAN.md`](1U_LOW_ORBIT_PLAN.md), awaiting the author's
    considerations before any run.
-7. κ = 0.81 is a launch-plane artifact (2026-09-23): the simulated beam is
-   born 0.3 mm above the cathode, 19 % of V up, so a real cathode would give
-   ~11 % more thrust per ampere. Docs corrected; the PIC confirmation (a
-   matched pair run to settled floats) and the mission recalibration are
-   planned in [`CATHODE_LAUNCH_PLAN.md`](../../concept/CATHODE_LAUNCH_PLAN.md).
+7. Closed (2026-12-18): κ = 0.81 was a launch-plane artifact. The beam was born
+   0.3 mm above the cathode, 19 % of V up. The chipsat run gives it the energy it
+   would have gained by then, and it leaves with the full V − φ.

@@ -281,7 +281,7 @@ Any non-equatorial orbit, and much of the equatorial night side, rests on
 the collection law below the densities it was calibrated at. Thinner plasma
 means a larger sheath (λ_D 2.0 → 4–5 mm), which could collect *better* per
 area than the fitted law assumes. The only existing low-density point is
-`concept/characterization/thin_plasma/` (a 2.4 µs gun-in-can run on the old
+`characterization.thin_plasma` at the git tag `old-gun-4.7mm` (a 2.4 µs gun-in-can run on the old
 squat body at n₀/3), which found the law conservative. The thinnest *settled*
 collection curve is the 450 km night median (r/λ_D = 1.60); the mission model
 holds α at that value below it.

@@ -23,7 +23,7 @@
            |     [========= Solar-panel T-bar (W_p x L_p x t_p) =========]  (insulated)
   v_ram -->|               +-----------------------------------+
   (+z)     |               |  Metal bundle (2*r_b x L_b)       |====> e- beam (+z)
-           |               |  [Circuit + Battery | 4.7 mm Gun] |
+           |               |  [Circuit + Battery | 1.5 mm Gun] |
            |               +-----------------------------------+
            +-------------------------------------------------------------> +z (flow & thrust axis)
           (x is out of page: wing span W_p)
@@ -31,7 +31,7 @@
 
 1. **Flight pose:** Edge-on along `+z`. Orbital flow hits the thin leading edge (`W_p × t_p`) of the solar T-bar and the front cap (`π r_b²`) of the metal bundle; both flat faces of the solar T-bar (`2 × W_p × L_p`) lie parallel to the flow and pay only free-molecular grazing shear ($C_{d,\mathrm{side}} \approx 0.068$, ~32× below broadside $C_d = 2.2$).
 2. **Top bar (solar panels):** Flat rectangular PCB/substrate of span `W_p` (along `x`), chord `L_p` (along `z`), and thickness `t_p` (along `y`), mounted tangentially on top of the metal bundle with a thin dielectric insulator so no slot is cut out of the cell area.
-3. **Middle stem (metal bundle + circuit + thruster):** Closed thin metal cylinder (`Ø2r_b × L_b`, `L_b / r_b ≈ 6`, matching the PIC-validated slender aspect ratio) enclosing the SOTA ChipSat electronics and the `4.7 mm`-gap electron gun. The outer metal skin is the sole return-current collector at floating potential $+\varphi_{\mathrm{bundle}}$; the thruster fires aft along `+z` from the unobstructed tail cap.
+3. **Middle stem (metal bundle + circuit + thruster):** Closed thin metal cylinder (`Ø2r_b × L_b`, `L_b / r_b ≈ 6`, matching the PIC-validated slender aspect ratio) enclosing the SOTA ChipSat electronics and the `1.5 mm`-gap electron gun. The outer metal skin is the sole return-current collector at floating potential $+\varphi_{\mathrm{bundle}}$; the thruster fires aft along `+z` from the unobstructed tail cap.
 
 ---
 
@@ -45,7 +45,7 @@ Nothing is simulated before one physical geometry `(W_p, L_p, t_p, r_b, L_b, mas
    - **Cold cathode & HV supply:** Chip-scale MEMS Spindt / CNT field-emitter array (`< 5 × 5 mm` die, zero heater power, gate overhead) + miniature stepped/piezo/Cockcroft–Walton HV boost (`100–350 V` at `< 1 mA`, converter efficiency $\eta_{\mathrm{conv}}$, mass, and PCB area) + micro solid-state/LiPo energy buffer for eclipse.
    - **Space solar cells:** Triple-junction GaAs ($\eta_{\mathrm{cell}} = 0.30$, coverglass + substrate thickness $t_p \approx 0.3\text{--}0.5\ \mathrm{mm}$, areal mass $\mathrm{g/cm^2}$, and equatorial zenith-pointing orbit-average illumination factor).
 2. **Size the closed metal bundle (`r_b, L_b`):**
-   - Partition the internal bay into `[circuit + HV + battery length] + [4.7 mm gun gap]`.
+   - Partition the internal bay into `[circuit + HV + battery length] + [1.5 mm gun gap]`.
    - Test first whether a single-strip ChipSat layout (`~8 × 24 mm`) fits inside the already-calibrated **`Ø10 × 30.5 mm`** (`r_b = 5 mm`, `L_b = 30.5 mm`, `0.1 mm` Al/Ti shell) slender bundle; if the SOTA components require more width, scale preserving `L_b / r_b ≈ 6` (e.g., `Ø12 × 36 mm`) so the axial geometry stays in the slender corridor.
 3. **Size the solar T-bar (`W_p, L_p, t_p`) and total mass:**
    - Couple panel area $A_p = W_p L_p$ to added edge-on reference area $\Delta S_{\mathrm{ref}}(W_p, L_p, t_p)$ using the `orbit_sims` drag-per-$S_{\mathrm{ref}}$ benchmark at the chosen solar-maximum design altitude (`450 km` or `500 km`, 2024):
@@ -79,7 +79,7 @@ Compute true drag demand and unpropelled re-entry lifetimes for the frozen T-sha
 Because the T-bar breaks axisymmetry and sits tangent to the positive metal bundle, 3D Cartesian PIC is required to measure whether the insulated solar wing shadows electron collection, alters $\varphi_{\mathrm{bundle}}$, or perturbs the escaping beam.
 
 ### Architecture & Execution Rules
-- Per `concept/ARCHITECTURE.md`, new 3D geometry lives in a self-contained stage (never inside parameter-only `characterization/`), using `ladder_contract.py` immutable manifests, `random_seed: 42`, and pre-registered `acceptance.yaml` gates committed before production runs.
+- Per `concept/ARCHITECTURE.md`, new 3D geometry lives in a self-contained stage (never inside a parameter-only study), using `ladder_contract.py` immutable manifests, `random_seed: 42`, and pre-registered `acceptance.yaml` gates committed before production runs.
 - Per `docs/SETUP.md` §6, WarpX runs **strictly one job at a time** on the 12 GiB RTX 3060 (`gpu_arena_bytes` verified before launch).
 
 ### Stage 3A: 3D Floating Thruster + Insulated T-Wing Matched Pair (~1.5 h total at 800 ns)

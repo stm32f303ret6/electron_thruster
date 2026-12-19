@@ -10,12 +10,12 @@ auditable suite verdict.
     python run_ladder.py --check                                  # contract + topology only
     python run_ladder.py                                          # run + analyze RZ ladder
     python run_ladder.py --group ladder_3d                        # 3D transverse-B ladder branch
-    python run_ladder.py --stages characterization.slender_body   # parameter-only spoke
+    python run_ladder.py --stages collection.slender_curve        # parameter-only study
     python run_ladder.py --analyze-only                           # re-analyze existing LATEST runs
 
-Parameter-only characterization stages declare ``code_stage`` in ``stages.py``
+Parameter-only studies (``collection_model/``) declare ``code_stage`` in ``stages.py``
 and carry no private ``simulation.py`` / ``helpers.py`` / ``analyze.py``; this
-runner executes the referenced ladder stage's scripts against the spoke's own
+runner executes the referenced stage's scripts against the study's own
 ``config.yaml``, ``acceptance.yaml``, ``outputs/``, and ``results/``.
 
 A stage is complete only when its verdict says so; there is no marker-file or
@@ -34,8 +34,8 @@ sys.path.insert(0, str(VALIDATION_ROOT))
 
 import ladder_contract as lc  # noqa: E402
 from stages import (  # noqa: E402
-    CHARACTERIZATION_STAGE_IDS, COLLECTION_STAGE_IDS, LADDER_3D_STAGE_IDS,
-    LADDER_STAGE_IDS, STAGE_BY_ID, STAGES, Stage, topological_order,
+    COLLECTION_STAGE_IDS, LADDER_3D_STAGE_IDS, LADDER_STAGE_IDS,
+    STAGE_BY_ID, STAGES, Stage, topological_order,
 )
 import cross_stage  # noqa: E402
 
@@ -44,7 +44,7 @@ SUITE_ROOT = VALIDATION_ROOT / "suite_results"
 # Self-contained ladder rungs own their physics + analysis code and tests.
 _LADDER_REQUIRED_FILES = ("config.yaml", "acceptance.yaml", "simulation.py",
                           "helpers.py", "analyze.py", "README.md")
-# Parameter-only characterization spokes own ONLY config + acceptance + docs,
+# Parameter-only studies own ONLY config + acceptance + docs,
 # and are forbidden from duplicating or introducing physics code.
 _PARAM_REQUIRED_FILES = ("config.yaml", "acceptance.yaml", "README.md")
 _PARAM_FORBIDDEN_FILES = ("simulation.py", "helpers.py", "analyze.py")
@@ -342,8 +342,6 @@ def _resolve_requested_stages(args) -> list[str] | None:
         return None
     if args.group == "ladder_3d":
         return list(LADDER_3D_STAGE_IDS)
-    if args.group == "characterization":
-        return list(CHARACTERIZATION_STAGE_IDS)
     if args.group == "collection":
         return list(COLLECTION_STAGE_IDS)
     if args.group == "all":
@@ -355,8 +353,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="validation ladder orchestrator")
     ap.add_argument("--check", action="store_true",
                     help="validate the folder contract + topology, run nothing")
-    ap.add_argument("--group", choices=("ladder", "ladder_3d", "characterization",
-                                        "collection", "all"),
+    ap.add_argument("--group", choices=("ladder", "ladder_3d", "collection", "all"),
                     default=None,
                     help="stage group to run (default: ladder)")
     ap.add_argument("--stages", nargs="+", default=None,

@@ -6,7 +6,7 @@ The idea is an electron thruster for LEO station keeping on small spacecraft.
 It emits electrons from a cathode and lets the ionosphere return the current to the spacecraft body.
 It needs no tank, no neutralizer and no propellant: only a cathode, an aperture and a high-voltage supply.
 
-![200 V slender-body simulation: electron density, beam fates, thrust and beam-supply power](paper/imgs/dashboard_200v.gif)
+![Chipsat thruster at 200 V, simulated: electron density, beam fates, thrust and beam-supply power](paper/imgs/dashboard_200v.gif)
 
 ## Why
 
@@ -26,15 +26,15 @@ The goal is the lowest barrier to actually flying a thruster, not the highest pe
 
 | question | answer | details |
 |---|---|---|
-| Does it make thrust? | Yes, in full PIC simulations: 13.65 nN at 200 V and 86.9 nN at 500 V, with 96–99 % of the beam escaping | [`concept/`](concept/README.md#measured-numbers) |
+| Does it make thrust? | Yes, in a PIC simulation of a whole chipsat (Ø10 × 30.5 mm): 15.7 nN at 200 V and 68 mW, 0.6 % below the ideal thrust relation, with more than 99.9 % of the beam escaping | [`concept/`](concept/README.md#measured-numbers) |
 | Does it cancel drag? | Yes, in the mission model: a 10 g can holds 400–550 km on 15–236 mW near solar maximum and 0.44–18 mW near minimum. Near solar maximum and without thrust, it re-enters from 400 km in 118 days | [`concept/`](concept/README.md#does-it-cancel-drag) |
-| Can a craft live on its own solar power? | Yes, as a model estimate: a 39 g can with solar wings stays in orbit for all 39.6 years of 1986–2025. Without thrust it re-enters after 2.3 years | [`spacecraft/`](spacecraft/README.md) |
+| Can a craft live on its own solar power? | Yes, as a model estimate that shows what the thruster could do, not a full mission analysis: a 39 g can with solar wings stays in orbit for all 39.6 years of 1986–2025. Without thrust it re-enters after 2.3 years | [`spacecraft/`](spacecraft/README.md) |
 | Does it scale to CubeSats? | Possibly: a first-order estimate gives 1.6–3.6 W for a 1U at 500–550 km near solar maximum, 46–134 mW near minimum | [`concept/`](concept/README.md#does-it-scale-to-cubesats) |
 
 ![Altitude of the winged can, 2019–2024](paper/imgs/solar_cycle.png)
 
 **Main limits.** Most mission points lie outside the plasma conditions where electron collection was simulated.
-The gun the mission uses was simulated alone, not inside the full thruster.
+The thrust relation was checked in a whole thruster at 200 V; at the highest currents the beam spreads and the thrust is up to 6 % lower.
 Emitter life, cell ageing and attitude control are not modeled.
 [Full list](concept/README.md#limitations-and-open-items).
 
@@ -45,7 +45,7 @@ This is a research repository with a working physics model, not a product.
 | folder | what it is |
 |---|---|
 | [`concept/`](concept/README.md) | does the thruster work? The PIC simulations, theory and measured numbers |
-| [`spacecraft/`](spacecraft/README.md) | does a real craft survive? The winged cans (current work) |
+| [`spacecraft/`](spacecraft/README.md) | what could a craft do with it? The winged cans, a capability demonstration |
 | [`model/`](model/README.md) | shared: thrust, gun, collection and thrust schedule |
 | [`orbit_sims/`](orbit_sims/README.md) | shared: the orbit propagator and all its cases |
 | [`paper/`](paper/README.md) | the paper ([PDF](paper/main.pdf)), its figures, [scaling laws](paper/SCALING_LAWS.md), [review of flown thrusters](paper/NANONEWTON_THRUSTER_REVIEW.md) |

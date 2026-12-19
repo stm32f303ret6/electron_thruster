@@ -1,11 +1,15 @@
 # characterization.magnetized_transverse: B perpendicular to the thrust axis (tier M2)
 
+> "The anchor" below is the earlier 200 V RZ thruster, `capstone.floating_body` (4.7 mm gun gap, 13.65 nN). It and the
+> `magnetized_1x`/`magnetized_10x` runs are at the git tag `old-gun-4.7mm`. This deck starts the beam at the lid, so it
+> does not contain the gun, and its comparison between field and no field does not depend on the gap.
+
 The anchor's chipsat body (capstone.floating_body, 200 V, 0.342 mA) in a
 Cartesian 3D electrostatic deck with a uniform external magnetic field
 **perpendicular** to the thrust axis: the flight geometry on a near-equatorial
 orbit, which the RZ decks cannot represent (a transverse B breaks
 axisymmetry). Tier M2 of the magnetized axis. Tier M1 (field-aligned Bz on the
-RZ deck, `../../../characterization/magnetized_1x/`, `../../../characterization/magnetized_10x/`) closed the near-field
+RZ deck, `characterization.magnetized_1x` and `_10x`) closed the near-field
 half of the question in the fallback operating mode; this stage answers it in
 the operating mode the mission actually flies.
 
@@ -359,7 +363,7 @@ balance < 10⁻⁴; containment 0.18 V in the ±60 mm box).
 
 ## Dependencies
 
-Requires `capstone.floating_body` (the anchor). Run
+In the registry it comes after `capstone.emission`. Run
 `characterization.transverse_b_numerics` first; its PASS is the numerics
 warrant for this stage.
 

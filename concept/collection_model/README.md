@@ -1,6 +1,6 @@
 # `collection_model`: settled current-collection calibration
 
-Everything needed to build and verify the settled return-current collection law for the slender spacecraft body (`Ø10 × 30.5 mm`, $L/r = 6.1$), kept separate from both the concept-validation ladder ([`../ladder/`](../ladder/README.md)) and the parameter-only capstone thruster spokes ([`../characterization/`](../characterization/README.md)).
+Everything needed to build and verify the settled return-current collection law for the slender spacecraft body (`Ø10 × 30.5 mm`, $L/r = 6.1$), kept separate from the concept-validation ladder ([`../ladder/`](../ladder/README.md)).
 
 ## Stages (`--group collection`)
 
@@ -17,7 +17,7 @@ Everything needed to build and verify the settled return-current collection law 
 
 ## Why a dedicated closed-cylinder deck?
 
-The full gun-in-can thruster runs ([`../characterization/slender_body/`](../characterization/slender_body/README.md) and [`../characterization/350V_400km_slender/`](../characterization/350V_400km_slender/README.md)) validate beam optics, escape (`98.4–99.1 %`), and thrust (`14.22 / 43.33 nN`) on the ~100–200 ns electron clock, but their `800 ns` duration at `400 mₑ` is a finite-time snapshot on the ion clock. Holding the closed slender cylinder at fixed bias in a supply-sized open domain (`no reservoir`, `empty start`, `mirror symmetry`, energy-corrected weak e–e collisions, `23 µs` settled) isolates the return-current law cleanly. The 450 km day and night curves fit the mission model's plasma-aware law in [`model/simple_model.py`](../../model/simple_model.py), with `slender_curve` held out as its test.
+The thrust of the whole chipsat ([`capstone.emission`](../ladder/capstone/2_emission/README.md)) settles in nanoseconds, but the plasma sheath around it needs microseconds, so the two are simulated separately. This folder gives the voltage at which the body collects the beam's current, and the thruster run holds the body at it. Holding the closed slender cylinder at fixed bias in a supply-sized open domain (`no reservoir`, `empty start`, `mirror symmetry`, energy-corrected weak e–e collisions, `23 µs` settled) isolates the return-current law cleanly. The 450 km day and night curves fit the mission model's plasma-aware law in [`model/simple_model.py`](../../model/simple_model.py), with `slender_curve` held out as its test.
 
 ## Commands
 

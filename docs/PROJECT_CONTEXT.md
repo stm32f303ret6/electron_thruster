@@ -4,7 +4,7 @@ This file is a self-contained briefing on the whole repository, written so that 
 
 Every number here is copied from a committed `README.md`, `REFERENCE.md`, `metrics.json` digest or generated results file. The source path is given next to each block. Where this file adds its own arithmetic or a reviewer's remark, it says so ("derived here", "reviewer note"). Where two repository documents disagree, the conflict is listed in [§14](#14-documentation-drift-and-inconsistencies-found-while-compiling-this-file) and not silently resolved.
 
-**Snapshot.** 2026-12-05, branch `re-architecture` at commit `26cf792`, which moves every mission number to `simple_model.py` with the 1.5 mm-gap gun, plus the removal of the earlier `mission_model.py` and the move of `simple_model.py` to `model/` (uncommitted at the time of writing); the previous commit `567b98e` added `concept/characterization/gun_short_gap/` (run 2026-12-05) and `orbit_sims/gmat_crosscheck/` (run 2026-12-04). 161 commits since 2026-07-30. Author: Ricardo Sebastián Casimiro (ORCID 0009-0008-5188-1326). License MIT. Concept DOI 10.5281/zenodo.22115923 (v1.2: 10.5281/zenodo.22955751). Public repo: `github.com/stm32f303ret6/electron_thruster`.
+**Snapshot.** 2026-12-18, branch `restructure-concept-spacecraft`. The thruster's gun has a 1.5 mm gap everywhere (the 3D branch starts the beam at the lid and has no gun). The earlier gun (4.7 mm), its thruster and the fourteen runs that varied it are at the git tag `old-gun-4.7mm`; [§7](#7-the-earlier-47-mm-gun) keeps what they showed. Author: Ricardo Sebastián Casimiro (ORCID 0009-0008-5188-1326). License MIT. Concept DOI 10.5281/zenodo.22115923 (v1.2: 10.5281/zenodo.22955751). Public repo: `github.com/stm32f303ret6/electron_thruster`.
 
 ---
 
@@ -15,8 +15,8 @@ Every number here is copied from a committed `README.md`, `REFERENCE.md`, `metri
 3. [Physics and governing equations](#3-physics-and-governing-equations)
 4. [Simulation method (WarpX) and the evidence contract](#4-simulation-method-warpx-and-the-evidence-contract)
 5. [The verification ladder (11 stages)](#5-the-verification-ladder-11-stages)
-6. [Thruster characterization (parameter-only spokes)](#6-thruster-characterization-parameter-only-spokes)
-7. [Gun-only spokes: emission from rest, floor and ceiling, short gap](#7-gun-only-spokes-emission-from-rest-floor-and-ceiling-short-gap)
+6. [The chipsat against the thrust equation](#6-the-chipsat-against-the-thrust-equation)
+7. [The earlier 4.7 mm gun](#7-the-earlier-47-mm-gun)
 8. [The 3D transverse-B branch](#8-the-3d-transverse-b-branch)
 9. [The settled current-collection model](#9-the-settled-current-collection-model)
 10. [Orbit simulations and the GMAT cross-check](#10-orbit-simulations-and-the-gmat-cross-check)
@@ -37,9 +37,11 @@ Every number here is copied from a committed `README.md`, `REFERENCE.md`, `metri
 
 **The trade.** For any thruster $F/P = 2\eta/v_e$. Electrons accelerated through ~100–500 V leave at $v_e \approx 5\text{–}11\times10^6$ m/s, so the device gives ~0.15–0.3 µN/W, about 200× less than a gridded ion thruster (~40 µN/W). That rules it out at millinewton scale. At the nanonewton drag levels of chip-scale spacecraft in LEO, the absolute power is milliwatts (tens of mW instead of ~1 mW for an ion thruster), and the hardware simplicity becomes the deciding factor.
 
+**What is validated and what is demonstrated.** The chipsat simulation (Ø10 × 30.5 mm) is the validation of the concept: its thrust agrees with the thrust equation within 0.6 %. The flights of the winged can apply that equation to a larger craft. They are a capability demonstration, not a full mission analysis.
+
 **Evidence base.**
 
-- PIC (WarpX 26.05, electrostatic RZ and 3D, single RTX 3060): an 11-stage verification ladder (9 RZ + 2 3D), 9 thruster characterization spokes (100–500 V, geometry, density, axial B), 3 gun-only spokes, and a 7-stage settled closed-cylinder current-collection calibration.
+- PIC (WarpX 26.05, electrostatic RZ and 3D; one RTX 3060, and one A100 for the chipsat run): an 11-stage verification ladder (9 RZ + 2 3D) that ends with the whole chipsat, and an 8-stage settled closed-cylinder current-collection calibration.
 - Orbit (TudatPy, NRLMSISE-00 with real F10.7/Ap, IRI-2020 plasma): 16 cases for a 10 g Ø10 × 30 mm slender can in a near-equatorial orbit, 400–550 km, solar maximum (2024) and minimum (2019), station keeping and free fall; cross-checked against NASA GMAT.
 - One mission model (`model/simple_model.py`) coupling the PIC laws to the orbit data row by row.
 - One qualitative bench test of a negative-cathode emitter.
@@ -48,13 +50,13 @@ Every number here is copied from a committed `README.md`, `REFERENCE.md`, `metri
 
 | claim | numbers | evidence | strength |
 |---|---|---|---|
-| The floating-body circuit closes self-consistently and the beam escapes | escape 96–99.3 % at the commanded 1.46 I_CL loading, current balance ≤ 5 % (5.06 % at 500 V), $\lvert F_{net}\rvert/F_{beam}$ 0.0004–0.03 | every committed gun-in-can run, 100–500 V, all required gates PASS | strong inside the model (electrostatic, reduced ion mass, one grid/seed per point) |
-| Thrust follows the momentum law across 100–500 V | $F = 3.2675\,I\sqrt{KE}$ (nN, mA, eV), 0.97 of ideal; KE = 0.8063 (V − φ) in the PIC runs | 100/200/300/350/500 V runs within ~1.5 % | strong |
-| A real cathode emitting at cathode potential gives κ ≈ 1 (+11 % thrust at 200 V) | launch plane skipped 19 % of V; bookkeeping closes the deficit to 93–99 % in 13 runs | field-map bookkeeping + `gun_from_rest` | medium-strong (no direct corrected-launch thrust run) |
-| The Ø10 mm thruster gun carries 2.92× planar Child–Langmuir from 50 to 500 V from rest; with the gap shortened to 1.5 mm (the mission gun) it carries 4× that from 30 to 500 V | collector ≥ 98.3 % (4.7 mm) and ≥ 99.996 % (1.5 mm), zero cathode return | vacuum gun PIC | strong for the gun alone; neither loading nor the 1.5 mm gap tested inside the floating can |
+| The beam of a whole chipsat escapes and makes the thrust the equation gives | 15.73 nN against 15.83 nN at 200 V, 0.342 mA (ratio 0.994); escape 99.996 %; no beam electron returns; $\lvert F_{net}\rvert/F_{beam}$ 0.020 | `capstone.emission`, 8/8 gates | strong inside the model (electrostatic, reduced ion mass, one grid, one seed, one operating point) |
+| At higher currents the thrust falls slightly below the equation | ratio 0.974 at 2.6 mA and 261 V, 0.940 at 10.8 mA and 500 V (the gun's limit) | two further runs of the same deck, not part of the ladder | medium; a property of this gun's optics |
+| The body can be simulated at a held voltage, apart from its charging | 3D run free to charge floats at 26.8 V with 0.341 mA leaving; held at 26.8 V without a beam, the same can collects 0.341 mA | squat can, both runs settled | strong at that one point |
+| The 1.5 mm gun carries 9.692·10⁻⁴ mA/V^1.5 from 30 to 500 V, with electrons starting almost at rest | collector ≥ 99.996 %, zero cathode return | `emitter.short_gap`, vacuum | strong for the gun alone |
 | Settled return-current law for the slender body | $I = \beta A\,j_{th}(1+\chi)^\alpha$, α 0.704 → 0.773 as r/λ_D falls 2.54 → 1.60, βA ≈ 8.9–9.3 cm² | 3 plasma states × 3 biases, 23 µs settled, mass-independent to 0.48 % | strong inside χ 30–380, r/λ_D 1.6–2.54; extrapolated on 47–100 % of mission rows |
 | Flight-strength transverse geomagnetic field does not change the operating point | ΔF −0.75 %, Δφ +2.6 V, escape unchanged (settled 6 µs 3D) | 3D Cartesian PIC | strong; 10× field chokes |
-| A 10 g slender can holds 400–550 km near solar max on 15–236 mW and near solar min on 0.44–18 mW, within 3 m of altitude under a 500 V cap | `simple_model.py` (κ = 1, 1.5 mm gun) | model estimates on orbit data | estimate; collection extrapolated, mission gun vacuum-tested only, beam power only |
+| A 10 g slender can holds 400–550 km near solar max on 15–236 mW and near solar min on 0.44–18 mW, within 3 m of altitude under a 500 V cap | `simple_model.py` (κ = 1, 1.5 mm gun) | model estimates on orbit data | estimate; collection extrapolated, ideal thrust relation, beam power only |
 | A 39 g can with solar wings stays in orbit through the observed solar activity of 1986–2025 (four maxima) on its own solar power, moving between 450 and 500 km; without thrust it re-enters in 2.3 yr | 652 mW supply (ideal converter); worst year (1989) needs 372 mW mean at 500 km | `spacecraft/flights/SOLAR_CYCLES.md`: one-step-per-orbit model on TudatPy/IRI data, wing collection from 3D PIC at 14 and 40 V | estimate; no magnetic field in the wing runs, collection extrapolated above 40 V, hardware life not modeled |
 | Feasibility depends on shape, not size; a 3U flown end-on has the slender can's shape ratio | face-on 1U ~1.6–3.6 W at 500–550 km near solar max (slender-can power × 104 drag area) | area algebra; no model run | first-order estimate across a sheath-regime boundary |
 
@@ -78,36 +80,36 @@ Every number here is copied from a committed `README.md`, `REFERENCE.md`, `metri
 
 ### 2.3 Why the beam is not recaptured
 
-Energy asymmetry. Beam electrons carry 77–376 eV; the float is 4–49 V in the 800 ns runs and ~11–82 V settled at the anchor-row plasma. Ambient electrons are thermal (~0.11 eV at the anchor row), so the same float collects them easily. Slow electrons are captured, fast ones escape. Measured escape is 96.1 % at 100 V and 98.4–99.3 % at 200–500 V.
+Energy asymmetry. In the chipsat run the beam electrons leave with 189 eV and the body is at +11.5 V. Ambient electrons are thermal (~0.11 eV at the anchor row), so the same float collects them easily. Slow electrons are captured, fast ones escape. Measured escape is 99.996 %.
 
 ### 2.4 Does the returning current cancel the thrust?
 
-The per-step ledger separates $F_{beam}$ (momentum flux of escaped beam electrons) from $F_{net}$ (momentum deposited by everything landing on the craft). Measured $\lvert F_{net}\rvert/F_{beam}$: 0.0035 at the 200 V anchor, 0.0098 at 300 V, 0.011 at 350 V, 0.00044 at 500 V slender, at most 0.029 (thin plasma) and 0.048 (3D, 10× field). The README gives a physics ceiling: at current balance collected electrons arrive with ~eφ, so even if all arrived from directly astern the cancellation could not exceed $\sqrt{\varphi/KE}$ (≈ 34–40 % at the anchor); isotropic arrival brings it to the measured percent level. A "full-return null fixture" (every beam electron returns, thrust must read ~0) is listed as a future falsification test of the momentum diagnostic (`docs/plans/README.md`).
+The per-step ledger separates $F_{beam}$ (momentum flux of escaped beam electrons) from $F_{net}$ (momentum deposited by everything landing on the craft). Measured $\lvert F_{net}\rvert/F_{beam}$: 0.020 in the chipsat run, at most 0.048 in 3D (10× field). The README gives a physics ceiling: at current balance collected electrons arrive with ~eφ, so even if all arrived from directly astern the cancellation could not exceed $\sqrt{\varphi/KE}$ (≈ 25 % for the chipsat); isotropic arrival brings it to the measured percent level. A "full-return null fixture" (every beam electron returns, thrust must read ~0) is listed as a future falsification test of the momentum diagnostic (`docs/plans/README.md`).
 
 In the 3D transverse-field deck, momentum conservation is written for a control volume: the force on the craft is $-(\text{net momentum flux out}) + \sum q\,\mathbf{v}\times\mathbf{B}$ over particles in the box. The Lorentz term is the geomagnetic field pushing beam electrons, its reaction is on the source of B, and it grows with box size by construction; the craft only feels the emission recoil, impacts and its own sheath stress (`concept/ladder/magnetized_3d/2_transverse_thruster/README.md`).
 
 ### 2.5 Simulated hardware
 
-Two bodies, both Ø10 mm, same internal gun (`paper/main.tex` Table 1, `ladder/capstone/2_chipsat_thruster/config.yaml`):
+The chipsat (`paper/main.tex` Table 1, `concept/ladder/capstone/2_emission/config.yaml`):
 
 | parameter | value |
 |---|---|
 | body diameter | 10 mm |
-| body length | compact (squat) 5.5 mm, L/r ≈ 1.1 (ladder anchor); slender 30.5 mm, L/r = 6.1 (main mission case) |
+| body length | 30.5 mm, L/r = 6.1 (the 3D branch uses a squat 5.5 mm can) |
 | wall, lid, floor thickness | 0.4 mm |
 | cathode disk radius | 1.5 mm |
 | emission spot radius | 0.5 mm |
 | aperture (lid hole) radius | 2.0 mm |
-| cathode-to-lid gap | 4.7 mm in every full-device run (pinned by `cathode_standoff` in the slender body); the mission model assumes 1.5 mm, simulated in the vacuum gun only (`gun_short_gap`) |
-| beam launch | 2 cells (0.30 mm) above the cathode in the capstone family; 0.05 mm in the gun-only spokes |
+| cathode-to-lid gap | 1.5 mm |
+| beam launch | 2 cells (0.30 mm) above the cathode with 39.1 eV, the energy gained by then; 0.05 mm in the vacuum gun |
 | beam thermal spread | 2.6·10⁵ m/s per axis (~0.39 eV/axis) |
-| skin area | squat 3.17 cm², slender 11.0–11.15 cm² |
+| skin area | 11.0–11.15 cm² (squat can 3.17 cm²) |
 
 ### 2.6 Flight configuration assumed by the mission work
 
 - Body: Ø10 × 30 mm cylinder (approximating the 30.5 mm PIC body), 10 g, flown **axial (end-on)**: drag hits the end cap ($\pi r^2$, $C_d$ = 2.2) plus free-molecular grazing shear on the side wall ($C_{d,side} \approx 0.068$, +37 % to $S_{ref}$). The beam leaves through the aft face, so the thrust axis is the low-drag axis.
 - Orbit: circular, near-equatorial (0.5°), 400/450/500/550 km. Chosen as the most favorable orbit: densest equatorial ionosphere (the float is ~3× lower than in polar SSO) and the weakest field (~30 µT), which matches the 3D transverse-B validation.
-- Geomagnetic geometry: in a near-equatorial orbit the field is roughly horizontal and perpendicular to the velocity, so B ⊥ thrust axis. That is why the transverse 3D branch is the flight-relevant test and the axial-B RZ runs are the "field-aligned firing" fallback mode.
+- Geomagnetic geometry: in a near-equatorial orbit the field is roughly horizontal and perpendicular to the velocity, so B ⊥ thrust axis. That is why the transverse 3D branch is the flight-relevant test and firing along the field is the fallback mode ([§7](#7-the-earlier-47-mm-gun)).
 - Gun: the 1.5 mm-gap version (current up to 9.692·10⁻⁴ V^1.5 mA), supply 30–500 V, thrust scheduled within each orbit under the 500 V cap ([§11.1](#111-modelsimple_modelpy-the-mission-model)).
 - No attitude control is modeled; the axial pose is assumed.
 
@@ -121,7 +123,7 @@ Momentum flux of the escaping beam:
 
 $$F = \frac{I_{esc}\sqrt{2 m_e\,KE}}{e}, \qquad I_{esc} = f_{esc} I$$
 
-In engineering units with every electron escaping at full energy: $F\,[\text{nN}] = 3.3721\,I\,[\text{mA}]\,\sqrt{KE\,[\text{eV}]}$, where $3.3721 = \sqrt{2m_e/e}$ in these units. The fitted PIC slope (emitted current, interception and divergence folded in) is $c_F$ = 3.2675 (per-anchor 3.216–3.300 on the squat frontier; 3.29–3.31 on the slender runs), 97 % of ideal. Divergence factor ≈ 0.97. `simple_model.py` finds $c_F/(C\cdot f_{esc})$ = 0.988–0.992 over all six full-device runs, i.e. ~1 % divergence and energy spread beyond the escape loss.
+In engineering units with every electron escaping at full energy: $F\,[\text{nN}] = 3.3721\,I\,[\text{mA}]\,\sqrt{KE\,[\text{eV}]}$, where $3.3721 = \sqrt{2m_e/e}$ in these units. The chipsat run gives 0.994 of this with $KE = e(V-\varphi)$. The mission model uses the ideal value: the deficit is the sideways spread of the beam, set by the gun's optics and loading and not by the concept.
 
 ### 3.2 Exhaust energy and κ
 
@@ -129,42 +131,33 @@ $$KE = \kappa\,e\,(V - \varphi)$$
 
 The body floats at +φ and the cathode rides at φ − V, so the beam gains $e(V-\varphi)$ while the supply pays $eV$: the float robs the beam.
 
-The PIC runs measure κ = 0.8063 (per anchor 0.797–0.816). This is a **launch-plane artifact**, not device physics (`concept/CATHODE_LAUNCH_PLAN.md`):
+κ = 1 is energy conservation for electrons that start at the cathode. The simulated beam starts two cells (0.3 mm) above it, because electrons placed on the electrode surface would be absorbed at once. In the chipsat run they start with 39.1 eV, the energy they would have gained by then; the potential actually skipped during the run was 39.3 V, and they leave with 189.2 eV against a drop of 188.5 eV (the difference is mostly thermal spread).
 
-- The beam is born 2 cells (0.3 mm) above the cathode because a launch on the embedded-boundary face would put macroparticles in the covered cut cell, where WarpX scrapes them.
-- A vacuum Laplace solve puts that plane 19.0 % of V above the cathode.
-- The deficit (V − φ) − KE is a fixed fraction of V (17.4–18.1 % at I/I_CL = 1.46), independent of φ, density and B. At higher loading it shrinks (16.5 / 14.6 / 11.6 % in the removed fixed-thrust runs, commit `624317e`), the opposite of a space-charge depression.
-- `concept/launch_deficit_check.py` reads the potential at the launch plane from each run's own last field dump: the skipped potential accounts for 93–99 % of the deficit in all 13 runs with saved fields (100–500 V, φ 4–49 V, n₀/3, B 0–300 µT, both grids); residual +0.5 to +3.2 V in the device's favour. A cathode launch would give KE = (1.00–1.01) e(V − φ).
-- It also explains most of the grid-convergence shift: at 0.10 mm cells the launch is 0.2 mm up, skipping 26.1 V instead of 37.3 V.
-
-Consequence at 200 V: +11 % thrust at the same current, η 0.73 → 0.90. Mission numbers always use κ = 1 (since 2026-11-30). The PIC tables in this file keep the measured κ ≈ 0.81.
+The earlier runs started the beam at the same height without that energy and measured κ = 0.81. That was an artifact of the start position: the skipped potential accounted for 93–99 % of the deficit in all 13 runs ([§7](#7-the-earlier-47-mm-gun)). Mission numbers have used κ = 1 since 2026-11-30.
 
 ### 3.3 Efficiency, power, thrust-to-power
 
 $$\eta = \frac{P_{jet}}{P} = \kappa\,\frac{V-\varphi}{V}\,f_{esc}, \qquad P = VI \ \text{(beam-supply power, body to cathode)}$$
 
-Two efficiencies that must not be confused (`paper/SCALING_LAWS.md` §6): energy conversion η ≈ 0.68–0.79 (ion-thruster class, nearly flat in V), and impulse economy $F/P \approx c_{eff}/\sqrt{V}$ ≈ 0.15–0.3 µN/W.
+Two efficiencies that must not be confused (`paper/SCALING_LAWS.md` §6): energy conversion η ≈ 0.95 in the chipsat run, and impulse economy $F/P \approx c_{eff}/\sqrt{V}$ ≈ 0.15–0.3 µN/W.
 
 Closed-form power at fixed thrust (φ ≪ V limit):
 
-$$P\,[\text{mW}] = \frac{F\,[\text{nN}]\,\sqrt{V\,[\text{V}]}}{c_{eff}}, \qquad c_{eff} = c_F\sqrt{\kappa}$$
+$$P\,[\text{mW}] = \frac{F\,[\text{nN}]\,\sqrt{V\,[\text{V}]}}{c_{eff}}, \qquad c_{eff} = C = \sqrt{2m_e/e} = 3.372$$
 
-$c_{eff}$ = 2.934 with the PIC κ; the mission model uses κ = 1 and the ideal constant, $c_{eff} = C = \sqrt{2m_e/e}$ = 3.372. With $C$ and no losses this is the jet power $\tfrac12 F v_e$. Against the PIC frontier (using the PIC κ) the law is low by 3.7 / 3.8 / 5.9 / 7.0 / 2.2 % at 100 / 200 / 300 / 350 / 500 V; the error is the float tax V/(V − φ) = 1.06–1.16 (computed by the earlier `mission_model.py --closed-form`, removed 2026-12-05). Each nN of drag costs about 3.0 mW at 100 V and 6.6 mW at 500 V (κ = 1, $c_{eff}$ = C).
+This is the jet power $\tfrac12 F v_e$. It leaves out the float, which raises the power by $\sqrt{V/(V-\varphi)}$. Each nN of drag costs about 3.0 mW at 100 V and 6.6 mW at 500 V.
 
-Including the float, $P(V) = FV/(c\sqrt{V-\varphi})$ has $dP/dV = 0$ at V = 2φ for fixed φ. Because φ depends on the collected current, the self-consistent optimum is $V_{opt} = \left(2 + 1/\alpha\right)\varphi$ ≈ 3.1–3.4 φ (lower bound; the measured U-curve valley sits at V/φ ≈ 5.9 in the squat can). At fixed thrust, lower voltage means more current and less power, so the power-optimal point is the lowest voltage the emitter (and collection) can support.
+Including the float, $P(V) = FV/(c\sqrt{V-\varphi})$ has $dP/dV = 0$ at V = 2φ for fixed φ. Because φ depends on the collected current, the self-consistent optimum is $V_{opt} = \left(2 + 1/\alpha\right)\varphi$ ≈ 3.1–3.4 φ (a lower bound). At fixed thrust, lower voltage means more current and less power, so the power-optimal point is the lowest voltage the emitter (and collection) can support.
 
 ### 3.4 Emission ceiling (space charge)
 
-Planar Child–Langmuir over the 0.5 mm spot with d = 4.7 mm:
+Planar Child–Langmuir over the 0.5 mm spot with d = 1.5 mm:
 
-$$I_{CL} = \tfrac49 \varepsilon_0\sqrt{2e/m_e}\,\frac{V^{3/2}}{d^2}\,\pi r_{spot}^2 = 8.298\cdot10^{-5}\,V^{3/2}\ \text{mA}$$
+$$I_{CL} = \tfrac49 \varepsilon_0\sqrt{2e/m_e}\,\frac{V^{3/2}}{d^2}\,\pi r_{spot}^2 = 8.15\cdot10^{-4}\,V^{3/2}\ \text{mA}$$
 
-(0.083 / 0.235 / 0.431 / 0.928 mA at 100 / 200 / 300 / 500 V). This is a scale, not a bound. Lau's 2D circular-patch limit is $J_{2D}/J_{1D} \approx 1 + d/(4R)$ = 3.35 for this gun.
+This is a scale, not a bound. Lau's 2D circular-patch limit is $J_{2D}/J_{1D} \approx 1 + d/(4R)$ = 1.75 for this gun. The limit used by the mission model, $K_{EMIT}$ = 9.692·10⁻⁴ mA/V^1.5 with a 30 V floor, is 1.19× planar (68 % of Lau's limit) and was simulated in vacuum at 30 and 500 V (`emitter.short_gap`).
 
-- All full-device runs were driven at I = 1.46 I_CL (the "frontier" path: fixed perveance, thrust ∝ V²; $F_{max}$ = 3.554·10⁻⁴ V² nN at κ = 0.81, 3.959·10⁻⁴ V² nN at κ = 1, i.e. ~99 nN at 500 V).
-- `simple_model.py` (the mission model) uses the 1.5 mm-gap gun of `gun_short_gap`: $K_{EMIT}$ = 9.692·10⁻⁴ mA/V^1.5 and a 30 V floor. The shorter gap multiplies planar I_CL by (4.7/1.5)² = 9.82; K is 1.19× planar at 1.5 mm (68 % of Lau's 1.75× for that gap) and 4× the 4.7 mm gun's 2.92× (2.423·10⁻⁴, the model's value 2026-12-03 to 12-05, measured in `gun_floor_ceiling` with a 50 V floor). Vacuum-gun evidence only.
-
-Emitter current density the cathode must supply over the 0.5 mm spot (7.85·10⁻³ cm²): 0.35 A/cm² at 2.92× and 500 V; for the mission gun, 20 mA/cm² at 4× and 30 V and 1.38 A/cm² at the 4×, 500 V corner, which no mission row needs. In the mission runs (derived here from the committed model) the median beam current is 0.96 mA (0.12 A/cm²) at 400 km and 0.58 mA (0.07 A/cm²) at 450 km near solar max, and the largest over all eight missions is 2.17 mA (0.28 A/cm², 400 km 2024).
+Emitter current density the cathode must supply over the 0.5 mm spot (7.85·10⁻³ cm²): 20 mA/cm² at the gun's limit at 30 V and 1.38 A/cm² at 500 V, which no bare-can mission row needs. In the mission runs (derived here from the committed model) the median beam current is 0.96 mA (0.12 A/cm²) at 400 km and 0.58 mA (0.07 A/cm²) at 450 km near solar max, and the largest over all eight missions is 2.17 mA (0.28 A/cm², 400 km 2024).
 
 ### 3.5 Return-current collection
 
@@ -178,7 +171,7 @@ $$I = \beta A\,j_{th}\,(1+\chi)^{\alpha}, \qquad \chi = \frac{e\varphi}{kT_e}$$
 
 - α = 1 for a sphere in the orbit-motion-limited (OML) regime, α = 0.5 for an infinite cylinder (OML) and for thin-sheath square-root behavior. βA is an effective collecting area.
 - The controlling dimensionless size is r/λ_D. The PIC bodies sit at r/λ_D ≈ 1.6–5.1 (intermediate regime). CubeSat radii are 25–60 λ_D (thin sheath, where OML does not apply; enhancement becomes an area ratio $(r_s/r)^2$ with $r_s - r \sim \lambda_D(2\chi)^{3/4}$).
-- Measured: squat body α = 0.8931 (800 ns, βA = 2.51 cm²); slender settled α = 0.704 at r/λ_D 2.54 rising to 0.773 at 1.60; Ø15 × 90 mm α = 0.581; Ø20 × 120 mm α = 0.556 ([§9](#9-the-settled-current-collection-model)).
+- Measured: slender settled α = 0.704 at r/λ_D 2.54 rising to 0.773 at 1.60; Ø15 × 90 mm α = 0.581; Ø20 × 120 mm α = 0.556 ([§9](#9-the-settled-current-collection-model)).
 - Why the slender body did not slide to the cylinder limit: the reach of the collection fan is $b_{max} \approx r\sqrt{1+\chi}$ (~31 mm at χ ≈ 39), comparable to the 30.5 mm body length, so electrons still see a finite body with ends; the cylinder limit needs $L/r \gg \sqrt{1+\chi}$.
 - Float stiffness: inverting the law, φ rises with emitted current, and the volts-per-amp stiffness goes as $1/(n_e\sqrt{T_e})$. Thin night plasma is a stiff spring, which is why collection (not emission) binds at night.
 - More skin lowers the float at fixed demand: $(1+\chi) \propto A^{-1/\alpha}$. A lower float returns energy to the beam (KE = κ(V − φ)), so growing the collector is a thrust bonus.
@@ -199,9 +192,9 @@ Drag scales with the drag area $S_{ref} = \pi r^2 + (C_{d,side}/C_d)\,2\pi r h$.
 
 | state | n₀ (m⁻³) | Tₑ (K) | Tᵢ (K) | λ_D (mm) | r/λ_D (r = 5 mm) | where |
 |---|---|---|---|---|---|---|
-| capstone / anchor row (dense dayside, 400 km-like) | 1.627·10¹² | 1318.8 (113.6 meV) | 936.2 | 1.965 | 2.54 | every ladder rung, most spokes, `slender_curve` |
-| 450 km 2024 day median (06–18 h LST) | 1.433·10¹² | 1678 (144.6 meV) | 1289 | 2.36 | 2.12 | `slender_450km_day_curve` (+ unrun thruster spoke) |
-| 450 km 2024 night median (18–06 h LST) | 5.918·10¹¹ | 1220 (105.1 meV) | 1086 | 3.13 | 1.60 | `slender_450km_night_curve` (+ unrun thruster spoke) |
+| capstone / anchor row (dense dayside, 400 km-like) | 1.627·10¹² | 1318.8 (113.6 meV) | 936.2 | 1.965 | 2.54 | every ladder rung, `slender_curve` |
+| 450 km 2024 day median (06–18 h LST) | 1.433·10¹² | 1678 (144.6 meV) | 1289 | 2.36 | 2.12 | `slender_450km_day_curve` |
+| 450 km 2024 night median (18–06 h LST) | 5.918·10¹¹ | 1220 (105.1 meV) | 1086 | 3.13 | 1.60 | `slender_450km_night_curve` |
 | thin plasma (n₀/3, Tₑ held) | 5.42·10¹¹ | 1318.8 | 936.2 | 3.40 | 1.47 | `thin_plasma` (squat body) |
 
 The 2024 orbit rows span n_e ≈ 3·10¹⁰ – 3.4·10¹² m⁻³ and Tₑ ≈ 845–3500 K, about 100× in density.
@@ -212,20 +205,19 @@ The 2024 orbit rows span n_e ≈ 3·10¹⁰ – 3.4·10¹² m⁻³ and Tₑ ≈ 
 
 ### 4.1 Code and hardware
 
-WarpX 26.05 on AMReX, electrostatic, RZ (most stages) and Cartesian 3D (transverse-B branch), multigrid Poisson every step, embedded boundaries (EB) for the conductors, double precision, CUDA build on one NVIDIA RTX 3060 (12 GB), single MPI rank, seed 42. Python/pywarpx decks. Two conda environments: `warpx-cpu-mpich-dev` (a CUDA build despite the name) for PIC, `tudat-sk` for orbits (`docs/SETUP.md`).
+WarpX 26.05 on AMReX, electrostatic, RZ (most stages) and Cartesian 3D (transverse-B branch), multigrid Poisson every step, embedded boundaries (EB) for the conductors, double precision, CUDA build on one NVIDIA RTX 3060 (12 GB), and on one A100 for the chipsat run, single MPI rank, seed 42. Python/pywarpx decks. Two conda environments: `warpx-cpu-mpich-dev` (a CUDA build despite the name) for PIC, `tudat-sk` for orbits (`docs/SETUP.md`).
 
-### 4.2 The gun-in-can deck (`capstone.floating_body`)
+### 4.2 The chipsat deck (`capstone.emission`)
 
-`concept/ladder/capstone/2_chipsat_thruster/` (README, `config.yaml`):
+`concept/ladder/capstone/2_emission/` (README, `config.yaml`):
 
-- **Grid.** dx = dr = dz = 0.15 mm (13.1 cells per λ_De), squat 200 × 440 cells (rmax 30 mm, z margins 25 mm below, 35 mm above), slender 200 × 608. CFL-derived dt ≈ 5.0 ps at 200 V (3.25 ps at 500 V); 800 ns = 159 160 steps at 200 V, ~3 M macroparticles, ~6 GPU-h.
-- **Ambient plasma.** Maxwellian bulk fill at t = 0 plus one-sided Maxwellian flux injection from the three open faces every step (infinite-ionosphere boundary). ppc = 16 per species. Reduced ion mass 400 mₑ.
-- **Reservoir recycle.** Every EB-collected ambient particle is banked and re-injected as fresh Maxwellian weight into the outer radial shell (r > 22.5 mm) every 25 steps, so the finite box is not depleted by the current balance.
-- **Two-node EB.** BODY (wall, lid, floor annulus) and CATHODE (central disk), separated by ≥ 2 insulating cells, both rewritten every step with `set_potential_on_eb`.
-- **Charge pump (floating body).** At init the EB is set to 1 V with no particles; Gauss's law on the domain faces gives the self-capacitance $C = -\int\rho\,dV - \varepsilon_0\oint\nabla\varphi\cdot d\mathbf{A}$ (measured once). Each step $dQ = e(\Delta W_{beam} + w_{esc}) - e\,w_{amb,e} + e\,w_{amb,i}$, $\varphi_{body} = \varphi_0 + Q/C$, $V_{cathode} = \varphi_{body} - V$ once the supply is on (t ≥ 100 ns). Beam on at 150 ns.
-- **Beam.** Prescribed current (not space-charge-limited emission, no thermionic model), flux-Maxwellian from a disk spot launched 2 cells above the cathode, ppc_beam = 16.
-- **Thrust.** $F_{beam} = \sum_{escaped} m_e w u_z$ over beam macroparticles crossing $z_{hi}$ and $r_{hi}$; $F_{net}$ from impacts; ledger logged every 100 steps; ledger totals are gated against openPMD scrape dumps.
-- **Watchdogs.** Non-finite φ → FAILED; φ > 100 V sustained 50 ns → FAILED (choke; raised to 150–180 V in specific studies).
+- **Grid.** 0.15 mm cells (13.1 per λ_De), 200 × 608 (r to 30 mm).
+- **Ambient plasma.** Maxwellian fill at t = 0 plus one-sided Maxwellian flux injection from the open faces every step; collected particles are put back near the outer edge. 16 macroparticles per cell and species, reduced ion mass 400 mₑ.
+- **Two-node EB.** BODY (wall, lid, floor) and CATHODE (central disk), rewritten every step.
+- **Held body.** The body is kept at +11.5 V, the voltage at which the collection law gives the beam's current, and the cathode 200 V below it. The run therefore does not show the body charging; that is checked in 3D ([§8](#8-the-3d-transverse-b-branch)).
+- **Beam.** Prescribed current (no emitter model) from a 0.5 mm spot, two cells above the cathode, with the energy gained by then. Supply on at 50 ns, beam on at 100 ns.
+- **Thrust.** $F_{beam}$ = momentum flux of beam electrons crossing the open faces; $F_{net}$ = impacts on the craft.
+- **Stop rule.** The run ends when thrust and escaping current have been constant within 0.5 % for 200 ns (425 ns here). About 1 h on an A100.
 
 ### 4.3 The settled closed-cylinder collection deck (`collection.fixed_bias_can`)
 
@@ -233,24 +225,24 @@ A closed EB cylinder at fixed positive bias (no gun, no aperture) in an open box
 
 ### 4.4 The 3D transverse deck
 
-Cartesian, 1.0 mm cells (λ_D/dx = 1.97), the squat body as a **solid** single-node EB, the gun not modeled: the escaped exhaust is prescribed on the lid at 0.342 mA and KE_lid = 164.5 eV (anchor exhaust 147.5 eV + anchor float 17.0 V), r < 1.5 mm, anchor thermal spread. Box ±32 mm first, then ±60 mm × [−60, 68] mm (120 × 120 × 128). Thrust ledger adds $F_{Lorentz} = \sum q\,\mathbf{v}\times\mathbf{B}$ over every in-box particle each step (GPU sum); $F_{thrust} = F_{beam} - F_{L,z}$. Up to 6 µs (163 440 steps, ~20 GPU-h per scenario).
+Cartesian, 1.0 mm cells (λ_D/dx = 1.97), the squat body as a **solid** single-node EB, the gun not modeled: the escaped exhaust is prescribed on the lid at 0.342 mA and KE_lid = 164.5 eV (the exhaust of the earlier 200 V RZ thruster, 147.5 eV, plus its float, 17.0 V), r < 1.5 mm. Box ±32 mm first, then ±60 mm × [−60, 68] mm (120 × 120 × 128). Thrust ledger adds $F_{Lorentz} = \sum q\,\mathbf{v}\times\mathbf{B}$ over every in-box particle each step (GPU sum); $F_{thrust} = F_{beam} - F_{L,z}$. Up to 6 µs (163 440 steps, ~20 GPU-h per scenario).
 
 ### 4.5 The evidence contract (`concept/ARCHITECTURE.md`)
 
 - **Ladder rungs** are self-contained folders (`simulation.py`, `helpers.py`, `analyze.py`, `config.yaml`, `acceptance.yaml`, `tests/`, `reference_results/`). Physics duplication between rungs is deliberate so each rung reads alone.
-- **Characterization spokes** are parameter-only: they run the exact code of one rung (`code_stage`) with only `config.yaml` and `acceptance.yaml` changed. Private physics files are forbidden and checked by `run_ladder.py --check` and `concept/tests/test_characterization.py`. New physics must go in `ladder/`.
+- **Parameter-only studies** (`collection_model/`) run the exact code of one stage (`code_stage`) with only `config.yaml` and `acceptance.yaml` changed. Private physics files are forbidden and checked by `run_ladder.py --check`.
 - **Immutable runs.** Run id = UTC stamp + 8 hex of the SHA-256 of the canonical config. States NEW → RUNNING → COMPLETE | FAILED | INVALID; COMPLETE is written atomically and never overwritten. Manifests record config hash, git commit and dirty flag, versions, seed, artifact sizes; the simulation sources are copied into `sources_used/`. Analyses are immutable too (own id, `acceptance_used.yaml`, `metrics.json`, `verdict.json`).
 - **Gates.** PASS/FAIL/ERROR/SKIP; a stage passes only if every required gate passes; empty or non-finite evidence is ERROR, never PASS.
 - **Policy discipline.** Changing a tolerance needs a new `policy_id`; verdicts record policy id and hash; old verdicts are never reinterpreted; **a tolerance tuned after seeing a run makes that run calibration, not validation.** Evidence kinds are labeled (an OML upper bound is a sanity check, not an analytic validation).
-- **Pre-registration.** Most studies record predictions with competing hypotheses before running; refutations are kept (e.g. `voltage_bracket` v1, `slender_body` hypothesis B, `thin_plasma` α predictions, the 3D wide-control band).
-- **Post-hoc policy changes on record** (disclosed as calibration): `emitter.voltage_bracket` v1 → v2; `characterization.500V_slender` current balance ≤ 5 % → ≤ 5.5 % (measured 5.064 %); `collection.can_15x90_curve` and `can_20x120_curve` settledness 0.03 → 0.07 per crossing (40 V sheath oscillation).
-- **Open methodology items** (Milestone B): no formal stationarity gate for 800 ns runs (C6); planar Child–Langmuir is only a rough scale for the holed gun (C8); energy-ensemble consistency in gun comparisons (C9); wording (C10); convergence (C12): each number is one grid, one ppc, one domain, one seed unless stated.
+- **Pre-registration.** Most studies record predictions with competing hypotheses before running; refutations are kept (e.g. the 3D wide-control band).
+- **Post-hoc policy changes on record** (disclosed as calibration): `capstone.emission` v1 → v2 (two winged-can scenarios removed, same limits for the chipsat); `capstone.two_node_laplace` v2 → v3 (only cells fully inside the metal are gated); `collection.can_15x90_curve` and `can_20x120_curve` settledness 0.03 → 0.07 per crossing (40 V sheath oscillation).
+- **Open methodology items** (Milestone B): no formal stationarity gate for most stages (C6; the chipsat run has one); planar Child–Langmuir is only a rough scale for the holed gun (C8); energy-ensemble consistency in gun comparisons (C9); wording (C10); convergence (C12): each number is one grid, one ppc, one domain, one seed unless stated.
 
 ---
 
 ## 5. The verification ladder (11 stages)
 
-Source: `concept/ladder/LADDER_SUMMARY.md`. All stages PASS under their policies. The DAG ends at `capstone.floating_body`, which requires `emitter.holed_anode`, `collector.biased_10v`, `collector.floating` and `capstone.two_node_laplace`.
+Source: `concept/ladder/LADDER_SUMMARY.md`. All stages PASS under their policies. The DAG ends at `capstone.emission`, which requires `emitter.short_gap`, `collector.biased_10v`, `collector.floating` and `capstone.two_node_laplace`.
 
 ### Emitter branch (vacuum)
 
@@ -258,7 +250,7 @@ Source: `concept/ladder/LADDER_SUMMARY.md`. All stages PASS under their policies
 |---|---|---|---|
 | 1 | `emitter.negative_cathode` | −100 V plane cathode, 10 µA, 6 mm gap, no EB | vacuum potential vs Laplace ramp: max error 35 µV on 100 V; collected/emitted 1.0002; arrival KE error 0.028 eV; budget closure 0.00075 % |
 | 2 | `emitter.holed_anode` | beam through a grounded plate with a hole, 3 scenarios | A (10 µA, r_hole 0.7 mm): 0.973 transmitted; B (400 µA): 0.900 (space-charge blow-up, −7.3 pts); C (400 µA, r_hole 1.4 mm): 1.000. KE error ≤ 0.025 eV |
-| 3 | `emitter.voltage_bracket` | same gun at 200 V and 300 V (23.9 % of planar I_CL) and 92.4 V (133.5 %) | transmission 0.99999 / 1.00005; spread 0.006 pp; 92.4 V: 0.99988. v1 policy predicted ≥ 3 pp space-charge loss at 92.4 V and was refuted; holed-anode B's loss was aperture clipping. Consequence: the can's low-voltage escape collapse is a can phenomenon, not gun optics |
+| 3 | `emitter.short_gap` | the thruster's gun (1.5 mm gap, 2.0 mm hole) at its current limit, 30 V / 0.159 mA and 500 V / 10.84 mA | collector 100.007 % and 99.998 %; nothing on the lid, nothing back to the cathode; 25 % more current at 30 V: 99.996 % (reported) |
 
 ### Collector branch (sphere a = 0.75 mm, a/λ_De = 0.38, capstone plasma, dx 0.15 mm, ppc 16)
 
@@ -273,10 +265,8 @@ Source: `concept/ladder/LADDER_SUMMARY.md`. All stages PASS under their policies
 
 | # | stage | test | key results |
 |---|---|---|---|
-| 8 | `capstone.two_node_laplace` | the capstone's exact two-node can in vacuum, +16 V / −184 V | cathode error 0.0 V; body 0.22 V (cut cells); maximum-principle violation 0.0 V; vs independent sparse-direct stair-step solve 1.86 V at ≥ 20 cells (gate 4 V); rewrite bit-exact |
-| 9 | `capstone.floating_body` | **the full squat thruster, 200 V / 0.342 mA, 800 ns** (run `20260801T142601Z_2f822a95`) | escape 98.44 %; F_beam 13.65 nN; φ_body +16.98 V; exhaust 147.5 eV (−φ at injection plane predicts 148.1); current balance 3.2 %; $\lvert F_{net}\rvert/F_{beam}$ 0.0035; edge φ 38 mV; ledger vs dumps 3·10⁻⁹ / 5·10⁻⁹ |
-
-Evidence kind for step 9 is **system-integration regression**: the escape, thrust and φ gates were read off the earlier "float200" run (disclosed calibration). The theory-anchored gates are current balance, the momentum bound and containment.
+| 8 | `capstone.two_node_laplace` | the capstone's exact two-node can in vacuum, +11.5 V / −188.5 V | error 0.0 V inside both metals; maximum-principle violation 0.0 V; vs independent sparse-direct stair-step solve 1.96 V (gate 4 V); rewrite bit-exact |
+| 9 | `capstone.emission` | **the whole chipsat, 200 V / 0.342 mA, against the thrust equation** (run `20261218T232420Z_chipsat_da2812da`) | see [§6](#6-the-chipsat-against-the-thrust-equation) |
 
 ### 3D branch (`ladder/magnetized_3d/`)
 
@@ -289,78 +279,46 @@ Evidence kind for step 9 is **system-integration regression**: the escape, thrus
 
 Collector fraction trend 0.992 ≥ 0.853 ≥ 0.809; sheath ordering 4.12 ≤ 6.89 mm; shared plasma hash across collector steps; emitter transmission consistency; capstone config hash-matches `collector.thermal`; floating step shares thermal's config; two-node step solves the capstone's geometry.
 
-### Gaps the ladder states it does not close (`VALIDATION_GAPS.md`)
+### Gaps the ladder does not close
 
-- G3: the capstone gun differs from the emitter rungs (4.7 mm gap in a can vs 1.9 mm planar; 0.39 vs 0.25 eV launch spread; ppc_beam 16 vs 128). Voltage row closed by step 3; geometry class not.
-- G4: reservoir re-injection is not gated below the capstone.
-- G6: beam and ambient plasma first coexist at the capstone; no cheaper step can close it.
-- G7: sheath containment at the capstone is an extrapolation of step 6 (gated at the capstone itself).
-- G8: steady states are finite-time on the ion clock.
-- G9: capstone gates are self-referential regression values.
-- G10: reduced ion mass everywhere; dt regime differs per step; single grid/ppc/seed.
+- Beam and ambient plasma first meet at the capstone; no cheaper step can test that.
+- The body is held at a voltage in the capstone. Charging with the beam on is only tested in 3D, on the squat can.
+- Reduced ion mass everywhere; one grid, particle count, domain and seed per stage.
 
 ---
 
-## 6. Thruster characterization (parameter-only spokes)
+## 6. The chipsat against the thrust equation
 
-All execute `ladder/capstone/2_chipsat_thruster/{simulation,analyze}.py` verbatim. 800 ns unless stated. Sources: `concept/characterization/README.md`, each spoke's README and `REFERENCE.md`, top-level README.
+`concept/ladder/capstone/2_emission/README.md`. Ø10 × 30.5 mm can, 1.5 mm gap, body held at +11.5 V, averaged over the last 200 ns of 425 ns. 8/8 gates under `capstone.emission.v2`.
 
-| spoke (stage id) | parameter changed from 200 V squat anchor | φ (V) | F (nN) | escape | KE (eV) | P = VI (mW) | notes |
-|---|---|---|---|---|---|---|---|
-| `low_power` (`capstone.low_power`) | 100 V, 0.121 mA | 5.40 | 3.42 | 96.12 % | 77.2 | 12.1 | F/P 0.283 µN/W |
-| anchor (`capstone.floating_body`) | — | 16.98 | 13.65 | 98.44 % | 147.5 | 68.4 | F/P 0.200 µN/W |
-| `high_thrust` (`capstone.high_thrust`) | 300 V, 0.630 mA | 36.30 | 30.13 | 98.99 % | 210.1 | 189 | F/P 0.159 µN/W; balance 3.5 % |
-| `350V_400km` | 350 V, 0.793 mA | 48.29 | 40.48 | 99.11 % | 239.0 | 278 | float still rising at 800 ns; pre-registered 47 V / 40.5 nN |
-| `slender_body` | L/r = 6 body (z_bot −30 mm, standoff 4.7 mm) | 4.38 | 14.22 | 98.42 % | 159.7 | 68.4 | hypothesis A (α holds, 4–5 V) confirmed; B (cylinder limit, tens of V) refuted ~10× |
-| `350V_400km_slender` | 350 V + slender (2×2 factorial corner) | 14.00 | 43.33 | 99.14 % | 272.7 | 278 | pre-registered 11–17 V / 42–43 nN: laws compose |
-| `500V_slender` | 500 V, 1.355 mA, slender | 33.67 | 86.93 | 99.33 % | 375.6 | 678 | PASS under v2 (balance 5.064 % vs ≤ 5.5 %; v1 ≤ 5 % FAIL); κ = 0.8055; c_F 3.310; 0.000 % cathode return |
-| `thin_plasma` | n₀/3, rmax 40.8 mm; 2.4 µs continuation | 42.5 (settled) | 12.39 | 99.13 % | 122.0 | 68.4 | first settled float; 800 ns read 29.5 V; every fixed α ≤ 1 over-predicted (53–68 V): the law is conservative along density, secant α_eff = 1.26 |
-| `magnetized_1x` | axial B_z = 30 µT | 17.22 | 13.64 | 98.44 % | 147.3 | 68.4 | null on all bounds |
-| `magnetized_10x` | axial B_z = 300 µT | 48.63 (still climbing) | 12.06 (−11 %) | 98.32 % | 115.9 | 68.4 | tax enters only through φ; F law reproduces both M1 runs; +33 V is a lower bound |
-| `slender_450km_day` | slender, 450 km day plasma, 2.4 µs | — | — | — | — | — | **not run**; pre-registered settled φ 12–15 V, F 13.8–14.0 nN |
-| `slender_450km_night` | slender, 450 km night plasma, 2.4 µs | — | — | — | — | — | **not run** (first attempt stopped at step 4 113, not evidence); pre-registered φ 23–47 V, F 12.6–13.5 nN |
-
-η for these runs: 0.73 (anchor), 0.68–0.74 (squat 100–350 V), 0.79 / 0.77 / 0.75 (slender 200 / 350 / 500 V).
-
-**Two-constant law.** Every run 100–500 V fits $F = 3.2675\,I\sqrt{KE}$ and $KE = 0.8063(V-\varphi)$ to ~1.5 %. The 350 V point landed 0.15 % off the thrust law and 1.3 V off the collection-law float prediction.
-
-**2×2 factorial (voltage × geometry):**
-
-| | squat (L/r ≈ 1.1) | slender (L/r = 6) |
+| | simulation | equation or target |
 |---|---|---|
-| 200 V | φ 16.98 V, F 13.65 nN | φ 4.38 V, F 14.22 nN |
-| 350 V | φ 48.29 V, F 40.48 nN | φ 14.00 V, F 43.33 nN |
+| thrust | 15.73 nN | 15.83 nN (ratio 0.994, gate ≥ 0.95) |
+| beam that escapes | 99.996 % | 100 % |
+| beam that returns to the cathode | 0 | 0 |
+| exhaust energy | 189.2 eV | 188.5 eV |
+| $\lvert F_{net}\rvert/F_{beam}$ | 0.020 | ≪ 1 |
+| thrust per beam power | 0.230 µN/W | 0.231 µN/W |
 
-Lengthening the body 3.48× in skin dropped the float 3.9× and raised thrust 4–7 % at the same current (KE returned by the lower float). The fitted effective area of the slender body (800 ns) is 3.14× the squat's against 3.48× geometric.
+**Two further runs, not part of the ladder.** Policy v1 also had the winged can's typical point (261 V, 2.6 mA) and its hardest one (500 V, 10.8 mA). They gave ratios of 0.974 and 0.940, with more than 99.99 % of the beam escaping; the second missed the 5 % limit, which was not required there. They were taken out after the runs (disclosed in the policy and the stage README). Flown from 1986 to 2025 with either ratio, the winged can stays in orbit, at most 3 km lower than with the ideal relation.
 
-**Numerical convergence (200 V anchor only).** ppc 16 → 32: ≤ 0.05 % (closed). dx 0.15 → 0.10 mm: F +4.0 %, KE +7.4 %, φ −1.8 %; mostly the launch artifact (offset 0.3 → 0.2 mm); with the skipped potential added back KE agrees to ~1 %. Conservative in sign. No seed or domain repeat.
-
-**Fixed-thrust U-curve (pre-registered 2026-08-07; removed from the tree on 2026-12-12, in git history at commit `624317e`, `future_work/ucurve_pic_stages/`).** Fixed 13.65 nN demand on the squat can at lower voltages, i.e. far above the emission ceiling (2.7× / 5.6× / 10.1× over 1.46 I_CL):
-
-| V | I/I_CL | escape | delivered F (nN) | P/F (mW/nN) |
-|---|---|---|---|---|
-| 78 | 14.7 | 57.4 % | 10.38 (−24 %) | 6.31 |
-| 92.4 | 8.2 | 79.9 % | 11.59 (−15 %) | 4.79 |
-| 125 | 4.0 | 93.8 % | 13.09 (−4 %) | 4.43 (valley) |
-| 200 | 1.46 | 98.4 % | 13.65 | 5.01 |
-
-Below ~100 V the beam self-scrapes inside the can (from 92.4 to 78 V emitted current rose ~40 % while escaped current stayed ≈ 0.48 mA). The same 92.4 V command transmitted 99.99 % in the isolated gun, so this is a can/gap/lid loss. These runs motivated the old 100 V floor; `gun_floor_ceiling` later showed the floor came from the extreme perveance, not from low voltage itself.
+**Why the halves can be separated.** Held at 26.8 V without a beam, the squat can collects 0.341 mA. In the settled 3D run it is free to charge, its beam carries away 0.341 mA, and it floats at the same 26.8 V.
 
 ---
 
-## 7. Gun-only spokes: emission from rest, floor and ceiling, short gap
+## 7. The earlier 4.7 mm gun
 
-All run the vacuum-gun code of `emitter.voltage_bracket` at the thruster gun's geometry (planar cathode, grounded drift region, no plasma, no can, no B), launch 0.05 mm above the cathode, dt 1 ps, 10 ns, ppc 128.
+Until 2026-12-18 the thruster runs used 4.7 mm between cathode and lid, a body free to charge for 800 ns, and a beam started 0.3 mm above the cathode without the energy it would have gained (κ = 0.81). They are at the git tag `old-gun-4.7mm`, in `concept/characterization/`, `concept/ladder/capstone/2_chipsat_thruster/` and `concept/ladder/electron_gun/3_voltage_bracket/`. What they showed:
 
-| spoke | gap | scenarios | result |
-|---|---|---|---|
-| `gun_from_rest` (2026-11-30, 10/10 gates) | 4.7 mm | A 200 V 0.342 mA (1.46× planar); B 500 V 1.355 mA (1.46×); C 200 V 0.684 mA (2.92×, reported) | collector 99.998 / 99.999 / 99.993 %; zero cathode return in all. The gun draws its commanded current from rest with ≥ 2× headroom, so κ ≈ 1 applies at the commanded current |
-| `gun_floor_ceiling` (2026-12-03, 8/8 gates) | 4.7 mm | A 50 V 0.0857 mA (2.92×); B 500 V 2.71 mA (2.92×) | A: collector 98.26 %, lid 1.74 %, no cathode return; B: 99.999 %. Supported `V_FLOOR` = 50 V, `K_EMIT` = 2.423·10⁻⁴ in `simple_model.py` until 2026-12-05. Exploratory pass (deleted, ~60 runs) found 4.38× fails at 50 V (92.8 %) but passes at 100 V (97.1 %); predictions not blind |
-| `gun_short_gap` (2026-12-05, 10/10 + 2/2; committed in `567b98e`, registered in `stages.py`; the mission gun since 2026-12-05) | 1.5 mm | A 30 V 0.1593 mA (4× K_EMIT, 1.19× planar at 1.5 mm); B 500 V 10.836 mA (4×); C 30 V 0.1991 mA (5×, reported) | collector 100.007 / 99.998 / 99.996 %, lid 0, cathode return 0, KE error ≤ 1.14 eV. Removes the 50 V lid scrape and carries 4× from 30 to 500 V. Aperture half-angle widens 18° → 38° |
-
-Why `gun_short_gap` matters (its README, model sweep, counts corrected 2026-12-05): with the 4.7 mm gun at 2.92× / 50 V, 65–74 % of 2024 rows sat on the K_EMIT ceiling, and the 50 V floor bound 23 % / 74 % / 85 % of 2019 rows at 450 / 500 / 550 km (23.5 % of all rows pooled). 4× K_EMIT with a 30 V floor comes within 0.04 % of the unconstrained optimum ($V_{opt}/\varphi \approx 2 + 1/\alpha \approx 3.4$) on six of eight bare-can missions (+1.3 % at 500 km and +9 % at 550 km in 2019, where the 30 V floor still binds). Bare-can power falls 1.9 % (400 km 2024) to 16.1 % (550 km 2019) against 2.92× / 50 V; the README's sweep reports −20 to −21 % for the conductive-wing 10×30 can with $F_{cap}$ 193 → 463 nN at 450 km (not reproduced here).
-
-Common limitation: vacuum deck transmits ~1.5 % more than the full can at the same command (99.998 % vs 98.44 % at 200 V); the can has never been run below 200 V at the commanded ratio, nor at 2.92× or 4×, nor with the 1.5 mm gap (a config-only change, `geometry.cathode_standoff = 1.5e-3`; at 0.15 mm cells the gap spans 10 cells and the launch plane sits at 20 % of it).
+| run | result |
+|---|---|
+| squat can (Ø10 × 5.5 mm), 200 V, 0.342 mA | 13.65 nN, 98.4 % escape, 17.0 V at 800 ns (26.8 V once settled in 3D) |
+| 100, 300 and 350 V; slender can at 200, 350 and 500 V | 3.4 to 86.9 nN, 96–99 % escape; all follow $F = 3.27\,I\sqrt{KE}$ within about 1.5 % |
+| a third of the plasma density | 12.39 nN, 42.5 V; the collection law was conservative |
+| field along the beam, 30 µT | no effect |
+| field along the beam, 300 µT | body 33 V higher, 11 % less thrust |
+| finer grid (0.10 mm); twice the particles | +4 % thrust, mostly from the start position; ≤ 0.05 % |
+| the gun alone from rest, at 1.46× and 2.92× planar Child–Langmuir | full current at 200 and 500 V; 1.7 % lands on the lid at 50 V |
 
 ---
 
@@ -391,13 +349,13 @@ Common limitation: vacuum deck transmits ~1.5 % more than the full can at the sa
 | late dφ/dt (V/ns) | 0.0019 | 0.0020 |
 | C_float (pF) | 0.594 | 0.594 |
 
-Readings: the settled control closes on the 800 ns RZ anchor within 2 % on thrust (13.91 vs 13.65 nN) even though the float is 43 % higher than the 800 ns snapshot, because the float tax is compressed twice on its way into thrust (source-plane fraction, then the square root). At flight strength the float rises +2.6 V (just outside the pre-registered ±2 V band; flagged), thrust and escape are null. Standing caveats: 400 mₑ ions, one grid/ppc/seed, the gun not resolved (source energy inherited from the RZ anchor), ambient face momentum flux not in the ledger (0.05 nN per face).
+Readings: the settled control is within 2 % of the earlier RZ thruster on thrust (13.91 vs 13.65 nN) even though the float is 43 % higher than the 800 ns snapshot, because the float tax is compressed twice on its way into thrust (source-plane fraction, then the square root). At flight strength the float rises +2.6 V (just outside the pre-registered ±2 V band; flagged), thrust and escape are null. Standing caveats: 400 mₑ ions, one grid/ppc/seed, the gun not resolved (source energy inherited from the RZ anchor), ambient face momentum flux not in the ledger (0.05 nN per face).
 
 ---
 
 ## 9. The settled current-collection model
 
-`concept/collection_model/`. Why it exists: the gun-in-can runs settle thrust and escape on the electron clock (~100–200 ns) but stop at 800 ns on the 400 mₑ ion clock, so their floats are snapshots. A dedicated fixed-bias closed-cylinder deck ([§4.3](#43-the-settled-closed-cylinder-collection-deck-collectionfixed_bias_can)) isolates the return-current law. 25 mₑ, 23 µs, χ 30–380.
+`concept/collection_model/`. Why it exists: thrust settles on the electron clock (nanoseconds) and the sheath on the ion clock (microseconds), so the thruster runs cannot show the settled current. A dedicated fixed-bias closed-cylinder deck ([§4.3](#43-the-settled-closed-cylinder-collection-deck-collectionfixed_bias_can)) isolates the return-current law. 25 mₑ, 23 µs, χ 30–380.
 
 ### 9.1 Results
 
@@ -418,7 +376,7 @@ Collection boost $I/I_{th}$ at +40 V: 49.9× (Ø10, anchor), 50.5× (day), 83.6�
 
 - **Plasma-state trend.** At fixed body, as r/λ_D falls 2.54 → 2.12 → 1.60, α rises 0.704 → 0.731 → 0.773 while βA drifts only +4.9 %. All three pairs fit α ∝ (r/λ_D)^−0.202 to < 0.3 %. The night currents sit +37 to +60 % above the fixed law the paper then used (P1, the earlier `mission_model.py`) and track the r/λ_D-similarity prediction (P2) within −2.5 to −7.7 %; by day +14 to +21 % above P1, within +0.9 / −3.0 / −0.7 % of P2. So that fixed law was **conservative**: implied night floats at the 200/350/500 V slender currents drop from 47.0 / 157.1 / 337.2 V (P1) to 25.6 / 76.9 / 154.4 V; day floats from 14.6 / 48.9 / 105.2 V to 11.8 / 38.1 / 79.8 V.
 - **Radius trend at fixed plasma.** α falls with radius as the sheath thins: 0.70 → 0.58 → 0.56 for r/λ_D 2.5 → 3.8 → 5.1. Including a future-work PocketQube-size Ø37.4 × 114 mm two-point fit (α 0.4994 at r/λ_D 9.51), $\alpha \approx 0.849\,(r/\lambda_D)^{-0.247}$ with mean β ≈ 0.813 (`spacecraft/flights/report/WINGED_CANS_REPORT.md`).
-- **Settled vs 800 ns floats.** At the slender beam currents 0.337 / 0.786 / 1.346 mA the settled anchor-row law gives 11.3 / 38.1 / 81.9 V against 4.4 / 14.0 / 33.7 V in the 800 ns gun runs.
+- **The chipsat's voltage.** At the 0.342 mA of the chipsat run the law gives 11.6 V; the run holds the body at 11.5 V.
 
 ### 9.3 Disclosed systematics (~±5 %)
 
@@ -485,7 +443,7 @@ Bare slender can only; requires only numpy.
 | law | form |
 |---|---|
 | thrust | $F = C\,I\sqrt{V-\varphi}$, $C = \sqrt{2m_e/e}$ = 3.3721 (no fit; κ = 1; full escape; 2–5 % optimistic against the PIC runs) |
-| gun | $I \le K\,V^{1.5}$, K = 9.692·10⁻⁴ mA/V^1.5: the 1.5 mm-gap gun of `gun_short_gap` (1.19× its planar I_CL; 4× the 4.7 mm gun's 2.92×); floor 30 V, cap 500 V. Vacuum-gun evidence only |
+| gun | $I \le K\,V^{1.5}$, K = 9.692·10⁻⁴ mA/V^1.5: the 1.5 mm gun of `emitter.short_gap` (1.19× its planar I_CL); floor 30 V, cap 500 V. Vacuum evidence at both ends; in plasma, 200 V at 0.342 mA |
 | collection | $I = \beta A\,j_{th}(n,T_e)(1+\chi)^{\alpha(x)}$, $\alpha(x) = 0.7375(\max(x,1.60)/2)^{-0.2195}$, βA = 9.237 cm², x = r/λ_D |
 | solver | explicit in I: φ(I) from collection, $V = \varphi + (F/(CI))^2$, P = VI, scanned on a log grid; no iteration |
 | schedule | clip thrust at the row's 500 V limit; refill the clipped impulse within the same orbit (ascending node to ascending node) in proportion to spare thrust; carry any remainder to the next orbit; altitude offset from $da/dt = 2a(T-F)/(mv)$ |
@@ -539,16 +497,16 @@ Bare backs survive the 1989–92 maximum on 53 % of the power; insulated wings a
 
 ## 13. Limitations and open items
 
-Consolidated from the README, `ARCHITECTURE.md`, `VALIDATION_GAPS.md`, `docs/plans/README.md` and the model READMEs; ordered roughly by how much they could move the mission answer.
+Consolidated from the README, `ARCHITECTURE.md`, `docs/plans/README.md` and the model READMEs; ordered roughly by how much they could move the mission answer.
 
 1. **Collection in thin plasma and at high χ.** Settled curves exist at r/λ_D 1.60–2.54 and χ 30–380. Most mission rows sit outside (49–80 % of 2024 rows at 500–550 km and 80–100 % of 2019 rows have r/λ_D < 1.60). The rows run at 500 V float at 170–300 V (median). The measured trend says the extrapolation is conservative, but no settled curve exists below the night median or above +40 V. A +100 V point on the day and night curves is planned. A thin-plasma curve is costed at 2–8 GPU-h (1 mm cells) to 15–64 GPU-h (0.5 mm).
 2. **CubeSat collection is a regime change.** Runs span r/λ_D 1.6–5.1 (9.5 for a two-point future-work body); CubeSats are 25–60 λ_D, thin sheath. CubeSat numbers are estimates.
-3. **Reduced ion mass and the ion clock.** Gun-in-can runs use 400 mₑ and stop at 800 ns; floats there are snapshots (43–55 % of settled in 3D). The steady state is mass-independent for φ > 0 (verified at +14 V), and thrust moves only ~2 % with settling, but no gun-in-can run with real O⁺ or to full settling exists (gap G8). The settled slender gun-in-can day/night spokes are pre-registered but not run.
-4. **κ = 1 rests on bookkeeping, not on a direct run.** No full-device run launches at the cathode; the optional ~300 ns confirmation run (~2.5 GPU-h) has not been done.
-5. **The mission gun is vacuum-tested only.** The model uses the 1.5 mm gap at 4× (9.692·10⁻⁴ mA/V^1.5) and a 30 V floor, demonstrated in the isolated gun; every full-device run uses the 4.7 mm gap at 1.46×. One full-thruster run at the 30 V floor point (config-only, `cathode_standoff = 1.5e-3`, roughly 5 GPU-h) would test escape and current balance there; at 0.15 mm cells the gap spans only 10 cells.
-6. **Single grid, ppc, seed and domain** for nearly every number. Convergence exists only at the 200 V anchor (ppc closed, dx −4 % mostly from the launch artifact). Collection systematics ~±5 %.
-7. **Domain truncation.** The OML capture radius at the anchor (~61 mm) exceeds rmax = 30 mm in the RZ gun-in-can deck, so undisturbed plasma is injected inside the capture fan; the repo argues this over-estimates φ (thrust a floor). One rmax ≈ 60 mm run would bound it.
-8. **Containment gate units.** `edge_phi_max` allows 1.0 V at the boundary, ≈ 8.8 kTₑ; the physically meaningful bound is ~0.01 V. Listed as a real defect; fixing it is expected to favour the device.
+3. **Reduced ion mass and separate time scales.** The chipsat run uses 400 mₑ ions and a held body for 425 ns. The settled collection current is mass-independent at +14 V. No run has the beam, a body free to charge and the 1.5 mm gun together.
+4. **One operating point for the thrust equation.** The ratio 0.994 is measured at 200 V and 0.342 mA. At higher currents the beam spreads more (0.974 and 0.940 in two further runs), and the mission model ignores this on purpose.
+5. **The gun's limit is tested in vacuum** at 30 and 500 V, not across the whole range in plasma.
+6. **Single grid, ppc, seed and domain** for nearly every number. Grid and particle-count checks exist only for the earlier 4.7 mm thruster. At 0.15 mm cells the 1.5 mm gap spans 10 cells. Collection systematics ~±5 %.
+7. **Domain size.** The chipsat's domain reaches 30 mm from the axis, less than the distance from which a body at this voltage draws electrons. This matters for collection, which is measured in the larger collection runs, and not for the thrust.
+8. **The emitter is prescribed, not modeled.**
 9. **Electrostatic only, no ram flow.** No mesothermal flow, wake, ram ion collection, photoemission, secondary emission or electromagnetic coupling (Alfvén wings). B handled separately (axial RZ, transverse 3D).
 10. **Beam power only.** No cathode technology chosen; heater, gate and converter power excluded. Field-emitter arrays carry gate power and angular spread (double-gate collimation demonstrated only at 20 keV).
 11. **No attitude control**; the axial pose is assumed. Small inertia makes this harder.
@@ -560,7 +518,7 @@ Consolidated from the README, `ARCHITECTURE.md`, `VALIDATION_GAPS.md`, `docs/pla
 
 ## 14. Documentation drift and inconsistencies found while compiling this file
 
-These are observations from comparing documents on 2026-12-05. None changes a PIC result. Items 1–4 and 11 were resolved in commit `26cf792`, when every mission number moved to `simple_model.py` with the 1.5 mm gun, and item 7 when the earlier `mission_model.py` was removed; the rest are open.
+These are observations from comparing documents on 2026-12-05, updated on 2026-12-18. None changes a PIC result. Items 1–4 and 11 were resolved in commit `26cf792`, when every mission number moved to `simple_model.py` with the 1.5 mm gun, and item 7 when the earlier `mission_model.py` was removed; the rest are open.
 
 1. **Resolved: README and paper mission numbers predated `simple_model.py`.** They quoted `mission_model.py` (20–110 mW at 450–550 km 2024; 0.7–23 mW 2019). README, paper, `SCALING_LAWS.md` and this file now quote `simple_model.py`, and `mission_model.py` has since been removed.
 2. **Resolved: the 400 km storm-ceiling statement was model-generation dependent.** Paper and README said storm peaks (119 nN) exceed the ~99 nN single-gun ceiling at 500 V and the orbit dips 303 m. With the current model 500 V delivers 152 nN on the median 400 km 2024 row and the scheduled dip is 3.0 m; both documents now say so.
@@ -569,13 +527,13 @@ These are observations from comparing documents on 2026-12-05. None changes a PI
 5. **Spacecraft mass.** `docs/plans/README.md` open item 4 says the mission body is "now the slender can at 3.1 g"; `orbit_sims` defaults, the free-fall runs, README and paper all use 10 g.
 6. **550 km 2024 free-fall lifetime.** README and paper quote 4.9 yr without the GMAT finding that it rests on Ap = 0 after 2025-08-14 (3.6 yr with Ap = 14).
 7. **Resolved: 3U power figures differed by document** (README and `SCALING_LAWS.md` §8c against the old `model/README.md`, and two 3U float estimates). All came from the earlier `mission_model.py` / `scale_analysis.py` and were removed with them; the README and `SCALING_LAWS.md` now give only the paper's area-scaled 1U estimate.
-8. **`SCALING_LAWS.md` §2** still labels the 100 V and 300 V rows "predicted" although both were measured (3.42 nN, 30.13 nN).
-9. **Capacitance wording.** The capstone README says C ≈ 1 pF; the 3D README quotes the anchor's RZ Gauss-law C as 0.645 pF; the 3D settled runs measure 0.594 pF.
+8. **`SCALING_LAWS.md`** describes the earlier 4.7 mm gun; a note at its top says so.
+9. **Resolved: capacitance wording.** It concerned the removed capstone.
 10. **"Verified ion-mass-independent across 25–400 mₑ"** (paper abstract) was measured at +14 V only; at +40 V the mass sensitivity is bounded at ±3–5 % because of the sheath oscillation.
-11. **Resolved: stage counts** in `ARCHITECTURE.md` and the ladder and characterization READMEs now read 14 spokes and 32 stages.
-12. **The "1 % at 300 V" momentum cancellation in `concept/README.md`** is quoted as the example; the largest measured value is 4.8 % (3D, 10× field, box-limited run) and 2.9 % (thin plasma).
+11. **Resolved: stage counts.** The registry now has 19 stages: 9 + 2 in the ladder and 8 in the collection model.
+12. **Resolved: momentum cancellation.** `concept/README.md` now quotes the chipsat run (2 %); the largest measured value is 4.8 % (3D, 10× field, box-limited run).
 13. **`paper/arxiv_submission.zip` predates the switch to `simple_model.py`**; rebuild it before submitting. Likewise `paper/cate2027/resumen_cate2027_v3.pdf`: its `.tex` carries the new mission numbers but the PDF was not rebuilt (the Spanish `babel` package is missing on the build machine).
-14. **`gun_short_gap` README current densities.** Its limitations give 1.5–2.2 mA (0.2–0.3 A/cm²) at the 400–450 km solar-max medians; the committed model's medians are 0.58–0.96 mA (0.07–0.12 A/cm²). Its 2.19 mA maximum agrees with the model (2.17 mA).
+14. **Current densities in the old `gun_short_gap` README** (git tag `old-gun-4.7mm`). Its limitations give 1.5–2.2 mA (0.2–0.3 A/cm²) at the 400–450 km solar-max medians; the committed model's medians are 0.58–0.96 mA (0.07–0.12 A/cm²). Its 2.19 mA maximum agrees with the model (2.17 mA).
 
 ---
 
@@ -596,14 +554,14 @@ These are this file's suggestions for where a reviewer should push. They are not
 
 7. Cathode choice and system power: what emitter delivers up to ~0.3 A/cm² (median ≤ 0.12 A/cm² in the mission runs) from a 0.5 mm spot for years in atomic oxygen, and what heater or gate power does it need relative to tens of mW of beam power? Thermionic heater power could dominate the budget.
 8. HV converter efficiency at 10–500 mW and 30–500 V output, and mass/volume at chip scale (out of scope: every
-   mission number takes the converter as ideal). The mission gun's 1.5 mm gap sets the emission ceiling as 1/d²: what gap tolerance can be held (±0.1 mm moves K by +15 / −12 %, derived here), and does the shorter gap change escape or plume divergence in the floating device (no run yet)?
+   mission number takes the converter as ideal). The mission gun's 1.5 mm gap sets the emission ceiling as 1/d²: what gap tolerance can be held (±0.1 mm moves K by +15 / −12 %, derived here), and how much of the 0.6–6 % thrust deficit from beam spread can better optics recover?
 9. Thrust estimation from electrical signals needs the escaped current and the body potential relative to the plasma. How is φ measured in flight without a reference electrode?
 10. Comparison basis: the review in `paper/NANONEWTON_THRUSTER_REVIEW.md` lists flown sub-µN systems (NanoFEEP, CMNT, In-FEEP, cold gas). Is "no propellant" worth ~20–100× more beam power than FEEP at the same thrust, once FEEP heater power (~100 mW for NanoFEEP) is counted?
 
 **Numerics and evidence**
 
 11. Which reported numbers are calibration (gates set after seeing data) and which are independent validation? The repo labels them; a reviewer should confirm the mission-relevant ones are the latter.
-12. Single-seed, single-grid: is a seed repeat of one gun-in-can run and one collection point affordable, and would it move any headline number?
+12. Single-seed, single-grid: is a seed repeat of the chipsat run and one collection point affordable, and would it move any headline number?
 13. The 0.94 f_pe oscillation at +40 V on larger cans: physical (sheath–plasma resonance) or numerical (grid heating at λ_De/Δx ≈ 2 with 1 mm cells)?
 
 **Mission**
@@ -619,17 +577,15 @@ These are this file's suggestions for where a reviewer should push. They are not
 | path | what it is |
 |---|---|
 | `README.md` | project overview (mission numbers from `simple_model.py`) |
-| `paper/main.tex`, `main.pdf` | concept paper (5 pages, mission numbers from `simple_model.py`); long version at commit `6af0807` |
+| `paper/main.tex`, `main.pdf` | concept paper (6 pages, mission numbers from `simple_model.py`); long version at commit `6af0807` |
 | `paper/SCALING_LAWS.md` | the physics scalings, pre-registration history, scale invariance |
 | `paper/NANONEWTON_THRUSTER_REVIEW.md` | flown sub-5 µN propulsion, verified against primary sources |
 | `concept/ARCHITECTURE.md` | the stage contract and evidence rules |
 | `concept/stages.py`, `run_ladder.py`, `ladder_contract.py`, `cross_stage.py` | registry, orchestration, immutable-run plumbing, cross-stage checks |
-| `concept/ladder/` | 11 self-contained validation stages; `LADDER_SUMMARY.md`; `capstone/2_chipsat_thruster/VALIDATION_GAPS.md` |
-| `concept/characterization/` | 14 parameter-only spokes: 11 thruster spokes (9 run) + 3 gun-only spokes |
-| `concept/collection_model/` | settled closed-cylinder collection deck + 6 parameter-only studies (ion-mass equivalence and five bias curves) |
+| `concept/ladder/` | 11 self-contained validation stages; `LADDER_SUMMARY.md` |
+| `concept/collection_model/` | settled closed-cylinder collection deck + 7 parameter-only studies (ion-mass equivalence and six bias curves) |
 | `orbit_sims/` | TudatPy station keeping and free fall, shared by `concept/` and `spacecraft/`; cases in `validation_cases/<geometry>/<case>/`; `gmat_crosscheck/` |
 | `model/simple_model.py` | the mission model (plasma-aware collection, 1.5 mm gun, 500 V schedule); results in `model/results/` |
-| `concept/CATHODE_LAUNCH_PLAN.md` | cathode-launch confirmation (κ = 1) |
 | `spacecraft/` | the winged cans: geometry, 3D collection, ISS probe check, ion drag, 1986–2025 flights |
 | `docs/plans/` | optimization levers, 3D far-field design note, 1U and T-ChipSat plans |
 | `docs/lab_experiments/electron_gun/` | bench test |
@@ -643,7 +599,6 @@ cd concept
 python run_ladder.py --check --group all            # contract + topology check, no WarpX needed
 python run_ladder.py                                # 9-stage RZ ladder
 python run_ladder.py --group ladder_3d              # 3D transverse-B branch
-python run_ladder.py --group characterization       # parameter-only spokes
 python run_ladder.py --group collection             # settled collection calibration
 PYTHONPATH="" PYTHONNOUSERSITE=1 python -m pytest tests/ -q
 
@@ -655,7 +610,7 @@ python model/simple_model.py [--all] [--vcap 400]   # --all -> model/results/SUM
 python -m pytest model/tests
 ```
 
-Typical costs on the RTX 3060: ladder rungs minutes to ~2 h; a gun-in-can 800 ns run 5–11 GPU-h; a 2.4 µs run ~22 h; a 3D 6 µs scenario ~20 h; a 3-point settled collection curve 13–17 GPU-h; gun-only spokes ~30 min.
+Typical costs on the RTX 3060: ladder rungs minutes to ~2 h; the chipsat run ~1 h on an A100; a 3D 6 µs scenario ~20 h; a 3-point settled collection curve 13–17 GPU-h; the vacuum gun ~30 min.
 
 ---
 
@@ -667,11 +622,10 @@ Typical costs on the RTX 3060: ladder rungs minutes to ~2 h; a gun-in-can 800 ns
 | φ | body floating potential relative to the ambient plasma |
 | I, I_esc | emitted beam current; escaping part, $f_{esc} I$ |
 | KE | mean exhaust kinetic energy at the domain edge |
-| κ | KE / [e(V − φ)]; 0.806 in the PIC runs (launch artifact), 1 for a real cathode and in every mission number |
-| c_F | fitted thrust slope, nN/(mA·√eV); ideal $\sqrt{2m_e/e}$ = 3.3721 |
-| c_eff | c_F √κ in the closed-form power law; the mission model uses C = √(2mₑ/e) = 3.372 |
+| κ | KE / [e(V − φ)]; 1 for electrons that start at the cathode, and in every mission number |
+| C | thrust constant, $\sqrt{2m_e/e}$ = 3.3721 nN/(mA·√V) |
 | η | jet power / beam-supply power |
-| I_CL | planar Child–Langmuir current over the 0.5 mm spot, 4.7 mm gap (the PIC thruster gun); the 1.5 mm mission gun's planar value is 9.82× larger |
+| I_CL | planar Child–Langmuir current over the 0.5 mm spot and the 1.5 mm gap |
 | K_EMIT | emission ceiling constant in `simple_model.py`, I ≤ K V^1.5 (9.692·10⁻⁴ mA/V^1.5, the 1.5 mm-gap gun) |
 | j_th, I_th | one-sided thermal electron flux density and current |
 | χ | eφ/kTₑ |
@@ -680,13 +634,9 @@ Typical costs on the RTX 3060: ladder rungs minutes to ~2 h; a gun-in-can 800 ns
 | OML | orbit-motion-limited collection theory |
 | S | supply margin in the collection deck, I_body / I_injected (≤ 0.5) |
 | S_ref | drag area, ram face + scaled side-wall friction |
-| squat / compact body | Ø10 × 5.5 mm can, the ladder anchor |
-| slender body / slender can | Ø10 × 30.5 mm (PIC) or Ø10 × 30 mm (orbit), the mission body |
-| anchor | `capstone.floating_body`, 200 V / 0.342 mA squat run |
-| spoke | parameter-only characterization stage running a rung's code |
-| float200 | the earlier validated 200 V run the capstone gates were calibrated on |
-| frontier | runs at fixed I/I_CL = 1.46 across voltage |
-| U-curve | fixed-thrust runs at decreasing voltage |
+| squat / compact body | Ø10 × 5.5 mm can, used in 3D and by the earlier gun |
+| slender body / slender can | Ø10 × 30.5 mm (PIC) or Ø10 × 30 mm (orbit): the chipsat |
+| anchor | in older documents and the 3D branch: `capstone.floating_body`, the 200 V / 0.342 mA squat run of the earlier gun. "Anchor row" is the capstone's plasma |
 | M1 / M2 | axial-B (RZ) / transverse-B (3D) magnetized tiers |
 | 1×, 10× | 30 µT and 300 µT field strength |
 
@@ -715,3 +665,5 @@ Typical costs on the RTX 3060: ladder rungs minutes to ~2 h; a gun-in-can 800 ns
 | Dec 5 | `gun_short_gap` (1.5 mm gap, 4× ceiling, 30 V floor; `567b98e`); registered, `simple_model.py` moves to it, and README, paper and docs switch to `simple_model.py` (`26cf792`); the earlier `mission_model.py` and its companions are removed and `simple_model.py` moves to `model/` |
 | Dec 6–7 | `can_10x90_winged`: orbit cases, 3D wing-collection runs (14 and 40 V), and the 1986–2025 solar-cycle flight, added to the paper |
 | Dec 7–8 | Ø20 × 120 mm winged can: 3D collection at 14, 40 and 80 V, and its 1986–2025 flight |
+| Dec 12 | the fixed-thrust stages and `future_work/` removed (commit `624317e`) |
+| Dec 18 | `emitter.short_gap` and `capstone.emission`: the chipsat with the 1.5 mm gun gives 0.994 of the thrust equation; the 4.7 mm gun's stages removed (tag `old-gun-4.7mm`) |

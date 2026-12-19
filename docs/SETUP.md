@@ -146,8 +146,8 @@ environment. After a source edit, `--target pip_install_nodeps` is faster.
 
 | flag | value | why the campaign needs it |
 |---|---|---|
-| `WarpX_DIMS` | `3;RZ` | RZ (cylindrical, `n_azimuthal_modes=1`) runs the 9-stage RZ ladder and 8 characterization spokes; `3` (Cartesian 3D) runs the `ladder/magnetized_3d/` transverse-field branch. |
-| `WarpX_COMPUTE` | `CUDA` | the capstone runs are 9–10 GPU-hours each; CPU is not viable for them. The four `current_collection` steps are CPU-cheap and run either way. |
+| `WarpX_DIMS` | `3;RZ` | RZ (cylindrical, `n_azimuthal_modes=1`) runs the 9-stage RZ ladder and the collection model; `3` (Cartesian 3D) runs the `ladder/magnetized_3d/` transverse-field branch. |
+| `WarpX_COMPUTE` | `CUDA` | the chipsat run and the collection runs take GPU-hours; CPU is not viable for them. The four `current_collection` steps are CPU-cheap and run either way. |
 | `AMReX_CUDA_ARCH` | `8.6` | change this for your GPU (Ampere consumer = 8.6, A100 = 8.0, Ada = 8.9, Hopper = 9.0). |
 | `WarpX_EB` | `ON` | mandatory. The whole device is an embedded-boundary conductor with a two-node piecewise Dirichlet potential. Without EB nothing above `emitter.negative_cathode` builds a geometry. |
 | `WarpX_PYTHON` | `ON` | mandatory. Every stage is a PICMI Python deck driving `libwarpx` in-process; the charge pump reads and writes the EB potential between steps, which no input-file run can do. |
@@ -189,8 +189,6 @@ cd concept
 | validate the contract and stage topology across all stages | `python run_ladder.py --check --group all` |
 | run + analyze the 9-stage RZ ladder (default) | `python run_ladder.py` |
 | run + analyze the 3D magnetized ladder branch | `python run_ladder.py --group ladder_3d` |
-| run a parameter-only characterization spoke (executes capstone code) | `python run_ladder.py --stages characterization.slender_body` |
-| run all characterization spokes | `python run_ladder.py --group characterization` |
 | run the settled current-collection calibration (`collection_model/`) | `python run_ladder.py --group collection` |
 | one stage (dependencies must already have passed) | `python run_ladder.py --stages capstone.emission` |
 | re-analyze existing runs without re-simulating | `python run_ladder.py --analyze-only` |
@@ -216,22 +214,9 @@ ladder/
   capstone/                     THE DEVICE (RZ concept demonstration)
     1_two_node_laplace   capstone.two_node_laplace   two-node EB in vacuum     seconds
     2_emission           capstone.emission           chipsat, body held        ~1 h on an A100
-  superseded (4.7 mm gun; to be removed)
-    3_voltage_bracket    emitter.voltage_bracket     200/300/92.4 V bracket    ~15 min
-    2_chipsat_thruster   capstone.floating_body      200 V anchor              ~6.3 h
   magnetized_3d/                TRANSVERSE B BRANCH (Cartesian 3D, --group ladder_3d)
     1_boris_numerics     characterization.transverse_b_numerics  3D test electrons  minutes
     2_transverse_thruster characterization.magnetized_transverse 3D, Bx 0/30/300 uT 0.7-20 h/scenario
-
-characterization/               PARAMETER-ONLY SPOKES (executes capstone/2_chipsat_thruster)
-  low_power              capstone.low_power          100 V, 115 480 steps      4 h 56 min
-  high_thrust            capstone.high_thrust        300 V, 192 680 steps      7 h 14 min
-  350V_400km             characterization.350V_400km 350 V, squat              ~8-9 h
-  slender_body           characterization.slender_body geometry, L/r = 6       ~6.5 h
-  350V_400km_slender     characterization.350V_400km_slender 350 V + slender   ~8.5-9 h
-  thin_plasma            characterization.thin_plasma  density, n0/3           ~7 h
-  magnetized_1x          characterization.magnetized_1x Bz 30 uT (1x LEO)      ~6.4 h
-  magnetized_10x         characterization.magnetized_10x Bz 300 uT (10x)       ~6.4 h
 
 collection_model/               SETTLED CURRENT-COLLECTION CALIBRATION (--group collection)
   fixed_bias_can         collection.fixed_bias_can    closed cylinder +14 V    ~3.6 h
@@ -239,9 +224,8 @@ collection_model/               SETTLED CURRENT-COLLECTION CALIBRATION (--group 
   slender_curve          collection.slender_curve     param-only: 4.4/14/40 V  ~13.5 h
 ```
 
-A full cold ladder is roughly 20 GPU-hours, dominated by the three capstone
-frontier runs. The lower steps are what let you trust the top one; run them once
-and they stay valid until a config or the code changes.
+The first eight steps take about 4 GPU-hours on that machine; the chipsat run takes about 1 h on an A100. The lower
+steps are what let you trust the top one; run them once and they stay valid until a config or the code changes.
 
 ### Running one stage directly
 
@@ -256,11 +240,10 @@ python analyze.py --run outputs/<run-id>              # --run is REQUIRED
 `analyze.py` writes `metrics.json` + `verdict.json` and exits 0 if all
 required gates pass, 1 if a gate fails, 2 on invalid evidence.
 
-### Variant runs: how the frontier, convergence, and geometry runs were done
+### Variant runs
 
-Committed stage configs are never edited. Every off-baseline run (the
-convergence pair, the slender-body geometry run, the pre-registered thin-plasma
-run) is a copy of the stage config with a few keys changed, passed with
+Committed stage configs are never edited. Every off-baseline run
+is a copy of the stage config with a few keys changed, passed with
 `--config`:
 
 ```bash
@@ -272,11 +255,8 @@ python simulation.py --config /tmp/my_variant.yaml
 The run freezes its own `config_used.yaml` and hashes it into `case_sha256`, so
 a variant is fully self-describing without touching git. Variants that answer a
 pre-registered question get a plan document committed before they run.
-These plans are now unified into each spoke README's plan sections, with the
-pre-run files (`SLENDER_BODY_PLAN.md`, `THIN_PLASMA_PLAN.md`,
-`MAGNETIZED_PLAN.md`) preserved in git history. When the default gates would
-gate the answer rather than the trustworthiness of the measurement, the
-variant also gets its own acceptance policy (`acceptance_exploratory.yaml`).
+When the default gates would gate the answer rather than the trustworthiness of
+the measurement, the variant also gets its own acceptance policy.
 
 ### Long runs that must survive the terminal
 
@@ -328,8 +308,8 @@ One pytest process per ladder stage is required, not a stylistic choice. Stage
 self-containment (`concept/ARCHITECTURE.md`) means every ladder stage ships
 its own `helpers.py`, `tests/test_helpers.py` and `tests/test_analysis.py`,
 and each `tests/conftest.py` puts its own stage directory on `sys.path`.
-Characterization spokes carry no private code and are tested centrally in
-`concept/tests/test_characterization.py`.
+Parameter-only studies carry no private code and are tested in
+`concept/tests/test_collection_model.py`.
 
 ---
 

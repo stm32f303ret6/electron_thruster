@@ -1,26 +1,15 @@
 #!/usr/bin/env python3
 """The literal stage registry: a visible, hand-maintained stage list.
 
-Five groups share one contract and one runner:
+Three groups share one contract and one runner:
 
 - ``ladder``: the RZ concept-validation ladder -- self-contained rungs that
   validate each physics mechanism against theory in dependency order, up to the
   thruster's beam at a known body voltage (``capstone.emission``), all with the
   1.5 mm gun.  ``run_ladder.py`` runs this group by default.
-- ``superseded``: the two old 4.7 mm rungs that ``emitter.short_gap`` and
-  ``capstone.emission`` replace.  They and the ``characterization`` spokes stay
-  until the new evidence is in (``model/simple_model.py`` and the paper figures
-  still read them), then go.
 - ``ladder_3d``: the 3D Cartesian transverse-field branch inside ``ladder/``
-  (``1_boris_numerics`` -> ``2_transverse_thruster``).  Contains genuinely new
-  3D physics (transverse B-field, prescribed lid beam, GPU Lorentz-force
-  ledger), so it lives inside ``ladder/`` rather than ``characterization/``.
-- ``characterization``: parameter-only thruster-characterization spokes off a
-  ladder rung (voltage, geometry, plasma density, axial Bz off the RZ capstone;
-  the gun emitting from rest off ``emitter.voltage_bracket``).  Every spoke
-  sets ``code_stage`` to the ladder rung it executes, depends on that rung, and
-  carries NO private simulation or analysis code -- only ``config.yaml``,
-  ``acceptance.yaml``, ``README.md``, and curated ``reference_results/``.
+  (``1_boris_numerics`` -> ``2_transverse_thruster``).  Its stage ids begin with
+  ``characterization.`` because the committed evidence carries them.
 - ``collection``: settled closed-cylinder current-collection calibration
   (``collection_model/``): ``fixed_bias_can`` owns the RZ closed-cylinder deck,
   and ``ion_mass_equivalence`` and ``slender_curve`` are parameter-only studies
@@ -31,7 +20,8 @@ becomes an error the tests catch, not a silent surprise.  ``run_ladder.py`` and
 the repository tests read STAGES; nothing here imports a stage's WarpX code.
 
 Stage ids are frozen once evidence is committed: every manifest and verdict
-embeds them, so folders may move but ids never change.
+embeds them, so folders may move but ids never change.  The stages of the older
+gun with a 4.7 mm gap are at the git tag ``old-gun-4.7mm``.
 """
 
 from __future__ import annotations
@@ -94,23 +84,7 @@ STAGES: tuple[Stage, ...] = (
                     "collector.floating", "capstone.two_node_laplace"),
           scenarios=("chipsat",)),
 
-    # ---- superseded 4.7 mm rungs (removed once the new evidence is in) --
-    Stage("emitter.voltage_bracket",
-          Path("ladder/electron_gun/3_voltage_bracket"),
-          requires=("emitter.holed_anode",),
-          scenarios=("A_200v_anchor_drive",
-                     "B_300v_ceiling_drive",
-                     "C_ucurve_overperveance"),
-          group="superseded"),
-    Stage("capstone.floating_body",
-          Path("ladder/capstone/2_chipsat_thruster"),
-          requires=("emitter.holed_anode", "collector.biased_10v",
-                    "collector.floating"),
-          group="superseded"),
-
     # ---- 3D Cartesian transverse-field branch inside ladder/ -----------
-    # New 3D physics (Cartesian grid, transverse Bx, prescribed lid exhaust,
-    # GPU Lorentz-force ledger) lives inside ladder/, never characterization/.
     # Frozen stage ids are retained for committed manifest provenance.
     Stage("characterization.transverse_b_numerics",
           Path("ladder/magnetized_3d/1_boris_numerics"),
@@ -123,90 +97,6 @@ STAGES: tuple[Stage, ...] = (
                     "characterization.transverse_b_numerics"),
           scenarios=("b0_control", "transverse_1x", "transverse_10x"),
           group="ladder_3d"),
-
-    # ---- parameter-only RZ characterization spokes ---------------------
-    # Every spoke executes one ladder rung's exact code (the capstone, unless
-    # noted) with only config.yaml and acceptance.yaml changed (zero new physics).
-    Stage("capstone.high_thrust",
-          Path("characterization/high_thrust"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    Stage("capstone.low_power",
-          Path("characterization/low_power"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    Stage("characterization.slender_body",
-          Path("characterization/slender_body"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    Stage("characterization.thin_plasma",
-          Path("characterization/thin_plasma"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    Stage("characterization.magnetized_1x",
-          Path("characterization/magnetized_1x"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    Stage("characterization.magnetized_10x",
-          Path("characterization/magnetized_10x"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    Stage("characterization.350V_400km",
-          Path("characterization/350V_400km"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    Stage("characterization.350V_400km_slender",
-          Path("characterization/350V_400km_slender"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    Stage("characterization.500V_slender",
-          Path("characterization/500V_slender"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    Stage("characterization.slender_450km_day",
-          Path("characterization/slender_450km_day"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    Stage("characterization.slender_450km_night",
-          Path("characterization/slender_450km_night"),
-          requires=("capstone.floating_body",),
-          group="characterization",
-          code_stage="capstone.floating_body"),
-    # Gun-only spoke: executes ladder/electron_gun/3_voltage_bracket's exact
-    # code at the thruster gun's geometry, launching from rest.
-    Stage("characterization.gun_from_rest",
-          Path("characterization/gun_from_rest"),
-          requires=("emitter.voltage_bracket",),
-          scenarios=("A_200v_anchor_from_rest",
-                     "B_500v_frontier_from_rest",
-                     "C_200v_2x_headroom"),
-          group="characterization",
-          code_stage="emitter.voltage_bracket"),
-    Stage("characterization.gun_floor_ceiling",
-          Path("characterization/gun_floor_ceiling"),
-          requires=("emitter.voltage_bracket",),
-          scenarios=("A_50v_2x_floor_corner",
-                     "B_500v_2x_ceiling_top"),
-          group="characterization",
-          code_stage="emitter.voltage_bracket"),
-    Stage("characterization.gun_short_gap",
-          Path("characterization/gun_short_gap"),
-          requires=("emitter.voltage_bracket",),
-          scenarios=("A_30v_4x_floor_corner",
-                     "B_500v_4x_ceiling_top",
-                     "C_30v_5x_headroom"),
-          group="characterization",
-          code_stage="emitter.voltage_bracket"),
 
     # ---- settled current-collection calibration (collection_model/) ----
     # Dedicated closed-cylinder deck (fixed_bias_can) + two parameter-only
@@ -271,8 +161,6 @@ LADDER_STAGE_IDS: tuple[str, ...] = tuple(
     s.id for s in STAGES if s.group == "ladder")
 LADDER_3D_STAGE_IDS: tuple[str, ...] = tuple(
     s.id for s in STAGES if s.group == "ladder_3d")
-CHARACTERIZATION_STAGE_IDS: tuple[str, ...] = tuple(
-    s.id for s in STAGES if s.group == "characterization")
 COLLECTION_STAGE_IDS: tuple[str, ...] = tuple(
     s.id for s in STAGES if s.group == "collection")
 

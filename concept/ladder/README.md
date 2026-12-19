@@ -1,8 +1,8 @@
 # ladder: verification ladder to the chipsat thruster
 
-[![Chipsat thruster dashboard](capstone/2_chipsat_thruster/viz/20260806T011847Z_5670e54c_dashboard.gif)](capstone/2_chipsat_thruster/viz/20260806T011847Z_5670e54c_dashboard.mp4)
+![The chipsat thruster at 200 V](../../paper/imgs/dashboard_200v.gif)
 
-*The RZ capstone in motion: the chipsat electron thruster ([`capstone/2_chipsat_thruster`](capstone/2_chipsat_thruster/README.md)). Click for the full video.*
+*The last RZ step in motion: the chipsat thruster ([`capstone/2_emission`](capstone/2_emission/README.md)).*
 
 See [`LADDER_SUMMARY.md`](LADDER_SUMMARY.md) for every step's test, measured numbers, and theory comparison on one page.
 
@@ -13,7 +13,7 @@ A series of self-contained PIC simulations in order of increasing physics, each 
 1. The code: WarpX RZ and 3D electrostatics, embedded boundaries, flux emission, scraping, charge pump, and Boris magnetic pushing.
 2. The configuration: grid resolution, plasma parameters, ppc, emitted current, aperture geometry. By the capstone every numerical choice has already passed a gate at a cheaper step.
 
-Every distinct physics mechanism lives here inside `ladder/`. Parameter-only sweeps off the RZ capstone (varying voltage, body length, plasma density, or axial $B_z$ without changing code) live in [`../characterization/`](../characterization/README.md).
+The ladder is the validation of the concept: it ends with one thruster, the chipsat, whose thrust agrees with the thrust equation within 1 %. The current that larger cans collect is measured in [`../collection_model/`](../collection_model/README.md).
 
 ## RZ concept-validation ladder (`group="ladder"`)
 
@@ -29,7 +29,7 @@ Every distinct physics mechanism lives here inside `ladder/`. Parameter-only swe
 | 8 | [`capstone/1_two_node_laplace`](capstone/1_two_node_laplace/README.md) | `capstone.two_node_laplace` | two-node EB in vacuum | seconds |
 | 9 | [`capstone/2_emission`](capstone/2_emission/README.md) | `capstone.emission` | **does the thrust equation hold?** Chipsat, body held at a known voltage: η = 0.994 | ~1 h on an A100 |
 
-Superseded by steps 3 and 9, to be removed: [`3_voltage_bracket`](electron_gun/3_voltage_bracket/README.md) and [`2_chipsat_thruster`](capstone/2_chipsat_thruster/README.md), both with the old 4.7 mm gun.
+The earlier gun, with 4.7 mm between cathode and lid, its 200 V thruster (13.65 nN) and the fourteen runs that varied it are at the git tag `old-gun-4.7mm`. One of their results still matters here: a magnetic field along the beam does nothing at flight strength (30 µT); at ten times that, the body charges 33 V higher and loses 11 % of the thrust.
 
 ## Magnetized 3D branch (`group="ladder_3d"`)
 
@@ -47,7 +47,7 @@ Transverse geomagnetic fields ($B \perp \hat{z}$, the near-equatorial flight geo
 See [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for the full contract. In brief:
 
 - Each ladder rung is a self-contained folder (`config.yaml`, `acceptance.yaml`, `simulation.py`, `helpers.py`, `analyze.py`, `tests/`, `reference_results/`).
-- Every RZ characterization spoke under `../characterization/` carries only `config.yaml`, `acceptance.yaml`, `README.md`, and `reference_results/`, and executes `capstone/2_chipsat_thruster/{simulation,analyze}.py` directly.
+- The studies in `../collection_model/` that only change parameters carry no code: they run the `fixed_bias_can` scripts.
 - Shared run/analysis lifecycle and fail-closed gate evaluation live in `../ladder_contract.py`.
 
 ## Commands
@@ -55,7 +55,7 @@ See [`../ARCHITECTURE.md`](../ARCHITECTURE.md) for the full contract. In brief:
 ```bash
 conda activate warpx-cpu-mpich-dev
 
-# contract + topology check across all 32 stages
+# contract + topology check across all 19 stages
 python ../run_ladder.py --check --group all
 
 # run + analyze the 9-stage RZ ladder (default)
@@ -67,8 +67,8 @@ python ../run_ladder.py --group ladder_3d
 # run + analyze the settled current-collection calibration (../collection_model/)
 python ../run_ladder.py --group collection
 
-# run a single parameter-only characterization spoke
-python ../run_ladder.py --stages characterization.slender_body
+# run a single stage
+python ../run_ladder.py --stages emitter.short_gap
 
 # unit tests (no WarpX required)
 PYTHONPATH="" PYTHONNOUSERSITE=1 python -m pytest ../tests/ -q

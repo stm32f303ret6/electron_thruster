@@ -1,7 +1,8 @@
 # Spacecraft: does a real craft with this thruster survive in orbit?
 
-The current work. [`../concept/`](../concept/README.md) asks whether the thruster works; this folder puts it on a
-small can with solar wings and asks whether the craft stays up on its own solar power.
+[`../concept/`](../concept/README.md) validates the thruster with a simulated chipsat. This folder puts the thruster on a
+small can with solar wings and asks whether the craft stays up on its own solar power. It is a capability
+demonstration, not a full mission analysis: it takes the ideal thrust relation F = C·I·√(V − φ).
 
 **Answer so far (model estimate): yes, from January 1986 to August 2025, for two sizes of can.** They move between
 450 km in quiet years and 500 km in active ones. Without thrust the small one re-enters after 2.3 years.

@@ -54,7 +54,7 @@ which cancels drag exactly.
   whole beam is taken to leave straight (η = 1, an ideal gun, like the ideal
   converter).
 - Gun: one perveance K for the 1.5 mm-gap gun (4× the 4.7 mm gun's 2.92×) and
-  a 30 V floor, both measured in the vacuum gun (`characterization.gun_short_gap`).
+  a 30 V floor, both measured in the vacuum gun ([`emitter.short_gap`](../concept/ladder/electron_gun/3_short_gap/README.md)).
 - Collection: α depends on r/λ_D, fitted on the 450 km day and night curves;
   `slender_curve` is kept as a held-out test.
 - Solver: explicit in the current, no fixed-point iteration.
@@ -91,19 +91,17 @@ row (r/λ_D > 2.54) follow the power law downward, which is also conservative.
 - Thrust: the chipsat run (200 V, 0.342 mA, the 1.5 mm gun, into the plasma)
   gives 15.73 nN against 15.83 nN from the law: η = 0.994, with 99.996 % of the
   beam escaping ([`capstone.emission`](../concept/ladder/capstone/2_emission/README.md)).
-- Floor and ceiling: `concept/characterization/gun_short_gap/` runs the
-  thruster gun with its gap shortened from 4.7 to 1.5 mm at K (1.19× planar
+- Floor and ceiling: [`emitter.short_gap`](../concept/ladder/electron_gun/3_short_gap/README.md) runs the
+  thruster's gun (1.5 mm gap) at K (1.19× planar
   I_CL at 1.5 mm) at 30 V (the floor) and at 500 V (the cap): collector
   100.007 % and 99.998 %, nothing on the lid, no current back to the cathode
   (10/10 gates; 5× at 30 V also transmits, 99.996 %). It is a vacuum-gun run;
   `capstone.emission` fires the same gun from the chipsat into the plasma. Before 2026-12-05 the
-  model used the 4.7 mm gun at 2.92× with a 50 V floor
-  (`characterization.gun_floor_ceiling`). The earlier 100 V floor came from
-  gun-in-can runs driven at 8–15× planar, not from low voltage.
-- κ = 1 is not tested here. The evidence is `concept/CATHODE_LAUNCH_PLAN.md`
-  (the launch offset accounts for the whole 0.806 deficit) and
-  `concept/characterization/gun_from_rest/` (the gun draws its commanded
-  current from rest).
+  model used a 4.7 mm gun at 2.92× with a 50 V floor (git tag `old-gun-4.7mm`).
+- κ = 1 is energy conservation for electrons that start at the cathode. In the
+  chipsat run they start 0.3 mm above it with the 39.1 eV they would have gained
+  by then, and leave with 189.2 eV against a drop of 188.5 eV. In the vacuum gun
+  they start 0.05 mm above it, almost at rest, and still carry the full current.
 - The tests (`tests/test_simple_model.py`) check the solver against an
   independent voltage-parametrized brute force (within 1 %), the 500 V limit
   against a fine current scan, and the schedule: each orbit delivers its own

@@ -1,5 +1,10 @@
 # Optimization levers: the measured gap to the ideal bound, and what each recovery costs
 
+> **Status (2026-12-18).** This ledger describes the earlier gun with 4.7 mm between cathode and lid (runs and paths at
+> the git tag `old-gun-4.7mm`). Lever 1 was taken by shortening the gap to 1.5 mm, which multiplies the current limit by
+> 4 (`emitter.short_gap`), and lever 2 was closed by giving the simulated beam its missing energy (`capstone.emission`).
+> What remains is lever 4, the spread of the beam: 0.6 % of the thrust at 0.342 mA and 200 V, 6 % at the gun's limit.
+
 The committed frontier runs at 1.19–1.22× the parameter-free bound
 `P = F·√V / √(2·m_e/e)` (paper §5). This file is the ledger of that gap and
 of the envelope levers beyond it. For each lever: the mechanism, the measured
@@ -55,7 +60,7 @@ Reference point (200 V anchor, 13.65 nN): ideal bound 57 mW, measured
 2. Optimization. None needed at the gun: a real cathode emits at cathode
    potential and gives κ ≈ 1. The ~10 % power (~13 % in the mission model)
    is a simulation correction, not a design change.
-3. Campaign. The matched pair in [`CATHODE_LAUNCH_PLAN.md`](../../concept/CATHODE_LAUNCH_PLAN.md):
+3. Campaign. The matched pair in `CATHODE_LAUNCH_PLAN.md` (at the tag):
    the capstone deck with today's launch vs an energy-corrected launch,
    same grid, seed, dt and window, so systematics cancel.
 

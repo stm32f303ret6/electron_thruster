@@ -43,7 +43,7 @@ drift are exact to the trace's precision. The numerics warrant for
 
 ## Dependencies
 
-Requires `capstone.floating_body` per the spoke rule. Run before
+In the registry it comes after `capstone.emission`. Run before
 `characterization.magnetized_transverse`.
 
 ## Cost

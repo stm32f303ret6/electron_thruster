@@ -83,7 +83,8 @@ copy of the file. Smaller bursts (2001, 2003, 2006, 2024) stay in and add about 
 - **No magnetic field in the wing runs.** It may lower what the wings collect. The insulated-wing flight
   (41 % of the current at 14 V) also survives, and tolerates ~28 % less power.
 - Wing collection is measured at 14 and 40 V only and extrapolated above; also in thin night plasma.
-- The beam current reaches 4.3 mA; the full thruster was simulated up to 1.36 mA, and the 1.5 mm gun only in vacuum.
+- The beam current reaches 4.3 mA; the chipsat run that checks the thrust relation has 0.342 mA. Two further runs, at
+  2.6 mA (261 V) and 10.8 mA (500 V), gave 2.6 % and 6.0 % less thrust than the relation used here.
 - Not modeled: emitter and electronics life, solar-cell ageing, attitude control (including the turn to
   brake), extra ion drag, eccentricity.
 - The stronger maximum of 1957–59 was not flown. Solar data after 2025-07-02 is forecast.
