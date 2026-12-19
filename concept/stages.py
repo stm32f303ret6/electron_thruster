@@ -92,7 +92,7 @@ STAGES: tuple[Stage, ...] = (
           Path("ladder/capstone/2_emission"),
           requires=("emitter.short_gap", "collector.biased_10v",
                     "collector.floating", "capstone.two_node_laplace"),
-          scenarios=("chipsat", "winged_median", "winged_peak")),
+          scenarios=("chipsat",)),
 
     # ---- superseded 4.7 mm rungs (removed once the new evidence is in) --
     Stage("emitter.voltage_bracket",

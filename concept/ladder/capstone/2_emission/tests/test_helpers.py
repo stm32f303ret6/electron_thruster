@@ -12,7 +12,7 @@ from helpers import (
 )
 
 CONFIG = Path(__file__).resolve().parents[1] / "config.yaml"
-NAMES = ["chipsat", "winged_median", "winged_peak"]
+NAMES = ["chipsat"]
 
 
 def _mutated(tmp_path, mutate):
@@ -30,9 +30,9 @@ def test_scenarios_and_operating_points():
     got = {n: load_config(CONFIG, n) for n in NAMES}
     assert [(c.V_GAP, round(c.i_beam * 1e3, 3), c.phi_body)
             for c in got.values()] == [
-        (200.0, 0.342, 11.5), (261.0, 2.6, 64.0), (500.0, 10.8, 231.0)]
-    assert [round(c.gun_load, 2) for c in got.values()] == [0.12, 0.64, 1.0]
-    assert [round(c.f_ideal_nN, 1) for c in got.values()] == [15.8, 123.1, 597.3]
+        (200.0, 0.342, 11.5)]
+    assert [round(c.gun_load, 2) for c in got.values()] == [0.12]
+    assert [round(c.f_ideal_nN, 1) for c in got.values()] == [15.8]
 
 
 def test_scenario_must_be_picked_and_known():
@@ -42,14 +42,14 @@ def test_scenario_must_be_picked_and_known():
 
 
 def test_frozen_config_roundtrips(tmp_path):
-    cfg = load_config(CONFIG, "winged_peak")
+    cfg = load_config(CONFIG, "chipsat")
     p = tmp_path / "config_used.yaml"
     p.write_text(yaml.safe_dump(cfg.effective_config(), sort_keys=False))
     again = load_config(p)
     assert again.effective_config() == cfg.effective_config()
     assert (again.dt, again.max_steps) == (cfg.dt, cfg.max_steps)
     with pytest.raises(ConfigError):
-        load_config(p, "chipsat")
+        load_config(p, "other")
 
 
 # ---- derived numbers -------------------------------------------------

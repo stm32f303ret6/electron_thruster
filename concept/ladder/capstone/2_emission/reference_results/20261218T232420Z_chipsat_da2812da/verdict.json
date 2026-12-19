@@ -1,0 +1,82 @@
+{
+  "stage_id": "capstone.emission",
+  "policy_id": "capstone.emission.v2",
+  "status": "PASS",
+  "exit_code": 0,
+  "detail": "all 8 required gate(s) passed",
+  "gates": [
+    {
+      "id": "chipsat_is_steady",
+      "status": "PASS",
+      "required": true,
+      "metric": "chipsat__steady",
+      "comparison": "at_least",
+      "value": 1.0,
+      "detail": "1 >= 1"
+    },
+    {
+      "id": "chipsat_emits_the_commanded_current",
+      "status": "PASS",
+      "required": true,
+      "metric": "chipsat__emitted_over_commanded",
+      "comparison": "abs_within",
+      "value": 0.999670621729763,
+      "detail": "0.999671 |x - 1| <= 0.02"
+    },
+    {
+      "id": "chipsat_launch_energy_is_right",
+      "status": "PASS",
+      "required": true,
+      "metric": "chipsat__launch_energy_error_over_V",
+      "comparison": "at_most",
+      "value": 0.001116070802004998,
+      "detail": "0.00111607 <= 0.01"
+    },
+    {
+      "id": "chipsat_exhaust_energy_closes",
+      "status": "PASS",
+      "required": true,
+      "metric": "chipsat__exhaust_energy_error_over_drop",
+      "comparison": "at_most",
+      "value": 0.00014856603093160048,
+      "detail": "0.000148566 <= 0.02"
+    },
+    {
+      "id": "chipsat_ledger_matches_dumps",
+      "status": "PASS",
+      "required": true,
+      "metric": "chipsat__beam_ledger_error",
+      "comparison": "at_most",
+      "value": 1.10877036565152e-10,
+      "detail": "1.10877e-10 <= 0.02"
+    },
+    {
+      "id": "chipsat_momentum_sanity",
+      "status": "PASS",
+      "required": true,
+      "metric": "chipsat__f_net_over_f_beam",
+      "comparison": "at_most",
+      "value": 0.020042806043393015,
+      "detail": "0.0200428 <= 1"
+    },
+    {
+      "id": "chipsat_beam_escapes",
+      "status": "PASS",
+      "required": true,
+      "metric": "chipsat__escape_fraction",
+      "comparison": "at_least",
+      "value": 0.999956303302079,
+      "detail": "0.999956 >= 0.95"
+    },
+    {
+      "id": "chipsat_thrust_equation_holds",
+      "status": "PASS",
+      "required": true,
+      "metric": "chipsat__eta",
+      "comparison": "within_range",
+      "value": 0.993981980293764,
+      "detail": "0.993982 in [0.95, 1.01]"
+    }
+  ],
+  "analysis_id": "20261219T013814Z_ef842600"
+}

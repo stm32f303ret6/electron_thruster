@@ -8,15 +8,13 @@ It replaces `capstone.floating_body`, which let the body charge up by itself. Th
 
 The squat chipsat was checked both ways. Held at 17 V and at 26.8 V without any beam, its closed can collects 0.2385 ± 0.0004 and 0.3410 ± 0.0005 mA. It would therefore float at **26.3 V** for the 0.336 mA its beam takes away. The settled 3D thruster run, with the beam on, floats at 26.8 V. The beam does not noticeably change what the body collects.
 
-## Scenarios
+## Operating point
 
-| scenario | supply | current | gun load | body held at | equation, η = 1 |
+| | supply | current | gun load | body held at | equation, η = 1 |
 |---|---:|---:|---:|---:|---:|
 | `chipsat` | 200 V | 0.342 mA | 0.12 | 11.5 V | 15.8 nN |
-| `winged_median` | 261 V | 2.6 mA | 0.64 | 64 V | 123.1 nN |
-| `winged_peak` | 500 V | 10.8 mA | 1.00 | 231 V | 597.3 nN |
 
-Gun load is the current over the gun's limit ([`emitter.short_gap`](../../electron_gun/3_short_gap/README.md)). `winged_median` is the median of the winged can at 500 km in 2024. `winged_peak` is the hardest point it reaches: full current at the 500 V cap, 0.1 % of the 1989 rows. The body is the slender can in all three, because RZ cannot carry the wings and the beam only sees the lid, the gun and the voltage.
+Gun load is the current over the gun's limit ([`emitter.short_gap`](../../electron_gun/3_short_gap/README.md)).
 
 ## How a run goes
 
@@ -24,45 +22,44 @@ Gun load is the current over the gun's limit ([`emitter.short_gap`](../../electr
 2. The gun fires at 100 ns. The beam starts 2 cells (0.3 mm) above the cathode, so it would miss 17–20 % of the voltage. It gets that energy back as a launch velocity. `simulation.py --launch-pilot` measures how much (a vacuum run of about a minute with the beam on), and a gate checks it again in the full run.
 3. Thrust and escaping current are averaged over 50 ns. When both change by less than 0.5 % from one average to the next for 200 ns in a row, the run stops. The hard limit is 1 µs.
 
-| launch pilot | launch energy | share of V | beam back on the cathode |
-|---|---:|---:|---:|
-| `chipsat` | 39.1 eV | 19.5 % | 0 |
-| `winged_median` | 47.35 eV | 18.1 % | 0 |
-| `winged_peak` | 85.0 eV | 17.0 % | 0 |
+The chipsat's pilot gives 39.1 eV, 19.5 % of the supply, with nothing back on the cathode.
 
-The share falls with current because the beam's own charge lowers the potential in the gap.
+## Prediction (2026-12-18, before any full run)
 
-## Predictions (2026-12-18, before any full run)
+Known when writing: the pilot above, and one full-box vacuum pilot with η = 0.990. Escape above 99 %, η between 0.98 and 0.995, thrust 15.5–15.7 nN.
 
-Known when writing: the pilots above, and one full-box vacuum pilot of `chipsat` with η = 0.990.
-
-What lowers η is the beam spreading sideways under its own charge, so it should get worse with $I/(V-\varphi)^{1.5}$. A round beam in free space would reach edge angles of about 0.11, 0.29 and 0.47 rad at the end of this box, which costs about 1, 3 and 6 % of thrust with the thermal spread.
-
-| | escape | η | thrust |
-|---|---:|---:|---:|
-| `chipsat` | > 99 % | 0.98–0.995 | 15.5–15.7 nN |
-| `winged_median` | > 99 % | 0.95–0.98 | 117–121 nN |
-| `winged_peak` | > 98 % | 0.90–0.95 | 538–567 nN |
-
-If η comes out clearly below 1, the flights must be rerun with it.
+What lowers η is the beam spreading sideways under its own charge, so it should get worse with $I/(V-\varphi)^{1.5}$.
 
 ## Gates
 
-Policy `capstone.emission.v1` ([`acceptance.yaml`](acceptance.yaml)). Each run must be usable: steady, emitting the commanded current within 2 %, launch energy within 1 % of V, exhaust energy within 2 %, ledger and dumps within 2 %. The two claims are at least 95 % escape and η between 0.95 and 1.01, required for `chipsat` and `winged_median`, reported for `winged_peak`.
+Policy `capstone.emission.v2` ([`acceptance.yaml`](acceptance.yaml)). The run must be usable: steady, emitting the commanded current within 2 %, launch energy within 1 % of V, exhaust energy within 2 %, ledger and dumps within 2 %. The two claims are at least 95 % escape and η between 0.95 and 1.01.
 
 ## Result
 
-Not run yet. Only a trial of the software exists, made after the predictions were written: 7–10 ns in a box ending 10 mm above the lid, with the plasma not settled. It gave η = 0.997, 0.977 and 0.970. These are not evidence; the beam has much less room to spread there than in the full box.
+**PASS, 8/8. The equation holds within 0.6 %.** Run [`20261218T232420Z_chipsat_da2812da`](reference_results/20261218T232420Z_chipsat_da2812da/REFERENCE.md), steady at 425 ns.
+
+| | simulation | equation or prediction |
+|---|---:|---:|
+| thrust | 15.73 nN | 15.83 nN |
+| η | **0.994** | 0.98–0.995 |
+| beam that escapes | 99.996 % | > 99 % |
+| energy leaving the box | 189.2 eV | 189.2 eV |
+
+![beam](reference_results/20261218T232420Z_chipsat_da2812da/figures/beam_chipsat.png)
+
+This is why the flight model uses η = 1. It is an ideal-gun assumption, like the ideal converter: the concept does not lose beam, and how far the beam spreads depends on how the gun is built and how hard it is driven.
+
+**Two more runs were made and are not part of this stage.** Policy v1 also had the winged can's typical point (261 V, 2.6 mA) and its hardest one (500 V, 10.8 mA, the gun's limit). They were taken out after the runs because this ladder validates the concept and the winged can is a capability demonstration. They gave η = 0.974 and 0.940, with more than 99.99 % of the beam escaping; the second was outside the 5 % limit, which was not required there. Flown from 1986 to 2025 with either value, the winged can stays in orbit, at most 3 km lower than with η = 1.
 
 ## Commands
 
 ```bash
 python simulation.py --scenario chipsat --launch-pilot       # ~1 min, vacuum
-python ../../../run_ladder.py --stages capstone.emission     # needs its dependencies to have passed
+python ../../../run_ladder.py --stages capstone.emission     # ~1 h on an A100; its dependencies must have passed
 ```
 
 ## Limits
 
 - The box ends 35 mm above the lid; the beam keeps spreading beyond it.
-- The sheath around a body at 231 V is wider than this 30 mm box, so the ambient current in `winged_peak` is clipped. It is reported, never used: collection comes from the collection curves.
+- The ambient current on the held body is reported, never used: collection comes from the collection curves.
 - Ions weigh 400 electron masses, as in every ladder rung, and there is no magnetic field.

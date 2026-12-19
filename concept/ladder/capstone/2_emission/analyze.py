@@ -224,20 +224,6 @@ def write_outputs(analysis, order, cfgs, extra):
         fig.tight_layout(); fig.savefig(figs / f"beam_{name}.png", dpi=130)
         plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(6.4, 4.6))
-    load = [cfgs[n].gun_load for n in order]
-    ax.plot(load, [extra[n]["values"]["eta"] for n in order], "o-", label="eta")
-    ax.plot(load, [extra[n]["values"]["escape_fraction"] for n in order], "s--",
-            label="escaping fraction")
-    for n, x in zip(order, load):
-        ax.annotate(n, (x, extra[n]["values"]["eta"]), xytext=(4, -14),
-                    textcoords="offset points", fontsize=8)
-    ax.set_xlabel("gun load, I / (K V$^{1.5}$)"); ax.set_ylabel("fraction")
-    ax.set_title("Thrust efficiency against gun load")
-    ax.grid(alpha=0.3); ax.legend()
-    fig.tight_layout(); fig.savefig(figs / "eta_vs_load.png", dpi=130)
-    plt.close(fig)
-
 
 # ======================================================================
 # driver

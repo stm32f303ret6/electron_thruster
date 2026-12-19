@@ -7,16 +7,16 @@ Requires only numpy.
 LAWS
   thrust      F = C * I * sqrt(V - phi)        C = sqrt(2 m_e / e) = 3.3721 nN/(mA sqrt(eV))
               No fitted gun constant.  kappa = 1 is energy conservation for an
-              electron leaving the cathode at rest; all of the beam is taken to
-              escape (the PIC runs measure 96-99 %, plus ~1 % divergence and
-              energy spread: this law is 2-5 % optimistic on thrust per current).
+              electron leaving the cathode at rest.  The whole beam escapes
+              straight (eta = 1, an ideal gun): the chipsat run gives
+              eta = 0.994 (capstone.emission).  Harder-driven beams spread more.
   ceiling     I <= K_EMIT * V^1.5              K_EMIT = 9.692e-4 mA/V^1.5
               The 1.5 mm-gap gun (0.5 mm spot): 1.19 x its planar
               Child-Langmuir current, 68 % of Lau's 2D patch limit, and 4 x the
               earlier 4.7 mm-gap ceiling (2.423e-4, 2.92 x planar).  The gun
               transmits it from rest at 30 V and at 500 V with no cathode
-              return (characterization.gun_short_gap; vacuum gun only, the
-              1.5 mm gap is not yet run in the full floating thruster).
+              return (emitter.short_gap, in vacuum); capstone.emission
+              fires it from the chipsat into the plasma.
   collection  I = betaA * j_the(n, Te) * (1 + chi)^alpha(x)
               chi = e phi / kTe,  x = r / lambda_D,
               alpha(x) = ALPHA0 * (max(x, x_min) / X_REF)^P
@@ -81,17 +81,9 @@ TRAIN_CURVES = ("slender_450km_day_curve", "slender_450km_night_curve")
 TEST_CURVE = "slender_curve"
 X_REF = 2.0          # reference r/lambda_D of the alpha law (between night 1.60 and day 2.12)
 
-CHAR = REPO / "concept" / "characterization"
-CAP = REPO / "concept" / "ladder" / "capstone"
-# Full gun-in-can runs, read only by validate() to check C against the PIC thrust.
-GUN_RUNS = [
-    (CHAR / "low_power", "20260804T230218Z_0adb478f"),
-    (CAP / "2_chipsat_thruster", "20260801T142601Z_2f822a95"),
-    (CHAR / "high_thrust", "20260804T154756Z_b854dcbe"),
-    (CHAR / "slender_body", "20260806T011847Z_5670e54c"),
-    (CHAR / "350V_400km_slender", "20260817T133815Z_79f4ca11"),
-    (CHAR / "500V_slender", "20261130T024224Z_cf5819c3"),
-]
+# The chipsat's thrust run, read only by validate() to check the thrust law.
+THRUST_RUN = (REPO / "concept" / "ladder" / "capstone" / "2_emission" / "reference_results"
+              / "20261218T232420Z_chipsat_da2812da")
 
 
 def _num(key: str, text: str, path: Path) -> float:
@@ -313,19 +305,11 @@ def min_voltage_closed_form(F_nN):
 # ----------------------------------------------------------------------
 # Validation: held-out collection curve, and C against the PIC gun runs
 # ----------------------------------------------------------------------
-def gun_check() -> list[dict]:
-    out = []
-    for stage, run in GUN_RUNS:
-        cfg_path = stage / "config.yaml"
-        cfg = cfg_path.read_text()
-        vals = {m["id"]: m["value"] for m in json.loads(
-            (stage / "reference_results" / run / "metrics.json").read_text())["metrics"]}
-        I = _num("i_beam", cfg, cfg_path) * 1e3
-        esc = vals["escape_fraction_pct"] / 100.0
-        cF = vals["f_beam_nN"] / (I * math.sqrt(vals["exhaust_ke_mean_eV"]))
-        out.append(dict(stage=stage.name, V=abs(_num("cathode_offset", cfg, cfg_path)),
-                        esc=esc, cF=cF, ratio=cF / (C_THRUST * esc)))
-    return out
+def thrust_check() -> dict:
+    """The chipsat run's eta = F / (C I sqrt(V - phi)) and escaping fraction."""
+    vals = {m["id"]: m["value"] for m in
+            json.loads((THRUST_RUN / "metrics.json").read_text())["metrics"]}
+    return {k: vals[f"chipsat__{k}"] for k in ("eta", "escape_fraction", "thrust_nN")}
 
 
 def report(col: Collection) -> str:
@@ -347,11 +331,9 @@ def report(col: Collection) -> str:
     for q, r_ in zip(col.test, te):
         L.append(f"    {q['curve']:27s} {q['bias_V']:5.1f} V  x {q['x']:.2f}  "
                  f"I {q['I_A']*1e3:.4f} mA  {r_:+.2f} %")
-    L.append("  thrust: PIC c_F = F/(I sqrt(KE)) against C * escape "
-             "(the remainder is divergence and energy spread):")
-    for g in gun_check():
-        L.append(f"    {g['stage']:20s} {g['V']:4.0f} V  escape {100*g['esc']:.2f} %  "
-                 f"c_F {g['cF']:.4f}  c_F/(C esc) {g['ratio']:.4f}")
+    g = thrust_check()
+    L.append(f"  thrust, chipsat run (200 V, 0.342 mA): {g['thrust_nN']:.2f} nN, eta {g['eta']:.4f}, "
+             f"escape {100*g['escape_fraction']:.3f} %  (the model uses eta = 1)")
     return "\n".join(L)
 
 

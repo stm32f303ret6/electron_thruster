@@ -1,5 +1,5 @@
 # ----------------------------------------------------------------------
-# capstone.emission -- physics/numerics config (source study, three scenarios)
+# capstone.emission -- physics/numerics config (source study, one scenario)
 #
 # What the gun's beam does once it leaves the thruster, at a KNOWN body voltage.
 # The slender can (Ø10 x 30.5 mm) sits in the capstone plasma with its body HELD
@@ -7,13 +7,7 @@
 # the 1.5 mm gun fires through the lid.  Output: escape, thrust and the
 # efficiency eta in  F = eta * C * I * sqrt(V - phi).
 #
-# Three scenarios, one table (the only thing that changes between runs):
-#   chipsat         the Ø10 x 30.5 mm chipsat itself, 200 V
-#   winged_median   the Ø20 x 120 mm winged can's 2024 / 500 km medians
-#   winged_peak     the hardest point the winged can reaches: full gun current
-#                   at the 500 V cap (1989 / 500 km rows; median float 231 V)
-# The body is the slender can in all three: RZ cannot carry the wings, and the
-# beam only sees the lid, the gun and the voltage.
+# One scenario, `chipsat`: the Ø10 x 30.5 mm chipsat itself at 200 V.
 #
 # Launch: the beam starts 2 cells above the cathode, so it would miss the first
 # part of the accelerating voltage.  launch_energy_eV gives that energy back as
@@ -83,13 +77,3 @@ scenarios:
     i_beam: 0.342e-3         # [A]
     phi_body: 11.5           # [V] held; slender_curve at 0.336 mA
     launch_energy_eV: 39.1   # [eV] from the launch pilot (19.5 % of V)
-  - name: winged_median
-    cathode_offset: -261.0
-    i_beam: 2.6e-3
-    phi_body: 64.0
-    launch_energy_eV: 47.35  # 18.1 % of V
-  - name: winged_peak
-    cathode_offset: -500.0
-    i_beam: 10.8e-3
-    phi_body: 231.0
-    launch_energy_eV: 85.0   # 17.0 % of V: the beam's own charge lowers it

@@ -20,14 +20,14 @@ The thruster's two-node EB geometry (slender can, 1.5 mm gun gap) solved in vacu
 
 ## Results
 
-Not run yet with the slender can and the 1.5 mm gap (2026-12-18). The reference run below, `20260806T142600Z_f44044c6`, is the same check on the earlier squat can with a 4.7 mm gap (+16 V / −184 V); all gates PASS under policy v2. Policy v3 keeps the limits but gates only cells fully inside the metal: in a trial run of the new geometry the cells cut by the lid's surface, which average metal and vacuum, were off by 3.8 V while the 540 cells inside the body were exact.
+**PASS, 5/5**, on the slender can with the 1.5 mm gap: run [`20261218T232417Z_9b9b4f5f`](reference_results/20261218T232417Z_9b9b4f5f/REFERENCE.md), policy v3. The earlier squat can with the 4.7 mm gap (+16 V / −184 V) passed the same check under v2 (`20260806T142600Z_f44044c6`). Policy v3 keeps the limits but gates only cells fully inside the metal: in a trial run of the new geometry the cells cut by the lid's surface, which average metal and vacuum, were off by 3.8 V while the 540 cells inside the body were exact.
 
 | check | measured | target |
 |---|---|---|
-| body surface potential vs assigned | 0.220 V error | ≤ 1 V |
-| cathode surface potential vs assigned | 0 V error | ≤ 1 V |
+| body potential vs assigned (cells inside the metal) | 0 V error | ≤ 1 V |
+| cathode potential vs assigned | 0 V error | ≤ 1 V |
 | maximum principle | 0 V violation | ≤ 0.1 V |
-| independent RZ solver | 1.864 V diff | ≤ 4 V |
+| independent RZ solver | 1.956 V diff | ≤ 4 V |
 | per-step rewrite idempotency | 0 V drift | ≤ 1 mV |
 
 The independent solver is a scipy sparse direct factorization with a stair-step EB, a different representation and solver than WarpX. The comparison excludes the 3-cell skin near surfaces.
@@ -51,7 +51,7 @@ python analyze.py --run outputs/<run-id> --policy acceptance.yaml
 
 | | |
 |---|---|
-| ![fields](reference_results/20260806T142600Z_f44044c6/figures/fields.png) | ![phi axis](reference_results/20260806T142600Z_f44044c6/figures/phi_axis.png) |
+| ![fields](reference_results/20261218T232417Z_9b9b4f5f/figures/fields.png) | ![phi axis](reference_results/20261218T232417Z_9b9b4f5f/figures/phi_axis.png) |
 
 ## Validates for capstone
 

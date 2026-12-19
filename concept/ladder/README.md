@@ -27,9 +27,9 @@ Every distinct physics mechanism lives here inside `ladder/`. Parameter-only swe
 | 6 | [`current_collection/3_biased_10v`](current_collection/3_biased_10v/README.md) | `collector.biased_10v` | sheath growth, χ = 88 | ~2 h |
 | 7 | [`current_collection/4_floating`](current_collection/4_floating/README.md) | `collector.floating` | charge pump → floating potential | ~35 min |
 | 8 | [`capstone/1_two_node_laplace`](capstone/1_two_node_laplace/README.md) | `capstone.two_node_laplace` | two-node EB in vacuum | seconds |
-| 9 | [`capstone/2_emission`](capstone/2_emission/README.md) | `capstone.emission` | **does the thrust equation hold?** Body held at a known voltage, 3 scenarios (not run yet) | ~2.5–5.5 h each (estimate) |
+| 9 | [`capstone/2_emission`](capstone/2_emission/README.md) | `capstone.emission` | **does the thrust equation hold?** Chipsat, body held at a known voltage: η = 0.994 | ~1 h on an A100 |
 
-Superseded by steps 3 and 9, and kept until those have results: [`3_voltage_bracket`](electron_gun/3_voltage_bracket/README.md) and [`2_chipsat_thruster`](capstone/2_chipsat_thruster/README.md), both with the old 4.7 mm gun.
+Superseded by steps 3 and 9, to be removed: [`3_voltage_bracket`](electron_gun/3_voltage_bracket/README.md) and [`2_chipsat_thruster`](capstone/2_chipsat_thruster/README.md), both with the old 4.7 mm gun.
 
 ## Magnetized 3D branch (`group="ladder_3d"`)
 

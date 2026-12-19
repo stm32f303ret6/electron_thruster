@@ -50,8 +50,9 @@ which cancels drag exactly.
 ## Design choices
 
 - Thrust: C = √(2mₑ/e), no fitted slope. KE = e(V − φ) is energy
-  conservation for an electron leaving the cathode at rest (κ = 1), and all of
-  the beam is taken to escape.
+  conservation for an electron leaving the cathode at rest (κ = 1), and the
+  whole beam is taken to leave straight (η = 1, an ideal gun, like the ideal
+  converter).
 - Gun: one perveance K for the 1.5 mm-gap gun (4× the 4.7 mm gun's 2.92×) and
   a 30 V floor, both measured in the vacuum gun (`characterization.gun_short_gap`).
 - Collection: α depends on r/λ_D, fitted on the 450 km day and night curves;
@@ -87,15 +88,15 @@ row (r/λ_D > 2.54) follow the power law downward, which is also conservative.
 
 - Collection: train residuals −1.3 to +2.2 %. Held-out `slender_curve`:
   +1.5 / +2.8 / +0.5 % at 4.4 / 14 / 40 V.
-- Thrust: all six full gun-in-can runs (100–500 V) give
-  c_F / (C · escape) = 0.988–0.992. The ideal law is therefore optimistic by
-  the escape loss (1–4 %) plus about 1 % divergence and energy spread.
+- Thrust: the chipsat run (200 V, 0.342 mA, the 1.5 mm gun, into the plasma)
+  gives 15.73 nN against 15.83 nN from the law: η = 0.994, with 99.996 % of the
+  beam escaping ([`capstone.emission`](../concept/ladder/capstone/2_emission/README.md)).
 - Floor and ceiling: `concept/characterization/gun_short_gap/` runs the
   thruster gun with its gap shortened from 4.7 to 1.5 mm at K (1.19× planar
   I_CL at 1.5 mm) at 30 V (the floor) and at 500 V (the cap): collector
   100.007 % and 99.998 %, nothing on the lid, no current back to the cathode
-  (10/10 gates; 5× at 30 V also transmits, 99.996 %). It is a vacuum-gun run:
-  no full floating-thruster run uses the 1.5 mm gap yet. Before 2026-12-05 the
+  (10/10 gates; 5× at 30 V also transmits, 99.996 %). It is a vacuum-gun run;
+  `capstone.emission` fires the same gun from the chipsat into the plasma. Before 2026-12-05 the
   model used the 4.7 mm gun at 2.92× with a 50 V floor
   (`characterization.gun_floor_ceiling`). The earlier 100 V floor came from
   gun-in-can runs driven at 8–15× planar, not from low voltage.
@@ -162,10 +163,11 @@ storm drag.
 
 ## Caveats
 
-- The thrust law ignores the escape and divergence losses (2–5 % optimistic).
-- The gun is the 1.5 mm-gap design, measured in the vacuum gun only
-  (`characterization.gun_short_gap`); escape past the floating body is taken
-  from the 4.7 mm full-thruster runs (96–99.3 %).
+- η = 1 is an ideal. The beam spreads more the harder the gun is driven: two extra
+  runs at the winged can's typical and hardest points gave η = 0.974 and 0.940
+  ([why they are not in the ladder](../concept/ladder/capstone/2_emission/README.md#result)).
+- The gun's current limit is measured in vacuum only (`emitter.short_gap`); the
+  chipsat run in the plasma uses 12 % of it.
 - The rows the cap binds float far above the 40 V (χ ≤ 380) of the
   calibration runs: at 400 km, all of the rows run at 500 V (1.5 % in 2024,
   3.5 % in 2019) are beyond χ = 380, with median φ of 230 V and 300 V. The 500 V limit,

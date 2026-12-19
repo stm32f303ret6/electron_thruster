@@ -1,0 +1,95 @@
+{
+  "analysis_id": "20261219T012357Z_cf064ed0",
+  "metrics": [
+    {
+      "id": "body_surface_potential_error_V",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "V",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "max |phi - 11.5| over 540 cells fully inside BODY, it 1"
+    },
+    {
+      "id": "body_cut_cell_error_V",
+      "status": "OK",
+      "value": 3.8208714968274275,
+      "unit": "V",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "the same including cells cut by the surface, which average metal and vacuum (REPORTED, not gated)"
+    },
+    {
+      "id": "cathode_surface_potential_error_V",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "V",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "max |phi - -188.5| over 20 cells fully inside CATHODE"
+    },
+    {
+      "id": "laplace_bounds_violation_V",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "V",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "vacuum phi outside [-188.5, 11.5] (maximum principle)"
+    },
+    {
+      "id": "independent_solver_max_diff_V",
+      "status": "OK",
+      "value": 1.9560704455597477,
+      "unit": "V",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "max |phi_warpx - phi_ref| >= 20 cells from metal (past the stair-step cathode-edge error) and >= 3 from domain edges"
+    },
+    {
+      "id": "per_step_rewrite_drift_V",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "V",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "max |phi(it 5) - phi(it 4)| (same string re-imposed on a converged field)"
+    },
+    {
+      "id": "first_solve_settling_V",
+      "status": "OK",
+      "value": 0.026639139263592737,
+      "unit": "V",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "max |phi(it 5) - phi(it 1)|: the first solve's convergence tail (REPORTED, not gated)"
+    },
+    {
+      "id": "independent_solver_full_max_diff_V",
+      "status": "OK",
+      "value": 37.88793612534448,
+      "unit": "V",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "max |phi_warpx - phi_ref| over ALL vacuum nodes (REPORTED)"
+    },
+    {
+      "id": "gap_axis_voltage_V",
+      "status": "OK",
+      "value": 105.70613829597747,
+      "unit": "V",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "phi on axis at the lid plane minus the emission plane (REPORTED)"
+    }
+  ]
+}

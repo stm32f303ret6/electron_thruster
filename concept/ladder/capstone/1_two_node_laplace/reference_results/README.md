@@ -1,5 +1,8 @@
 # reference results — capstone.two_node_laplace
 
+`20261218T232417Z_9b9b4f5f/` is the current result: the slender can with the 1.5 mm gap, **PASS on all 5 gates** under policy v3.
+The rest of this page describes the earlier squat can with the 4.7 mm gap.
+
 `20260806T142600Z_f44044c6/` is the curated snapshot of the 2026-08-06 re-run
 on the free GPU: **PASS on all 5 gates** (cathode
 surface potential exact, body 0.22 V cut-cell interpolation, maximum

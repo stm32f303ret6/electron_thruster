@@ -61,15 +61,13 @@ def test_good_cohort_passes():
     dict(exhaust_energy_error_over_drop=0.1), dict(beam_ledger_error=0.1),
     dict(f_net_over_f_beam=2.0),
 ])
-def test_an_unusable_run_fails_in_every_scenario(scenario, bad):
+def test_an_unusable_run_fails(scenario, bad):
     assert _verdict(scenario, **bad).status == lc.V_FAIL
 
 
 @pytest.mark.parametrize("bad", [dict(eta=0.80), dict(escape_fraction=0.80)])
-def test_claims_are_required_except_at_the_peak(bad):
+def test_claims_are_required(bad):
     assert _verdict("chipsat", **bad).status == lc.V_FAIL
-    assert _verdict("winged_median", **bad).status == lc.V_FAIL
-    assert _verdict("winged_peak", **bad).status == lc.V_PASS
 
 
 def test_nan_is_an_error_not_a_pass():

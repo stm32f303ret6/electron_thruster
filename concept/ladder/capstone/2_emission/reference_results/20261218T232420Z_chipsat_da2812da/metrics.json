@@ -1,0 +1,155 @@
+{
+  "analysis_id": "20261219T013814Z_ef842600",
+  "metrics": [
+    {
+      "id": "chipsat__steady",
+      "status": "OK",
+      "value": 1.0,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "stop.json: steady at 425 ns"
+    },
+    {
+      "id": "chipsat__eta",
+      "status": "OK",
+      "value": 0.993981980293764,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "F / (C I_emit sqrt(V - phi)), steady stretch"
+    },
+    {
+      "id": "chipsat__escape_fraction",
+      "status": "OK",
+      "value": 0.999956303302079,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "I_escape / I_emit"
+    },
+    {
+      "id": "chipsat__thrust_nN",
+      "status": "OK",
+      "value": 15.73336155388471,
+      "unit": "nN",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "z-momentum of the beam leaving the domain"
+    },
+    {
+      "id": "chipsat__emitted_over_commanded",
+      "status": "OK",
+      "value": 0.999670621729763,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "emitted / commanded current"
+    },
+    {
+      "id": "chipsat__launch_energy_error_over_V",
+      "status": "OK",
+      "value": 0.001116070802004998,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "|39.1 eV - skipped potential 39.32 V| / V, beam on"
+    },
+    {
+      "id": "chipsat__exhaust_energy_error_over_drop",
+      "status": "OK",
+      "value": 0.00014856603093160048,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "KE 189.21 eV vs 189.24 eV from the potentials"
+    },
+    {
+      "id": "chipsat__beam_ledger_error",
+      "status": "OK",
+      "value": 1.10877036565152e-10,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "escaped beam charge: ledger vs openPMD dumps"
+    },
+    {
+      "id": "chipsat__f_net_over_f_beam",
+      "status": "OK",
+      "value": 0.020042806043393015,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "momentum landing on the craft / beam thrust"
+    },
+    {
+      "id": "chipsat__cathode_return_fraction",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "beam back on the cathode (REPORTED)"
+    },
+    {
+      "id": "chipsat__side_exit_fraction",
+      "status": "OK",
+      "value": 0.0,
+      "unit": "-",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "beam leaving through r = rmax (REPORTED)"
+    },
+    {
+      "id": "chipsat__exhaust_ke_eV",
+      "status": "OK",
+      "value": 189.20965263157896,
+      "unit": "eV",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "(REPORTED)"
+    },
+    {
+      "id": "chipsat__collected_current_mA",
+      "status": "OK",
+      "value": 0.8712478833152881,
+      "unit": "mA",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "ambient current on the held body (REPORTED; not settled, see collection_model/)"
+    },
+    {
+      "id": "chipsat__edge_phi_max_V",
+      "status": "OK",
+      "value": 0.03967331195697883,
+      "unit": "V",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "|phi| just inside the open boundary (REPORTED)"
+    },
+    {
+      "id": "chipsat__stop_time_ns",
+      "status": "OK",
+      "value": 424.6593686046665,
+      "unit": "ns",
+      "uncertainty": null,
+      "sample_count": null,
+      "window": null,
+      "source": "(REPORTED)"
+    }
+  ]
+}

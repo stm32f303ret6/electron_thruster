@@ -215,8 +215,8 @@ ladder/
     4_floating           collector.floating          charge pump -> phi_f      ~35 min
   capstone/                     THE DEVICE (RZ concept demonstration)
     1_two_node_laplace   capstone.two_node_laplace   two-node EB in vacuum     seconds
-    2_emission           capstone.emission           body held, 3 scenarios    ~2.5-5.5 h each (estimate)
-  superseded (4.7 mm gun; kept until the two stages above have results)
+    2_emission           capstone.emission           chipsat, body held        ~1 h on an A100
+  superseded (4.7 mm gun; to be removed)
     3_voltage_bracket    emitter.voltage_bracket     200/300/92.4 V bracket    ~15 min
     2_chipsat_thruster   capstone.floating_body      200 V anchor              ~6.3 h
   magnetized_3d/                TRANSVERSE B BRANCH (Cartesian 3D, --group ladder_3d)
