@@ -244,7 +244,7 @@ Two simulation trees, one direction of flow:
 - `orbit_sims/` computes what the mission demands (drag, plasma conditions), grouped by geometry under `orbit_sims/validation_cases/<geometry>/`.
 - `concept/` answers whether the device delivers it (full PIC, WarpX): `ladder/` validates every distinct physics mechanism against theory (RZ capstone + 3D transverse-B branch); `characterization/` runs the exact code of a ladder rung (the capstone, or the vacuum gun for the emission-from-rest check) with parameter changes only; `collection_model/` calibrates the settled closed-cylinder return-current law (mass-independence proof + 3-point bias sweeps on Ø10, Ø15 and Ø20 mm cylinders).
 
-![Ladder and characterization](../paper/imgs/ladder_characterization.png)
+![Ladder and characterization](../paper/imgs/ladder.png)
 
 ### PIC simulations: the ladder
 

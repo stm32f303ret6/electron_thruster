@@ -1,5 +1,11 @@
 # SCALING_LAWS: the physics scalings behind the operating points
 
+> **Historical note (2026-12-18).** These notes were written with the earlier gun, whose cathode sat 4.7 mm
+> behind the lid. Its runs (`capstone.floating_body`, `characterization.*`, `emitter.voltage_bracket`) are no
+> longer in the working tree; every path below that points to them is at the git tag `old-gun-4.7mm`. The
+> current device has a 1.5 mm gap and one thrust result: 15.73 nN at 200 V, 0.6 % below F = C·I·√(V−φ)
+> (`concept/ladder/capstone/2_emission/`).
+
 Reference notes for the paper. PIC is the authority. These closed-form
 scalings exist to pick operating points, pre-register predictions, and
 organize the narrative. No constant here feeds an acceptance gate, and every

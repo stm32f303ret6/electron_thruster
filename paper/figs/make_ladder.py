@@ -1,17 +1,12 @@
 #!/usr/bin/env python3
-"""Figure: the PIC validation ladder, parameter-only characterization spokes,
-and the settled current-collection calibration tree.
+"""Figure: the simulation ladder, its 3D branch and the collection model.
 
-Schematic (not data-encoded). Nine RZ ladder stages climb a staircase from the
-vacuum electron gun to the full floating thruster (the 200 V anchor), plus the
-3D magnetized branch inside ladder/ (boris numerics -> transverse B thruster).
-Eight parameter-only RZ characterization spokes fan out from the capstone
-anchor, executing the exact capstone code with only config parameters changed.
-Alongside, collection_model/ holds the settled closed-cylinder deck and its
-two parameter-only studies (ion-mass equivalence and the 3-point slender curve).
+Schematic (not data-encoded). Nine RZ steps climb from the vacuum electron gun to
+the whole thruster, plus the 3D transverse-magnetic-field branch of ladder/ and the
+settled closed-cylinder collection runs of collection_model/.
 
     python3 paper/figs/make_ladder.py
-    -> paper/imgs/ladder_characterization.png
+    -> paper/imgs/ladder.png
 """
 import pathlib
 
@@ -21,14 +16,13 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE.parent / "imgs" / "ladder_characterization.png"
+OUT = HERE.parent / "imgs" / "ladder.png"
 
 # group colours
 BLUE = "#1F4FD8"     # electron gun (ladder)
 RED = "#C8281E"      # current collection (ladder)
 AMBER = "#E07B00"    # capstone (ladder)
 PURPLE = "#6D28D9"   # 3D transverse-B branch (ladder/magnetized_3d)
-GREEN = "#1E8A2E"    # parameter-only characterization spokes
 TEAL = "#0F766E"     # settled current-collection calibration (collection_model)
 INK, MUTED = "#1A1C20", "#6A6F78"
 
@@ -36,14 +30,14 @@ INK, MUTED = "#1A1C20", "#6A6F78"
 LADDER = [
     ("negative cathode",       "35 µV error on 100 V",                 BLUE),
     ("electron gun",           "κ = 0.97 / 0.90 / 1.00 as predicted",  BLUE),
-    ("voltage bracket",        "0.006 pp spread, 200–300 V",           BLUE),
+    ("short gap",              "thruster's gun, 30–500 V, no losses",   BLUE),
     ("thermal current",        "within 1 % of theory",                 RED),
     ("spacecraft biased 3 V",  "0.85 of OML ceiling",                  RED),
     ("spacecraft biased 10 V", "0.81 of ceiling, sheath 4.1→6.9 mm",   RED),
     ("spacecraft floating",    "−0.251 V, inside two-model bracket",   RED),
     ("two-node Laplace",       "exact Laplace, 0.0 V violation",       AMBER),
 ]
-ANCHOR = ("full thruster chipsat (RZ capstone)", "200 V  ·  13.65 nN")
+ANCHOR = ("thrust equation, chipsat (RZ capstone)", "200 V  ·  15.7 nN, 0.6 % below ideal")
 
 # 3D transverse-B branch (lives inside ladder/magnetized_3d/)
 LADDER_3D = [
@@ -58,22 +52,9 @@ COLLECTION_MODEL = [
     ("slender_curve",         "param-only: 4.4 / 14 / 40 V → α = 0.70, βA = 8.9 cm²"),
 ]
 
-# Eight parameter-only RZ spokes (characterization/, zero new physics)
-SPOKES = [
-    ("low_power",          "100 V",            "3.42 nN, φ = 5.4 V"),
-    ("high_thrust",        "300 V",            "30.13 nN, φ = 36.3 V"),
-    ("350V_400km",         "350 V",            "40.48 nN, φ = 48.3 V"),
-    ("350V_400km_slender", "350 V, slender",   "43.33 nN, φ = 14.0 V"),
-    ("slender_body",       "slender (L/r=6)",  "14.22 nN, φ = 4.4 V"),
-    ("thin_plasma",        "n₀ / 3",           "12.39 nN, φ = 42.5 V"),
-    ("magnetized_1x",      "B = 30 µT ∥",      "13.64 nN (null)"),
-    ("magnetized_10x",     "B = 300 µT ∥",     "−11 % thrust, φ +33 V"),
-]
-N_LEFT = 4
-
-fig, ax = plt.subplots(figsize=(15.0, 9.4))
+fig, ax = plt.subplots(figsize=(15.0, 6.6))
 ax.set_xlim(-0.8, 19.8)
-ax.set_ylim(-0.4, 12.2)
+ax.set_ylim(-0.4, 8.3)
 ax.axis("off")
 
 # ---------------------------------------------------------------- staircase
@@ -143,26 +124,9 @@ for (name, desc), cy in zip(COLLECTION_MODEL, cm_ys):
     ax.text(b3_x + 0.16, cy + 0.21, desc, ha="left", va="center", fontsize=8.4,
             color=INK, zorder=4)
 
-# ---------------------------------------------------------------- spokes (two columns above anchor)
-hub = (ax_x, ax_y + 0.10 + box_h + 0.05)
-ROW_DY, Y_BASE = 1.05, hub[1] + 0.65
-COL_DX = 2.8
-for k, (name, axis, result) in enumerate(SPOKES):
-    side = -1 if k < N_LEFT else 1
-    row = k if k < N_LEFT else k - N_LEFT
-    dx, dy = side * COL_DX, Y_BASE + row * ROW_DY
-    ax.plot([hub[0], hub[0] + dx], [hub[1], dy], color=GREEN, lw=1.6, zorder=1)
-    ax.plot(hub[0] + dx, dy, "o", ms=4.5, color=GREEN, zorder=2)
-    tx = hub[0] + dx + side * 0.18
-    ha = "right" if side < 0 else "left"
-    ax.text(tx, dy + 0.06, name, ha=ha, va="bottom", fontsize=12, color=GREEN,
-            fontweight="bold", family="monospace")
-    ax.text(tx, dy - 0.08, f"{axis}  ·  {result}", ha=ha, va="top", fontsize=9.8, color=INK)
-
 # ---------------------------------------------------------------- legend / key
-kx, ky = -0.65, 11.95
-for label, colour in [("characterization (8 RZ param-only spokes)", GREEN),
-                      ("collection_model (1 deck + 2 param-only)", TEAL),
+kx, ky = -0.65, 7.9
+for label, colour in [("collection_model (1 deck + 2 param-only)", TEAL),
                       ("ladder — 3D transverse-B (2 stages)", PURPLE),
                       ("ladder — capstone (2 stages)", AMBER),
                       ("ladder — current collection (4 stages)", RED),

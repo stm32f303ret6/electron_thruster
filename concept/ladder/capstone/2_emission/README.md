@@ -6,7 +6,7 @@ It replaces `capstone.floating_body`, which let the body charge up by itself. Th
 
 ## Why the halves can be separated
 
-The squat chipsat was checked both ways. Held at 17 V and at 26.8 V without any beam, its closed can collects 0.2385 ± 0.0004 and 0.3410 ± 0.0005 mA. It would therefore float at **26.3 V** for the 0.336 mA its beam takes away. The settled 3D thruster run, with the beam on, floats at 26.8 V. The beam does not noticeably change what the body collects.
+The squat chipsat was checked both ways. Held at 17 V and at 26.8 V without any beam, its closed can collects 0.2385 ± 0.0004 and 0.3410 ± 0.0005 mA. The settled 3D thruster run, with the beam on and the body free to charge, floats at the same **26.8 V** while its beam takes away 0.341 mA (99.8 % of 0.342 mA). The beam does not noticeably change what the body collects.
 
 ## Operating point
 

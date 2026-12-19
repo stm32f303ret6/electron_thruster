@@ -6,13 +6,13 @@ Phase 1:
   02  Electron Thruster Concept Validation (Ladder overview)
   03  Rung 1 — Negative Cathode (electron_gun/1_negative_cathode)
   04  Rung 2 — Electron Gun / Holed Anode (electron_gun/2_electron_gun)
-  05  Rung 3 — Voltage Bracket (electron_gun/3_voltage_bracket)
+  05  Rung 3 — Short Gap (electron_gun/3_short_gap)
   06  Rung 4 — Thermal Current (current_collection/1_thermal)
   07  Rung 5 — Biased +3 V (current_collection/2_biased_3v)
   08  Rung 6 — Biased +10 V (current_collection/3_biased_10v)
   09  Rung 7 — Floating Sphere (current_collection/4_floating)
   10  Rung 8 — Two-Node Laplace (capstone/1_two_node_laplace)
-  11  Rung 9 — Chipsat Thruster / RZ Capstone (capstone/2_chipsat_thruster)
+  11  Rung 9 — Thrust Equation / RZ Capstone (capstone/2_emission)
 
 Uses each stage's actual README isometric schematic PNG on a clean light-paper
 layout (zero drop shadows, zero synthetic plots). Original files under concept/
@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import base64
 import html
-import importlib.util
 import io
 import json
 import subprocess
@@ -74,106 +73,6 @@ def trim_white_to_data_uri(img_path: Path, pad: int = 36, max_dim: int = 2000) -
         rgb.save(buf, format="PNG", optimize=True)
     b64 = base64.b64encode(buf.getvalue()).decode("ascii")
     return f"data:image/png;base64,{b64}"
-
-
-def render_voltage_bracket_schematic(tmp_dir: Path) -> Path:
-    """Render an isometric CAD schematic for 3_voltage_bracket using its own viz/schematic.py
-    geometry primitives, with accurate 200 V / 300 V / 92.4 V labels (never modifies concept/)."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.patches import Polygon
-
-    vb_dir = LADDER / "electron_gun" / "3_voltage_bracket"
-    sys.path.insert(0, str(vb_dir))
-    spec = importlib.util.spec_from_file_location("vb_schem", vb_dir / "viz" / "schematic.py")
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-
-    cfg = mod.load_config(vb_dir / "config.yaml", scenario="A_200v_anchor_drive")
-    S = mod.S
-    z0, z1 = cfg.z_min * S, cfg.z_max * S
-    rm, re, rh = cfg.r_max * S, cfg.emit_radius * S, cfg.hole_radius * S
-    az_front, az_thick = cfg.anode_z_front * S, cfg.anode_thickness * S
-    az_mid = az_front + az_thick / 2
-    thick = 0.25
-
-    fig, ax = plt.subplots(figsize=(14, 9.5), facecolor="white")
-    ax.set_facecolor("white")
-    ax.set_aspect("equal")
-    ax.axis("off")
-
-    u0, v0 = mod.iso(z0 - 1.5, 0, 0)
-    u1, v1 = mod.iso(z1 + 1.5, 0, 0)
-    ax.plot([u0, u1], [v0, v1], "k-.", lw=0.35, dashes=(8, 3, 2, 3), zorder=0)
-
-    mod.draw_cylinder(ax, z0, z1, rm)
-    mod.draw_plate(ax, z0 + thick / 2, rm, thick)
-
-    eu, ev = mod.ell(z0 + thick + 0.01, re)
-    ax.add_patch(Polygon(list(zip(eu, ev)), closed=True, facecolor="white",
-                         edgecolor="black", lw=1.2, hatch="....", zorder=4))
-
-    mod.draw_annular_plate(ax, az_mid, rm, rh, az_thick)
-    mod.draw_plate(ax, z1 - thick / 2, rm, thick)
-
-    beam_start, beam_end, spread = z0 + thick, z1 - thick, re * 1.2
-    for angle in (mod.SIL_TOP, mod.SIL_BOT):
-        us, vs = mod.sil(beam_start, re, angle)
-        ue, ve = mod.sil(beam_end, spread, angle)
-        ax.plot([us, ue], [vs, ve], "k--", lw=0.7, dashes=(6, 4), zorder=1)
-
-    d = mod.iso_dir()
-    for frac in (0.15, 0.45, 0.78):
-        xa = beam_start + (beam_end - beam_start) * frac
-        ua, va = mod.iso(xa, 0, 0)
-        ax.annotate("", xy=(ua + d[0] * 0.4, va + d[1] * 0.4), xytext=(ua, va),
-                    arrowprops=dict(arrowstyle="->", color="black", lw=0.8), zorder=1)
-
-    uc, vc = mod.iso(z0, 0, -rm)
-    mod.leader(ax, (uc, vc), "CATHODE (swept)\nV = −200 / −300 / −92.4 V",
-               (-1.4, -1.5), fontsize=13, fontweight="bold")
-    ue, ve = mod.iso(z0 + thick, -re * 0.6, re * 0.6)
-    mod.leader(ax, (ue, ve), "Emission spot\n342 / 630 / 601 µA",
-               (-2.4, 1.5), fontsize=11.5)
-    ua, va = mod.iso(az_mid, 0, rm)
-    mod.leader(ax, (ua, va), "ANODE (holed)\nV = 0 V", (-1.0, 1.5),
-               fontsize=13, fontweight="bold")
-    uc, vc = mod.iso(z1, 0, -rm)
-    mod.leader(ax, (uc, vc), "COLLECTOR\nV = 0 V", (1.5, -1.5),
-               fontsize=13, fontweight="bold")
-    ub, vb = mod.iso((z0 + az_front) / 2, 0, re * 0.8)
-    mod.leader(ax, (ub, vb), "e⁻ beam", (0.5, 1.0), fontsize=11, fontstyle="italic")
-
-    ua, va = mod.iso(z1 + 1.0, 0, 0)
-    ax.text(ua + 0.2, va, "axis of\nsymmetry", fontsize=9.5, ha="left",
-            va="center", color="black", alpha=0.5, clip_on=False)
-
-    p1 = np.array(mod.iso(z0, -rm, 0))
-    p2 = np.array(mod.iso(z1, -rm, 0))
-    perp = np.array([mod.S30, -mod.C30])
-    mod.dim_line(ax, p1, p2, f"{(cfg.z_max - cfg.z_min) * S:.1f} mm", perp * 1.2, fontsize=12)
-
-    p1, p2 = np.array(mod.iso(z1, 0, 0)), np.array(mod.iso(z1, 0, rm))
-    mod.dim_line(ax, p1, p2, f"r = {rm:.1f} mm", np.array([1.0, 0.0]), fontsize=10.5)
-
-    p1 = np.array(mod.iso(az_mid + az_thick / 2, 0, 0))
-    p2 = np.array(mod.iso(az_mid + az_thick / 2, 0, rh))
-    mod.dim_line(ax, p1, p2, f"r_hole = {rh:.1f} mm", np.array([0.8, 0.3]), fontsize=10.5)
-
-    p1 = np.array(mod.iso(z0 + thick, 0, 0))
-    p2 = np.array(mod.iso(z0 + thick, 0, re))
-    mod.dim_line(ax, p1, p2, f"r_emit = {re:.1f} mm", np.array([-0.8, 0.0]), fontsize=10.5)
-
-    fig.text(0.5, 0.96, "Voltage Bracket — Same Holed-Anode Gun Across 92.4–300 V",
-             fontsize=17, fontweight="bold", ha="center", va="top", color="black")
-
-    ax.autoscale()
-    out = tmp_dir / "schematic_voltage_bracket.png"
-    fig.savefig(str(out), dpi=260, bbox_inches="tight", facecolor="white", pad_inches=0.35)
-    plt.close(fig)
-    return out
 
 
 def render_slender_curve_plot(tmp_dir: Path) -> Path:
@@ -236,7 +135,7 @@ def render_slender_curve_plot(tmp_dir: Path) -> Path:
 RUNG_SHORT = [
     ("1. negative cathode", BLUE),
     ("2. electron gun", BLUE),
-    ("3. voltage bracket", BLUE),
+    ("3. short gap", BLUE),
     ("4. thermal current", RED),
     ("5. biased +3 V", RED),
     ("6. biased +10 V", RED),
@@ -290,7 +189,7 @@ def overview_staircase_svg() -> str:
     parts.append(
         f'<text x="{bx + bw/2}" y="{by + 71}" text-anchor="middle" '
         f'font-family="DejaVu Sans Mono, monospace" font-size="16" '
-        f'fill="{INK}">200 V  ·  13.65 nN  ·  φ = +17.0 V</text>'
+        f'fill="{INK}">200 V  ·  15.7 nN  ·  φ = +11.5 V</text>'
     )
 
     parts.append("</svg>")
@@ -371,7 +270,7 @@ def growing_staircase_svg(active_idx: int) -> str:
         parts.append(
             f'<text x="{bx + bw/2}" y="{by + 68}" text-anchor="middle" '
             f'font-family="DejaVu Sans Mono, monospace" font-size="15" '
-            f'fill="{INK}">200 V  ·  13.65 nN  ·  φ = +17.0 V</text>'
+            f'fill="{INK}">200 V  ·  15.7 nN  ·  φ = +11.5 V</text>'
         )
 
     parts.append("</svg>")
@@ -478,7 +377,7 @@ def growing_collection_svg(active_idx: int) -> str:
     )
     parts.append(
         f'<text x="74" y="79" font-family="DejaVu Sans, Arial, sans-serif" '
-        f'font-size="16" fill="#4B5563">9-step PIC Ladder → RZ Capstone (200 V, 13.65 nN)</text>'
+        f'font-size="16" fill="#4B5563">9-step PIC Ladder → RZ Capstone (200 V, 15.7 nN)</text>'
     )
 
     cx = w / 2
@@ -596,26 +495,27 @@ RUNG_SLIDES = [
         ],
     },
     {
-        "slug": "05_rung3_voltage_bracket",
+        "slug": "05_rung3_short_gap",
         "num": 3,
         "group": "ELECTRON GUN",
         "color": BLUE,
-        "title": "3. Voltage Bracket",
-        "stage_id": "emitter.voltage_bracket",
-        "path": "concept/ladder/electron_gun/3_voltage_bracket",
-        "what": "Core idea: gun transmission is voltage-independent.",
+        "title": "3. Short Gap",
+        "stage_id": "emitter.short_gap",
+        "path": "concept/ladder/electron_gun/3_short_gap",
+        "what": "Core idea: the thruster's own gun carries its current from 30 to 500 V.",
         "validates": [
-            "Same holed-anode gun (r_hole = 1.4 mm), voltage swept 92.4–300 V",
-            "Test A (200 V, 342 µA) vs Test B (300 V, 630 µA): 0.006 pp spread",
-            "Test C (92.4 V, 601 µA, 133.5 % planar I_CL): 99.988 % collected",
-            "Energy conservation ≤ 0.04 eV across all three drives",
+            "Cathode-to-lid gap 1.5 mm, hole radius 2.0 mm, emitting spot 0.5 mm",
+            "Current up to 9.69e-4 mA/V^1.5, the limit used by the flight model",
+            "Every electron passes the hole: nothing on the lid, nothing returns",
+            "25 % more current at 30 V still passes",
         ],
-        "result": "200–300 V spread 0.006 pp  ·  ΔE ≤ 0.04 eV  ·  PASS",
-        "img_mode": "voltage_bracket",
+        "result": "30–500 V  ·  no losses  ·  PASS",
+        "img_mode": "schematic_table",
+        "img": LADDER / "electron_gun/3_short_gap/viz/schematic_3_short_gap.png",
         "table": [
-            ("A — anchor drive", "200 V", "342 µA", "99.999 %"),
-            ("B — ceiling drive", "300 V", "630 µA", "100.005 %"),
-            ("C — over-perveance", "92.4 V", "601 µA", "99.988 %"),
+            ("A — lowest voltage", "30 V", "0.159 mA", "100.01 %"),
+            ("B — highest voltage", "500 V", "10.84 mA", "100.00 %"),
+            ("C — 25 % more current", "30 V", "0.199 mA", "100.00 %"),
         ],
     },
     {
@@ -704,10 +604,10 @@ RUNG_SLIDES = [
         "path": "concept/ladder/capstone/1_two_node_laplace",
         "what": "Core idea: two potentials on one conductor (vacuum Laplace).",
         "validates": [
-            "Chipsat can (Ø10 × 5.5 mm) in vacuum: body +16 V, cathode −184 V",
+            "Chipsat can (Ø10 × 30.5 mm) in vacuum: body +11.5 V, cathode −188.5 V",
             "Maximum principle violation: 0.0 V",
-            "Surface error: 0.0 V (cathode), 0.22 V (cut-cell body)",
-            "Matches independent sparse-direct solver (1.86 V max vs 4 V gate)",
+            "Potential inside the metal: 0.0 V error on both parts",
+            "Matches independent sparse-direct solver (1.96 V max vs 4 V gate)",
         ],
         "result": "Max-principle violation 0.0 V  ·  independent solve PASS",
         "img_mode": "single",
@@ -718,19 +618,19 @@ RUNG_SLIDES = [
         "num": 9,
         "group": "RZ CAPSTONE",
         "color": AMBER,
-        "title": "9. Chipsat Thruster (RZ Capstone)",
-        "stage_id": "capstone.floating_body",
-        "path": "concept/ladder/capstone/2_chipsat_thruster",
-        "what": "Core idea: full device (emitter + floating body + return collection).",
+        "title": "9. Thrust Equation (RZ Capstone)",
+        "stage_id": "capstone.emission",
+        "path": "concept/ladder/capstone/2_emission",
+        "what": "Core idea: the whole thruster against F = C·I·√(V − φ).",
         "validates": [
-            "Floating Ø10 × 5.5 mm can, 200 V internal supply, 0.342 mA beam in plasma",
-            "Beam escape: 98.44 %; exhaust energy 147.5 eV",
-            "Body floats to φ = +17.0 V; steady current balance 3.2 %",
-            "Thrust: F_beam = 13.65 nN (baseline anchor for scaling sweeps)",
+            "Ø10 × 30.5 mm chipsat in plasma, 200 V supply, 0.342 mA beam",
+            "Body held at +11.5 V, where it collects the beam current",
+            "Thrust 15.73 nN against 15.83 nN from the equation (ratio 0.994)",
+            "Beam escape 99.996 %; nothing returns to the craft",
         ],
-        "result": "F = 13.65 nN  ·  φ = +17.0 V  ·  98.4 % escape  ·  PASS",
+        "result": "F = 15.7 nN  ·  0.6 % below the equation  ·  PASS",
         "img_mode": "single",
-        "img": LADDER / "capstone/2_chipsat_thruster/viz/schematic_2_chipsat_thruster.png",
+        "img": LADDER / "capstone/2_emission/viz/schematic_2_emission.png",
     },
 ]
 
@@ -1242,7 +1142,7 @@ def build_html(tmp_dir: Path) -> str:
             <div class="ov-group-desc">
               – Negative cathode acceleration<br/>
               – Aperture control of transmission<br/>
-              – Voltage independence (92–300 V)
+              – The thruster's 1.5 mm gun (30–500 V)
             </div>
           </div>
           <div class="ov-group" style="--c:{RED};">
@@ -1259,7 +1159,7 @@ def build_html(tmp_dir: Path) -> str:
             <div class="ov-group-title">RZ Capstone</div>
             <div class="ov-group-desc">
               – Two potentials on one conductor (Laplace)<br/>
-              – Full floating thruster (200 V → 13.65 nN)
+              – Whole thruster vs thrust equation (200 V → 15.7 nN)
             </div>
           </div>
         </div>
@@ -1268,7 +1168,6 @@ def build_html(tmp_dir: Path) -> str:
     """)
 
     # ---- Slides 3–11: Individual Ladder Rungs ----
-    vb_png = render_voltage_bracket_schematic(tmp_dir)
     curve_png = render_slender_curve_plot(tmp_dir)
 
     for idx, r in enumerate(RUNG_SLIDES):
@@ -1305,8 +1204,8 @@ def build_html(tmp_dir: Path) -> str:
                 f'</div></div>'
             )
 
-        elif r["img_mode"] == "voltage_bracket":
-            uri = trim_white_to_data_uri(vb_png, pad=24, max_dim=1600)
+        elif r["img_mode"] == "schematic_table":
+            uri = trim_white_to_data_uri(r["img"], pad=24, max_dim=1600)
             rows_html = "".join(
                 f'<tr><td>{html.escape(a)}</td><td class="mono">{html.escape(b)}</td>'
                 f'<td class="mono">{html.escape(c)}</td><td class="mono" style="color:{BLUE};">{html.escape(d)}</td></tr>'
@@ -1314,9 +1213,9 @@ def build_html(tmp_dir: Path) -> str:
             )
             visual_html = (
                 f'<div class="vb-row">'
-                f'<img src="{uri}" alt="Voltage bracket schematic"/>'
+                f'<img src="{uri}" alt="{html.escape(r["title"])}"/>'
                 f'<div class="table-wrap" style="flex:1;">'
-                f'<div class="table-title">VOLTAGE BRACKET COHORT</div>'
+                f'<div class="table-title">THE THREE RUNS</div>'
                 f'<table class="mini-table">'
                 f'<thead><tr><th>SCENARIO</th><th>V</th><th>I</th><th>FRACTION</th></tr></thead>'
                 f'<tbody>{rows_html}</tbody></table>'
