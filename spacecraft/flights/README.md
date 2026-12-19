@@ -47,14 +47,16 @@
 
 **Committed evidence for these bodies, outside this folder:**
 
-- `orbit_sims/validation_cases/can_10x30_winged/`: 16 TudatPy cases (station
-  keeping + free fall, 400–550 km, 2024/2019)
-- `orbit_sims/validation_cases/can_10x90_winged/`: 4 TudatPy cases (the same
-  two modes and epochs, 450 km only)
+- `orbit_sims/validation_cases/held/`: the held orbits, one per altitude and
+  year (400–550 km in 2019 and 2024; 400–500 km in the other years of 1986–2025,
+  written by `solar_cycle_runs.py`). Every can uses them: `orbit_sims/held.py`
+  scales the drag by drag area
+- `orbit_sims/validation_cases/can_10x30_winged/`, `can_10x90_winged/`,
+  `can_20x120_winged/`: their free falls from 2019 and 2024
 - `concept/collection_model/can_10x90_curve/`: settled closed-cylinder
   collection curve (4.4/14/40 V) for the `can_10x90_winged` body
 - `concept/collection_model/can_15x90_curve/`, `can_20x120_curve/`: the same
-  for two larger bodies that no longer have orbit cases
+  for two larger bodies
 - `spacecraft/wings_3d/`: the Ø10 × 90 and Ø20 × 120 mm cans with their wings, 3D, 14 to 80 V
 - `orbit_sims/spacecraft.py`: the edge-on wing drag model (`S_ref`)
 - The PocketQube is a separate design: `future_work/pocketqube_pic_stages/`

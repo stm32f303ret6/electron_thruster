@@ -15,7 +15,7 @@ Parameter-only bias sweep executing [`../fixed_bias_can/`](../fixed_bias_can/REA
 | $I_{\mathrm{th}} = A_{\mathrm{geom}} j_{\mathrm{th}}$ | $16.41\ \mu\mathrm{A}$ | **$16.29\ \mu\mathrm{A}$** ($0.993\times$) | nearly constant thermal flux |
 | `ee_coulomb_log` | `8090` | **`13183`** | holds $\nu_{ee} = 1.00\times 10^6\ \mathrm{s}^{-1}$ |
 
-Rows: `orbit_sims/validation_cases/slender_can/450km_station_keeping_2024/results/station_keeping.csv` (near-equatorial $0.5^\circ$, IRI-2020 5-min rows over 2024; separate medians of $n_e, T_e, T_i$, matched within `< 0.5 %` by actual orbit rows). Because $j_{\mathrm{th}} \propto n_0\sqrt{T_e}$ is `99.3 %` identical to the capstone row, this curve isolates the $T_e$ scaling ($\chi = e\varphi/kT_e$) and mild $r/\lambda_D$ thickening (`2.54 → 2.12`) on the exact same deck as `slender_curve`.
+Rows: `orbit_sims/validation_cases/held/450km_station_keeping_2024/results/station_keeping.csv` (near-equatorial $0.5^\circ$, IRI-2020 5-min rows over 2024; separate medians of $n_e, T_e, T_i$, matched within `< 0.5 %` by actual orbit rows). Because $j_{\mathrm{th}} \propto n_0\sqrt{T_e}$ is `99.3 %` identical to the capstone row, this curve isolates the $T_e$ scaling ($\chi = e\varphi/kT_e$) and mild $r/\lambda_D$ thickening (`2.54 → 2.12`) on the exact same deck as `slender_curve`.
 
 ## Pre-registered predictions (2026-12-01, before any run)
 

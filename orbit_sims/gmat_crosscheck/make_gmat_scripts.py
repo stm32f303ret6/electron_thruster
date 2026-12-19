@@ -2,7 +2,7 @@
 r"""make_gmat_scripts.py — write one GMAT script per Tudat validation case.
 
     conda activate tudat-sk
-    python3 make_gmat_scripts.py slender_can/450km_station_keeping_2024 [--days 1]
+    python3 make_gmat_scripts.py held/450km_station_keeping_2024 [--days 1]
     python3 make_gmat_scripts.py --all
 
 THE QUESTION: does an independent propagator (NASA GMAT) with its own

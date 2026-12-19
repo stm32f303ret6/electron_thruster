@@ -71,7 +71,7 @@ m_g = cfg_value("400km_free_fall_2024", "mass_kg") * 1e3
 max_yr = max(FF[a][2] / 365.25 for a in ALTS)
 x_max = max(1.25, np.ceil((max_yr + 0.55) * 2) / 2)
 for alt, c in RAMP.items():
-    sk_id = f"slender_can/{alt}km_station_keeping_2024"
+    sk_id = f"held/{alt}km_station_keeping_2024"
     yr, h, days = FF[alt]
     ax.plot(yr, h, color=c, lw=1.6, label=f"{alt} km")
     ax.plot(yr[-1], h[-1], "o", color=c, ms=4.5, mec="white", mew=0.8)
@@ -99,10 +99,10 @@ ax.legend(title="start, thruster off", fontsize=6.5, title_fontsize=6.5, frameon
 
 # (b) power to hold, solar max vs min -----------------------------------------
 for ep, c, name in (("2024", MAX_C, "2024 (solar max)"), ("2019", MIN_C, "2019 (solar min)")):
-    P = np.array([S[f"slender_can/{a}km_station_keeping_{ep}"]["P_mean_mW"] for a in ALTS])
+    P = np.array([S[f"held/{a}km_station_keeping_{ep}"]["P_mean_mW"] for a in ALTS])
     bx.plot(ALTS, P, "-o", color=c, lw=1.6, ms=4.5, mec="white", mew=0.8, label=name)
     for a, p in zip(ALTS, P):
-        if S[f"slender_can/{a}km_station_keeping_{ep}"]["orbits_short"] > 0:
+        if S[f"held/{a}km_station_keeping_{ep}"]["orbits_short"] > 0:
             bx.plot(a, p, "o", ms=7.5, mfc="none", mec=INK, mew=0.8)
             bx.text(a + 4, p * 1.45, "falls behind at 500 V", fontsize=6.5, color=INK, ha="left")
 

@@ -168,7 +168,7 @@ These mission figures come from [`model/simple_model.py`](../model/README.md). T
 
 Mission body and orbit:
 
-- test body: a Ø10 mm × 30 mm approximation of the 30.5 mm slender PIC body (`orbit_sims/validation_cases/slender_can/`); 10 g, Cd = 2.2, flown **axial only**: drag always faces the end cap ($\pi r^2$), with free-molecular grazing shear on the parallel side wall (+37 %)
+- test body: a Ø10 mm × 30 mm approximation of the 30.5 mm slender PIC body (`slender_can` in `orbit_sims/`); 10 g, Cd = 2.2, flown **axial only**: drag always faces the end cap ($\pi r^2$), with free-molecular grazing shear on the parallel side wall (+37 %)
 - return-current law: $I = \beta A\, j_{th}(1+\chi)^{\alpha}$ with $\alpha$ depending on $r/\lambda_D$ ($\alpha = 0.7375\,(\max(r/\lambda_D, 1.60)/2)^{-0.2195}$, $\beta A = 9.237\ \text{cm}^2$), fitted on the settled 23 µs closed-cylinder curves at the 450 km day and night plasma ([`slender_450km_day_curve`](collection_model/slender_450km_day_curve/README.md), [`slender_450km_night_curve`](collection_model/slender_450km_night_curve/README.md)) and tested on the held-out [`slender_curve`](collection_model/slender_curve/README.md) (within 2.8 %)
 - thrust and gun: $F = C\, I \sqrt{V-\varphi}$ with $C = \sqrt{2m_e/e}$; supply 30–500 V; current up to $9.692\cdot10^{-4}\,V^{1.5}$ mA, the limit of the 1.5 mm gun, simulated in vacuum at 30 and 500 V
 - orbit: circular near-equatorial (0.5°) at **400, 450, 500, 550 km** — the most favorable orbit for an electron thruster (densest equatorial ionosphere → ~3× lower floating potential than polar SSO, and weakest geomagnetic field ~30 µT matching the 3D transverse-B PIC validation)
@@ -228,7 +228,7 @@ Details: `paper/SCALING_LAWS.md` §8c.
 
 Two simulation trees, one direction of flow:
 
-- `orbit_sims/` computes what the mission demands (drag, plasma conditions), grouped by geometry under `orbit_sims/validation_cases/<geometry>/`.
+- `orbit_sims/` computes what the mission demands (drag, plasma conditions), with one held orbit per altitude and year in `orbit_sims/validation_cases/held/` and free falls in `orbit_sims/validation_cases/<craft>/`.
 - `concept/` answers whether the device delivers it (full PIC, WarpX): `ladder/` validates every distinct physics mechanism against theory (RZ capstone + 3D transverse-B branch); `collection_model/` calibrates the settled closed-cylinder return-current law (mass-independence proof + 3-point bias sweeps on Ø10, Ø15 and Ø20 mm cylinders).
 
 ![The simulation ladder](../paper/imgs/ladder.png)
@@ -305,7 +305,7 @@ Measured on the earlier 200 V thruster (tag `old-gun-4.7mm`): doubling the parti
 - TudatPy propagation with NRLMSISE-00 drag (real F10.7/Ap) and IRI-2020 plasma along the orbit.
 - Station keeping: drag is cancelled exactly, so the per-row drag force is the thrust demand.
 - Free fall: the same orbit with the thruster off, until re-entry (120 km) or 5 years.
-- Geometry-grouped cases under `orbit_sims/validation_cases/slender_can/`: the bare 10 g slender can (no deployed solar wings) flown **axial only** (end-cap ram + parallel-wall grazing shear) across **4 altitudes (`400, 450, 500, 550 km`) × 2 modes (`station_keeping`, `free_fall`) × 2 solar epochs (`2024` max, `2019` min) = 16 cases** in near-equatorial (0.5°) orbit.
+- Cases under `orbit_sims/validation_cases/` (`held/` with the thruster on, `slender_can/` in free fall): the bare 10 g slender can (no deployed solar wings) flown **axial only** (end-cap ram + parallel-wall grazing shear) across **4 altitudes (`400, 450, 500, 550 km`) × 2 modes (`station_keeping`, `free_fall`) × 2 solar epochs (`2024` max, `2019` min) = 16 cases** in near-equatorial (0.5°) orbit.
 - Deliverables: `station_keeping.csv` per case, every row carrying drag and `(n_e, Te, Ti)`; `free_fall.csv` per free-fall case.
 
 This is a research repository with a working physics model, not a product.

@@ -7,7 +7,8 @@ Station keeping: drag demand row by row on the shared 300 s grid
 (GMAT drag = 0.5 rho v_rel^2 Cd S_ref with GMAT's own density and speed).
 Free fall: altitude history and the time to reach 300 / 200 / 150 km.
 
-Writes results/<geometry>/COMPARISON.md and prints it.
+Reads the held orbits (results/held/) and the free falls of one geometry;
+writes results/<geometry>/COMPARISON.md and prints it.
 """
 
 import csv
@@ -100,8 +101,9 @@ def main(argv):
     geom = argv[1] if len(argv) > 1 else "slender_can"
     base = HERE / "results" / geom
     sk, ff = [], []
-    for d in sorted(p for p in base.iterdir() if (p / "gmat.csv").is_file()):
-        case = f"{geom}/{d.name}"
+    for d in sorted(p for g in ("held", geom) for p in (HERE / "results" / g).iterdir()
+                    if (p / "gmat.csv").is_file()):
+        case = f"{d.parent.name}/{d.name}"
         (ff if "free_fall" in d.name else sk).append(
             free_fall(case, d) if "free_fall" in d.name else station_keeping(case, d))
 

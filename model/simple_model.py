@@ -446,7 +446,7 @@ def summary_markdown(col: Collection, sums: list[dict]) -> str:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="slender-body mission model")
-    ap.add_argument("--all", action="store_true", help="sweep every bare slender_can station-keeping case")
+    ap.add_argument("--all", action="store_true", help="sweep the 2019 and 2024 held orbits (bare slender_can)")
     ap.add_argument("--mission", type=Path, help="one station_keeping.csv")
     ap.add_argument("--vcap", type=float, default=V_TESTED, help="supply cap of the schedule [V]")
     ap.add_argument("--write-rows", action="store_true")
@@ -458,8 +458,9 @@ def main(argv=None) -> None:
     if args.mission:
         paths = [args.mission]
     elif args.all:
-        paths = sorted((REPO / "orbit_sims" / "validation_cases" / "slender_can")
-                       .glob("*_station_keeping_*/results/station_keeping.csv"))
+        held = REPO / "orbit_sims" / "validation_cases" / "held"
+        paths = sorted(p for year in (2019, 2024)
+                       for p in held.glob(f"*_station_keeping_{year}/results/station_keeping.csv"))
     else:
         return
     sums = []

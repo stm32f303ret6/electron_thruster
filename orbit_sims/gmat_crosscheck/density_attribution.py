@@ -2,7 +2,7 @@
 r"""density_attribution.py — why GMAT and Tudat NRLMSISE-00 densities differ.
 
     conda activate tudat-sk
-    python3 density_attribution.py slender_can/450km_station_keeping_2024 [--stride 12]
+    python3 density_attribution.py held/450km_station_keeping_2024 [--stride 12]
 
 Evaluates Tudat's NRLMSISE-00 at the exact (time, geodetic lat, lon, altitude)
 points GMAT reported, under each input option, and compares with GMAT's own

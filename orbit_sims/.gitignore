@@ -1,5 +1,7 @@
 __pycache__/
 
-# The year-long CSV is ~10 MB of regenerable output; the run that produced it is
-# reproducible from results/config_used.yaml, which stays tracked on purpose.
-validation_cases/*/*/results/*.csv
+# Results (~10 MB per held year) are regenerable and ignored by the root .gitignore.
+# Held years other than 2019 and 2024 are written by spacecraft/flights/scripts/solar_cycle_runs.py.
+validation_cases/held/*
+!validation_cases/held/*_2019/
+!validation_cases/held/*_2024/

@@ -58,7 +58,7 @@ Install the two environments with [`docs/SETUP.md`](docs/SETUP.md), then:
 ```bash
 # orbit demand
 conda activate tudat-sk
-cd orbit_sims && python3 run_station_keeping.py slender_can/500km_station_keeping_2024
+cd orbit_sims && python3 run_station_keeping.py held/500km_station_keeping_2024
 
 # PIC evidence
 conda activate warpx-cpu-mpich-dev

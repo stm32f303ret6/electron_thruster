@@ -20,9 +20,7 @@ def main(argv):
     geom = argv[2] if len(argv) > 2 else "slender_can"
     print("| case | drag mean old → new (nN) | Δ | drag p99 old → new | drag max old → new |")
     print("|---|---|---|---|---|")
-    for d in sorted((C.CASES / geom).iterdir()):
-        if "station_keeping" not in d.name:
-            continue
+    for d in sorted(p for y in (2019, 2024) for p in (C.CASES / "held").glob(f"*_{y}")):
         o = C.read_tudat(old_root / geom / d.name / "station_keeping.csv")["drag"] * 1e9
         n = C.read_tudat(d / "results" / "station_keeping.csv")["drag"] * 1e9
         print(f"| {d.name} | {o.mean():.3f} → {n.mean():.3f} | {100 * (n.mean() / o.mean() - 1):+.1f} % | "

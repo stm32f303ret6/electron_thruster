@@ -404,7 +404,7 @@ TudatPy 1.0.0, iricore 1.9.0. Station keeping: a custom acceleration equal to th
 - RKF7(8) fixed step 60 s (120 s free fall), monthly arcs, 300 s output (hourly for free fall), 1 year for station keeping.
 - Drag area: $S_{ref} = \pi r^2 + (C_{d,side}/C_d)\,2\pi r h$ with $C_{d,side} = \sigma_t (v_{mp}/v_{orb})/\sqrt\pi \approx 0.068$ (σ_t = 0.9, 1000 K, 16 amu). For the slender can $S_{ref}$ = 1.08 cm² at 500 km, ballistic coefficient 42 kg/m². Broadside and tumbling poses are excluded by schema.
 - 16 cases: 4 altitudes × {station keeping, free fall} × {2024, 2019}. Outputs: `station_keeping.csv` (timestamp, altitude, lat, lon, n_e, Tₑ, Tᵢ, drag_N) and `free_fall.csv`; 105 121 rows per station-keeping year.
-- Also present (future work): 16 cases for `can_10x30_winged` and 4 at 450 km for `can_10x90_winged`.
+- A held orbit does not depend on the craft, so each altitude and year is stored once in `validation_cases/held/` and `orbit_sims/held.py` scales its drag to any can by drag area. Free fall does depend on the craft: one folder per can (`slender_can`, `can_10x30_winged`, `can_10x90_winged`, `can_20x120_winged`).
 
 ### 10.2 Results (10 g slender can, near-equatorial)
 
@@ -584,7 +584,7 @@ These are this file's suggestions for where a reviewer should push. They are not
 | `concept/stages.py`, `run_ladder.py`, `ladder_contract.py`, `cross_stage.py` | registry, orchestration, immutable-run plumbing, cross-stage checks |
 | `concept/ladder/` | 11 self-contained validation stages; `LADDER_SUMMARY.md` |
 | `concept/collection_model/` | settled closed-cylinder collection deck + 7 parameter-only studies (ion-mass equivalence and six bias curves) |
-| `orbit_sims/` | TudatPy station keeping and free fall, shared by `concept/` and `spacecraft/`; cases in `validation_cases/<geometry>/<case>/`; `gmat_crosscheck/` |
+| `orbit_sims/` | TudatPy station keeping and free fall, shared by `concept/` and `spacecraft/`; held orbits (one per altitude and year, for every can) in `validation_cases/held/`, free falls in `validation_cases/<craft>/`; `gmat_crosscheck/` |
 | `model/simple_model.py` | the mission model (plasma-aware collection, 1.5 mm gun, 500 V schedule); results in `model/results/` |
 | `spacecraft/` | the winged cans: geometry, 3D collection, ISS probe check, ion drag, 1986–2025 flights |
 | `docs/plans/` | optimization levers, 3D far-field design note, 1U and T-ChipSat plans |
@@ -603,7 +603,7 @@ python run_ladder.py --group collection             # settled collection calibra
 PYTHONPATH="" PYTHONNOUSERSITE=1 python -m pytest tests/ -q
 
 # Orbits (tudat-sk env)
-cd orbit_sims && python3 run_station_keeping.py slender_can/450km_station_keeping_2024
+cd orbit_sims && python3 run_station_keeping.py held/450km_station_keeping_2024
 
 # Mission model (numpy only)
 python model/simple_model.py [--all] [--vcap 400]   # --all -> model/results/SUMMARY.md

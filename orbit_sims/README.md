@@ -2,7 +2,16 @@
 
 A small spacecraft is propagated with TudatPy while an idealised thruster fires continuously to cancel drag exactly. Altitude is therefore held, and the per-row drag force is the thrust a real station-keeping system must supply. Every exported pose is enriched with IRI-2020 electron density and electron/ion temperature, turning each orbit into the `(drag_N, n_e, Te, Ti)` timeseries consumed by `model/`.
 
-Cases are grouped by geometry under `validation_cases/<geometry>/<case>/`. Every cylinder is flown **axial (end-on)**: drag always faces the end cap ($\pi r^2$, $C_d = 2.2$), while the parallel side wall ($2\pi r h$) pays free-molecular grazing shear friction ($C_{d,\mathrm{side}} \approx 0.068$). Broadside (`lateral`) and `tumbling` modes are excluded by schema.
+All orbit runs of the project are here, for every can:
+
+| folder in `validation_cases/` | thruster | what it holds |
+|---|---|---|
+| `held/` | cancels drag | one orbit per altitude and year, shared by every can |
+| `slender_can/`, `can_10x30_winged/`, `can_10x90_winged/`, `can_20x120_winged/` | off | the free falls of each can |
+
+**Why held orbits are shared.** With drag cancelled, the orbit does not depend on the can. Separate runs of these four cans at the same altitude and year stay within 82 m of each other, see the same plasma (typically within 0.3 %), and their drags keep a constant ratio (within 0.2 %): the ratio of their drag areas. `held.py` returns that ratio for any can. Free fall depends on mass and drag area, so it is run per can.
+
+Every cylinder is flown **axial (end-on)**: drag always faces the end cap ($\pi r^2$, $C_d = 2.2$), while the parallel side wall ($2\pi r h$) pays free-molecular grazing shear friction ($C_{d,\mathrm{side}} \approx 0.068$). Broadside (`lateral`) and `tumbling` modes are excluded by schema.
 
 ## Environment
 
@@ -26,15 +35,15 @@ The runner refuses to start if the IRI index does not cover the full mission spa
 conda activate tudat-sk
 cd orbit_sims
 python3 run_station_keeping.py --list
-python3 run_station_keeping.py --list --geometry slender_can
-python3 run_station_keeping.py slender_can/450km_station_keeping_2024
-python3 run_station_keeping.py slender_can/450km_station_keeping_2024 --days 1   # 1-day smoke test
+python3 run_station_keeping.py --list --geometry held
+python3 run_station_keeping.py held/450km_station_keeping_2024
+python3 run_station_keeping.py held/450km_station_keeping_2024 --days 1   # 1-day smoke test
 ```
 
-Output lands in `validation_cases/<geometry>/<case>/results/`:
+Output lands in `validation_cases/<folder>/<case>/results/` (gitignored):
 
-- `station_keeping.csv` (or `free_fall.csv` when `mission.thruster: off`), gitignored
-- `config_used.yaml`, the fully merged config that produced the run (tracked)
+- `station_keeping.csv` (or `free_fall.csv` when `mission.thruster: off`)
+- `config_used.yaml`, the fully merged config that produced the run
 
 Unit tests:
 
@@ -42,7 +51,7 @@ Unit tests:
 PYTHONPATH="" PYTHONNOUSERSITE=1 python -m pytest tests/ -q
 ```
 
-## Validation cases (`validation_cases/slender_can/`)
+## The chipsat cases (`slender_can`)
 
 **Why 16 cases (`4 × 2 × 2 = 16`):**
 
@@ -56,7 +65,7 @@ All 16 simulate the bare slender cylinder ($r = 5\text{ mm}$, $h = 30\text{ mm}$
 |---|---|---|---|---:|
 | `slender_can` | 400, 450, 500, 550 km | `station_keeping`, `free_fall` | `2024` (solar max), `2019` (solar min) | **16** |
 
-Naming: `validation_cases/slender_can/<alt>km_<mode>_<year>/`. Note: deployed solar wings are intentionally excluded from this bare-body benchmark; adding wings would add both wing mass and wing drag area (free-molecular grazing shear if edge-on, ram area if face-on).
+Naming: `held/<alt>km_station_keeping_<year>/` and `slender_can/<alt>km_free_fall_<year>/`. The held runs of the other years of 1986–2025 (400, 450 and 500 km) come from `spacecraft/flights/scripts/solar_cycle_runs.py` and are not committed. Note: deployed solar wings are intentionally excluded from this bare-body benchmark; adding wings would add both wing mass and wing drag area (free-molecular grazing shear if edge-on, ram area if face-on).
 
 ## Physics summary
 
@@ -83,7 +92,7 @@ Naming: `validation_cases/slender_can/<alt>km_<mode>_<year>/`. Note: deployed so
 
 ## Config schema
 
-Overrides in `validation_cases/<geometry>/<case>/inputs/config.yaml` merge strictly over `config.py:DEFAULTS` (unknown keys such as `rotation` abort immediately):
+Overrides in `validation_cases/<folder>/<case>/inputs/config.yaml` merge strictly over `config.py:DEFAULTS` (unknown keys such as `rotation` abort immediately):
 
 | key | default | meaning |
 |---|---|---|

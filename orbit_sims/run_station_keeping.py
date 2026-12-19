@@ -3,8 +3,8 @@ r"""run_station_keeping.py — propagate one case's orbit and measure its drag d
 
     python3 run_station_keeping.py --list
     python3 run_station_keeping.py --list --geometry slender_can
-    python3 run_station_keeping.py slender_can/450km_station_keeping_2024
-    python3 run_station_keeping.py slender_can/450km_station_keeping_2024 --days 1
+    python3 run_station_keeping.py held/450km_station_keeping_2024
+    python3 run_station_keeping.py held/450km_station_keeping_2024 --days 1
 
 Environment: conda activate tudat-sk
 
@@ -18,13 +18,14 @@ enriched with IRI-2020 electron density and electron/ion temperature, which is
 what lets the PIC side be run at the ionosphere the vehicle actually flies
 through.
 
-Cases are grouped by geometry under:
+A held orbit is the same for every craft (held.py), so each one is stored once, in
+the group `held`; free falls are grouped by craft:
 
-    validation_cases/<geometry>/<case>/inputs/config.yaml
+    validation_cases/{held,<craft>}/<case>/inputs/config.yaml
 
 Output lands in:
 
-    validation_cases/<geometry>/<case>/results/{station_keeping.csv, config_used.yaml}
+    validation_cases/{held,<craft>}/<case>/results/{station_keeping.csv, config_used.yaml}
 
 With `mission.thruster: off` the same runner flies the case WITHOUT the
 thruster: the orbit decays until the decay floor (re-entry) or the end of the
@@ -54,7 +55,7 @@ CASES_DIR = ORBIT_ROOT / "validation_cases"
 
 
 def available_cases(geometry=None):
-    """Return sorted `<geometry>/<case>` identifiers under validation_cases/."""
+    """Return sorted `<group>/<case>` identifiers under validation_cases/."""
     if not CASES_DIR.is_dir():
         return []
     out = []
@@ -82,11 +83,11 @@ def parse_args(argv=None):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("case", nargs="?",
-                    help="case as <geometry>/<case>, e.g. slender_can/450km_station_keeping_2024")
+                    help="case as <group>/<case>, e.g. held/450km_station_keeping_2024")
     ap.add_argument("--days", type=float, default=None,
                     help="override mission.duration_days (for a quick smoke test)")
     ap.add_argument("--geometry", default=None,
-                    help="filter --list to one geometry folder (e.g. slender_can)")
+                    help="filter --list to one folder (held, slender_can, ...)")
     ap.add_argument("--list", action="store_true", help="list available cases and exit")
     return ap.parse_args(argv)
 

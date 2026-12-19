@@ -207,7 +207,7 @@ regime; the first is why it deserves to.
 
 ## 7. Mission coupling: the throttle strategy
 
-From the committed orbit sweeps (`orbit_sims/validation_cases/slender_can/`:
+From the committed orbit sweeps (now `orbit_sims/validation_cases/held/` and `slender_can/`:
 the slender Ø10 × 30 mm can, 10 g, flown axial in near-equatorial 0.5° orbit;
 real F10.7/Ap):
 

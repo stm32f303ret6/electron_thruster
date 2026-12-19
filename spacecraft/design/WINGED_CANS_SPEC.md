@@ -1,6 +1,6 @@
 # Winged Cylindrical Small-Satellite Sizing Spec (`—o—` Mid-Wing Family)
 
-Geometry, mass, and power specification for the two edge-on mid-wing (`—o—`) cylindrical spacecraft evaluated across `concept/collection_model/` and `orbit_sims/validation_cases/`. `can_15x90_winged` and `can_20x120_winged` were removed on 2026-12-06 (their spec is in git history up to commit `b864664`); `can_10x90_winged` was added the same day.
+Geometry, mass, and power specification for the two edge-on mid-wing (`—o—`) cylindrical spacecraft evaluated across `concept/collection_model/` and `orbit_sims/validation_cases/`. `can_15x90_winged` and `can_20x120_winged` were removed on 2026-12-06 (their spec is in git history up to commit `b864664`); `can_10x90_winged` was added the same day. Their held orbits are now the shared ones in `held/`; only free falls are kept per can.
 
 ---
 

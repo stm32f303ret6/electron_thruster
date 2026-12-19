@@ -15,7 +15,7 @@ Parameter-only bias sweep executing [`../fixed_bias_can/`](../fixed_bias_can/REA
 | $I_{\mathrm{th}} = A_{\mathrm{geom}} j_{\mathrm{th}}$ | $16.41\ \mu\mathrm{A}$ | **$5.74\ \mu\mathrm{A}$** ($0.350\times$) | $2.86\times$ lower thermal flux |
 | `ee_coulomb_log` | `8090` | **`19789`** | holds $\nu_{ee} = 1.00\times 10^6\ \mathrm{s}^{-1}$ |
 
-Rows: `orbit_sims/validation_cases/slender_can/450km_station_keeping_2024/results/station_keeping.csv` (near-equatorial $0.5^\circ$, IRI-2020 5-min rows over 2024; separate medians of $n_e, T_e, T_i$, matched within `< 0.5 %` by actual orbit rows). Unlike a single-current floating thruster run, this 3-point curve directly separates $\alpha$ from $\beta A$ at $r/\lambda_D = 1.60$ on the exact same no-reservoir open-supply deck as `slender_curve`.
+Rows: `orbit_sims/validation_cases/held/450km_station_keeping_2024/results/station_keeping.csv` (near-equatorial $0.5^\circ$, IRI-2020 5-min rows over 2024; separate medians of $n_e, T_e, T_i$, matched within `< 0.5 %` by actual orbit rows). Unlike a single-current floating thruster run, this 3-point curve directly separates $\alpha$ from $\beta A$ at $r/\lambda_D = 1.60$ on the exact same no-reservoir open-supply deck as `slender_curve`.
 
 ## Pre-registered predictions (2026-12-01, before any run)
 

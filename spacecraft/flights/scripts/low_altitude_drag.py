@@ -18,14 +18,14 @@ from pathlib import Path
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[3]
-VC = REPO / "orbit_sims" / "validation_cases" / "slender_can"
+VC = REPO / "orbit_sims" / "validation_cases"
 
 
 def main() -> int:
     for yr in ("2024", "2019"):
-        ff = pd.read_csv(VC / f"400km_free_fall_{yr}" / "results" / "free_fall.csv",
+        ff = pd.read_csv(VC / "slender_can" / f"400km_free_fall_{yr}" / "results" / "free_fall.csv",
                          parse_dates=["timestamp_utc"])
-        sk = pd.read_csv(VC / f"400km_station_keeping_{yr}" / "results" / "station_keeping.csv")
+        sk = pd.read_csv(VC / "held" / f"400km_station_keeping_{yr}" / "results" / "station_keeping.csv")
         sk_mean = sk.drag_N.mean() * 1e9
         t_end = ff.timestamp_utc.iloc[-1]
         print(f"== {yr}: free fall {ff.timestamp_utc.iloc[0].date()} -> {t_end.date()}, "

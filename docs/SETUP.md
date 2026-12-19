@@ -277,7 +277,7 @@ log unbuffered so progress is readable live. Watch with
 ```bash
 # orbit demand side  (see orbit_sims/README.md for IRI data setup)
 conda activate tudat-sk
-cd orbit_sims && python3 run_station_keeping.py slender_can/500km_station_keeping_2024    # ~12 min
+cd orbit_sims && python3 run_station_keeping.py held/500km_station_keeping_2024           # ~12 min
 python3 run_station_keeping.py slender_can/500km_free_fall_2024                            # thruster off
 python3 run_station_keeping.py --list          # 16 slender_can cases (400/450/500/550 km, eq 0.5 deg)
 

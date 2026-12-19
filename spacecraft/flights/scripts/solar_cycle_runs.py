@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""TudatPy station-keeping runs that feed can_10x90_life.py outside 2019 and 2024.
+"""TudatPy held orbits for the years other than 2019 and 2024.
 
-Writes spacecraft/flights/results/y<year>/<alt>km_station_keeping_<year>/ (git-ignored,
-~10 MB a year) at 400, 450 and 500 km, from the committed 450 km 2024 config.  The 450 km
+Writes orbit_sims/validation_cases/held/<alt>km_station_keeping_<year>/ (git-ignored, ~14 MB
+a year) at 400, 450 and 500 km, from the committed 450 km 2024 config.  Any craft can use
+them: orbit_sims/held.py scales the drag (the local runs flew can_10x90_winged).  The 450 km
 run is saved every 300 s, the others every 1500 s; 150 s integration steps.
 
 Space weather: a copy of Tudat's file without the two F10.7 readings that solar radio bursts
@@ -24,8 +25,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-OUT = REPO / "spacecraft/flights/results"
-CONFIG = REPO / "orbit_sims/validation_cases/can_10x90_winged/450km_station_keeping_2024/inputs/config.yaml"
+OUT = REPO / "orbit_sims/validation_cases/held"
+CONFIG = OUT / "450km_station_keeping_2024/inputs/config.yaml"
 WEATHER = Path.home() / ".tudat/resource/space_weather/sw19571001.txt"
 BURSTS = ("2005 09 09", "2011 03 07")
 
@@ -55,13 +56,14 @@ def clean_weather(path):
 def write_config(year, alt):
     start, days = (f"{year}-01-01", 365) if year != 2025 else ("2024-12-31", 224)
     text = CONFIG.read_text()
-    for old, new in (("2024-01-01T12:00:00", f"{start}T12:00:00"), ("  # solar-cycle-25 maximum", ""),
+    text = text[text.index("mission:"):]
+    for old, new in (("2024-01-01T12:00:00", f"{start}T12:00:00"),
                      ("initial_altitude_km: 450.0", f"initial_altitude_km: {alt}.0"),
                      ("duration_days: 365.0", f"duration_days: {days}.0\n  integration_step_s: 150.0\n"
                                               f"  output_step_s: {300 if alt == 450 else 1500}.0")):
         assert text.count(old) == 1, old
         text = text.replace(old, new)
-    case = f"y{year}/{alt}km_station_keeping_{year}"
+    case = f"{alt}km_station_keeping_{year}"
     (OUT / case / "inputs").mkdir(parents=True, exist_ok=True)
     (OUT / case / "inputs/config.yaml").write_text(text)
     return case
@@ -73,8 +75,7 @@ def run_one(case, extra):
     from tudatpy.dynamics import environment_setup
     atmosphere = environment_setup.atmosphere
     atmosphere.nrlmsise00 = functools.partial(atmosphere.nrlmsise00, str(OUT / "sw_bursts_removed.txt"))
-    runner.CASES_DIR = OUT
-    return runner.main([case, *extra])
+    return runner.main([f"held/{case}", *extra])
 
 
 def main():
@@ -85,7 +86,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=14)
     ap.add_argument("--days", help="shorter runs, for a test")
     a = ap.parse_args()
-    OUT.mkdir(exist_ok=True)
+    if {2019, 2024} & set(a.years):
+        ap.error("2019 and 2024 are the 60 s runs of orbit_sims/run_station_keeping.py; not overwritten here")
     clean_weather(OUT / "sw_bursts_removed.txt")
     cases = [write_config(y, alt) for y in a.years for alt in (450, 500, 400)]
     extra = ["--days", a.days] if a.days else []

@@ -3,8 +3,8 @@
 
 One step per orbit on the semi-major axis: each orbit spends the orbit-average
 supply on the rows where thrust is cheapest, never thrusting more than drag plus
-the climb back to `top` (450 km by default).  Drag, density and temperature come from the 450 km
-runs, moved in altitude with the 400 and 500 km runs; below 400 km drag grows
+the climb back to `top` (450 km by default).  Drag, density and temperature come from the held 450 km
+runs (orbit_sims/held.py), moved in altitude with the 400 and 500 km runs; below 400 km drag grows
 by the multipliers of scripts/low_altitude_drag.py.  Thruster off, it reaches
 200 km on day 186 of 2024; TudatPy free fall re-enters on day 194.
 
@@ -25,10 +25,9 @@ from pathlib import Path
 import numpy as np
 
 import can_10x90_power as C
+import held
 import simple_model as S
 
-BARE, WINGED = C.REPO / "orbit_sims/validation_cases", C.REPO / "orbit_sims/validation_cases"
-EXTRA = C.REPO / "spacecraft/flights/results"
 SPACE_WEATHER = Path.home() / ".tudat/resource/space_weather/sw19571001.txt"
 _F107 = None
 STEP = 300.0                                                 # s, row spacing
@@ -52,14 +51,14 @@ def f107(year):
     return np.mean([v for k, v in _F107.items() if k.year == year])
 
 
-def read(craft, alt, year):
-    base = (WINGED if craft.endswith("_winged") else BARE) / craft if year in (2019, 2024) else EXTRA / f"y{year}"
-    path = base / f"{alt}km_station_keeping_{year}/results/station_keeping.csv"
+def read(alt, year):
+    """A held orbit, with the drag of can_10x90_winged."""
+    path = held.run_csv(alt, year)
     d = np.genfromtxt(path, delimiter=",", names=True, usecols=(2, 3, 4, 5, 7))
     with open(path) as f:
         t0, t1 = (datetime.fromisoformat(row.split(",")[0]) for row in [next(f) for _ in range(3)][1:])
     t = np.arange(len(d)) * (t1 - t0).total_seconds() + 43200.0
-    return dict(F=d["drag_N"] * 1e9, n=d["electron_density_m3"], Te=d["electron_temperature_K"],
+    return dict(F=d["drag_N"] * 1e9 * held.drag_ratio(alt, year, C.CRAFT), n=d["electron_density_m3"], Te=d["electron_temperature_K"],
                 lat=d["latitude_deg"], hour=((t / 3600 + d["longitude_deg"] / 15) % 24).astype(int),
                 day=(t // 86400).astype(int), month=np.minimum((t / 86400 / 30.5).astype(int), 11))
 
@@ -68,9 +67,8 @@ class Env:
     """Drag, plasma density and temperature along the 450 km run, moved to another altitude."""
 
     def __init__(self, year, drag_factor=1.0):
-        self.d = read("can_10x90_winged", 450, year)
-        self.d["F"] = self.d["F"] * drag_factor
-        ref = {a: read("slender_can", a, year) for a in (400, 450, 500)}
+        ref = {a: read(a, year) for a in (400, 450, 500)}
+        self.d = dict(ref[450], F=ref[450]["F"] * drag_factor)
         days = range(max(r["day"].max() for r in ref.values()) + 1)
         drag = {a: np.array([r["F"][r["day"] == k].mean() for k in days]) for a, r in ref.items()}
 

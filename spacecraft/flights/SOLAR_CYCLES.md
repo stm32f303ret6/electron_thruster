@@ -99,6 +99,6 @@ python spacecraft/flights/scripts/can_10x90_life.py history 1986 brake 0.30 flat
 python paper/figs/make_solar_cycle.py
 ```
 
-It also needs the 2019 and 2024 station-keeping runs of `orbit_sims/validation_cases/` (`can_10x90_winged`
-at 450 km, `slender_can` at 400–500 km). Tracks, one point every 3 days:
+It also needs the 2019 and 2024 station-keeping runs of `orbit_sims/validation_cases/held/`, where the
+other years are written too. Every can uses the same held orbits; `orbit_sims/held.py` scales the drag. Tracks, one point every 3 days:
 [`reference_results/solar_cycles/`](reference_results/solar_cycles/).

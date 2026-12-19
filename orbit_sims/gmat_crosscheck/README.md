@@ -1,6 +1,6 @@
 # gmat_crosscheck: the orbit sims re-run in NASA GMAT
 
-An independent re-run of the `slender_can` validation cases in NASA's General Mission Analysis Tool (GMAT R2026a), to check the Tudat drag demand and decay times in `../validation_cases/`.
+An independent re-run of the `slender_can` cases (the held orbits of 2019 and 2024, and its free falls) in NASA's General Mission Analysis Tool (GMAT R2026a), to check the Tudat drag demand and decay times in `../validation_cases/`.
 
 ## What is shared and what is independent
 
@@ -35,7 +35,7 @@ GMAT is not vendored. Download the Ubuntu build from SourceForge (`GMAT-R2026a/g
 GMAT_BIN=~/opt/gmat/GMAT/R2026a/bin ./run_all.sh slender_can     # ~8 min on 16 cores
 python3 compare.py slender_can                                    # -> results/slender_can/COMPARISON.md
 conda activate tudat-sk
-python3 density_attribution.py slender_can/450km_station_keeping_2024   # input-option attribution
+python3 density_attribution.py held/450km_station_keeping_2024   # input-option attribution
 python3 fmf_plate_check.py                                        # Monte Carlo friction check
 ```
 

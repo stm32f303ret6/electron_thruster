@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Can can_10x90_winged hold 450 km on its own wings?  Beam power needed vs solar supply.
 
-Reads the two 450 km station_keeping.csv runs and flies them with the laws and
+Reads the held 450 km orbits of 2019 and 2024 (orbit_sims/held.py) and flies them with the laws and
 the 500 V schedule of model/simple_model.py.  Collection:
 
   no wings       measured RZ curve, concept/collection_model/can_10x90_curve (4.4/14/40 V)
@@ -23,9 +23,11 @@ from pathlib import Path
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(REPO / "model"))
+sys.path[:0] = [str(REPO / "model"), str(REPO / "orbit_sims")]
+import held  # noqa: E402
 import simple_model as S  # noqa: E402
 
+CRAFT = "can_10x90_winged"
 R, WING_CM2, P_HK = 5e-3, 60.0, 20.0                         # m, cm2, mW
 CONV = 1.0                    # HV converter efficiency: ideal (out of scope, decided 2026-12-10; was 0.80)
 X_ANCHOR, BETA_A, ALPHA = 2.54, 18.618e-4, 0.6583            # can_10x90_curve fit
@@ -52,10 +54,9 @@ def supply(cells, f_sun):
 
 
 def load(year):
-    path = (REPO / "orbit_sims/validation_cases/can_10x90_winged"
-            / f"450km_station_keeping_{year}/results/station_keeping.csv")
-    d = np.genfromtxt(path, delimiter=",", names=True, usecols=(2, 4, 5, 7))
-    return d["drag_N"] * 1e9, d["electron_density_m3"], d["electron_temperature_K"], d["latitude_deg"]
+    d = np.genfromtxt(held.run_csv(450, year), delimiter=",", names=True, usecols=(2, 4, 5, 7))
+    F = d["drag_N"] * 1e9 * held.drag_ratio(450, year, CRAFT)
+    return F, d["electron_density_m3"], d["electron_temperature_K"], d["latitude_deg"]
 
 
 def laws():
