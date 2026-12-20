@@ -29,7 +29,7 @@ I validated the concept with PIC simulations (WarpX): an 11-stage ladder (9 RZ +
 
 With that equation, the mission model shows that a 10 g slender body, which re-enters in 118–243 days at 400–450 km (and 1.2–4.9 yr at 500–550 km) without propulsion, holds 400–550 km in near-equatorial orbit on 15–236 mW near solar maximum and 0.44–18 mW near solar minimum (within 3 m of altitude, with the supply at or below 500 V).
 
-The long version of the [paper](../paper/main.tex), with the CubeSat scaling and the earlier gun's runs, is in git history at commit `6af0807`.
+The long version of the [paper](../docs/paper/main.tex), with the CubeSat scaling and the earlier gun's runs, is in git history at commit `6af0807`.
 
 ## Motivation
 
@@ -67,7 +67,7 @@ The goal is the lowest barrier to actually flying a thruster, for missions like 
 The process settles into a steady state: the body floats at the potential φ where collected current equals emitted current.
 That float is the operating point. There is no cycle, only a continuous equilibrium.
 
-![Concept, step by step](../paper/imgs/concept_steps_mpl.png)
+![Concept, step by step](../docs/paper/imgs/concept_steps_mpl.png)
 
 ### How does the current return?
 
@@ -134,7 +134,7 @@ Where:
 1. The device can estimate its thrust from electrical measurements: current, supply voltage and body potential relative to the plasma, with calibrated escape and divergence corrections.
    No in-flight thrust stand is needed.
 2. Feedback adjusts voltage to track the thrust command using measured current and floating potential. No explicit ionosphere model or lookup table is needed.
-   Density, temperature and day/night changes enter through those signals ([adaptive controller](../docs/plans/README.md#the-adaptive-controller-distilled-from-the-2026-08-08-control-review)).
+   Density, temperature and day/night changes enter through those signals.
 
 This control principle is suitable for a microcontroller such as an STM32; flight implementation still requires current and plasma-potential sensing and calibration of the thrust estimate.
 
@@ -175,7 +175,7 @@ Mission body and orbit:
 - solar activity: a year near solar maximum (2024) and a year near minimum (2019), NRLMSISE-00 with real F10.7/Ap, IRI-2020 plasma along the orbit
 - two modes: station keeping (drag cancelled, so drag = thrust demand) and free fall (thruster off, until re-entry at 120 km or 5 years)
 
-![Free fall vs station keeping, and the power to hold altitude](../paper/imgs/missions.png)
+![Free fall vs station keeping, and the power to hold altitude](../docs/paper/imgs/missions.png)
 
 ### Without the thruster
 
@@ -230,7 +230,7 @@ Two simulation trees, one direction of flow:
 - `orbit_sims/` computes what the mission demands (drag, plasma conditions), with one held orbit per altitude and year in `orbit_sims/validation_cases/held/` and free falls in `orbit_sims/validation_cases/<craft>/`.
 - `concept/` answers whether the device delivers it (full PIC, WarpX): `ladder/` validates every distinct physics mechanism against theory (RZ capstone + 3D transverse-B branch); `collection_model/` calibrates the settled closed-cylinder return-current law (mass-independence proof + 3-point bias sweeps on Ø10, Ø15 and Ø20 mm cylinders).
 
-![The simulation ladder](../paper/imgs/ladder.png)
+![The simulation ladder](../docs/paper/imgs/ladder.png)
 
 ### PIC simulations: the ladder
 

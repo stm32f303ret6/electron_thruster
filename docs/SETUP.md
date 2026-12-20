@@ -289,10 +289,10 @@ python -m pytest model/tests
 # paper figures (read committed results; no hand-typed numbers;
 # make_missions.py reads model/results/summary.json and the slender_can
 # 2024 free-fall runs)
-cd paper/figs && python make_missions.py && python make_ladder.py && python make_fpplane.py
+cd docs/paper/figs && python make_missions.py && python make_ladder.py && python make_solar_cycle.py
 
 # paper
-cd paper && pdflatex main.tex && pdflatex main.tex
+cd docs/paper && pdflatex main.tex && pdflatex main.tex
 ```
 
 Stage unit tests (no WarpX, no GPU, ~6 s for all PIC + model + orbit tests):

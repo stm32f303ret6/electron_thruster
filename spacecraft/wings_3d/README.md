@@ -43,8 +43,8 @@ the spending cap. `reference_results/` holds the ledgers and inputs.
 
 - Exponent 0.526 from 14 to 40 V, 0.542 from 14 to 80 V.
 - **The 80 V current is not steady.** A wave at 9.8 MHz (0.85 f_pe) grows from ~9 µs and ends swinging
-  between 4.1 and 8.2 mA. The value is the mean of 8.5–9.5 µs. The RZ cans show a similar wave at 40 V
-  (`docs/PROJECT_CONTEXT.md` §9.2); physical or numerical is still open. 80 V was not run with the normal time step.
+  between 4.1 and 8.2 mA. The value is the mean of 8.5–9.5 µs. The RZ cans show a similar wave at 40 V;
+  physical or numerical is still open. 80 V was not run with the normal time step.
 - **Double time step (`--cfl 1.0`)** is used for the 80 V and can-alone runs. Check on the Ø10 bare-back run
   at 14 V (`bare_14V_cfl1`): 1.1946 mA against 1.1950.
 - Cost: 14 V 1.5 h and 40 V 4 h on an A100 with `--cfl 0.5`; 80 V 3 h with `--cfl 1.0`. The can alone took

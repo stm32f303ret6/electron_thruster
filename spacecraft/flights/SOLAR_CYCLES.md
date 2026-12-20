@@ -6,7 +6,7 @@ years: solar cycles 22, 23 and 24 complete, plus the rise and maximum of cycle 2
 450 km when the Sun is quiet and 500 km when it is active. Without thrust the same craft re-enters
 after 2.3 years. (Rerun 2026-12-10 with an ideal converter: 652 mW of beam power.)
 
-![Altitude 2019–2024](../../paper/imgs/solar_cycle.png)
+![Altitude 2019–2024](../../docs/paper/imgs/solar_cycle.png)
 
 *The part of the flight from solar minimum (2019) to solar maximum (2024), with three comparison
 cases that start at 450 km on 1 January 2019.*

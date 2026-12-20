@@ -1,5 +1,5 @@
 # ----------------------------------------------------------------------
-# Acceptance policy for one pocketqube.fixed_bias_can run (pre-registered
+# Acceptance policy for one collection.fixed_bias_can run (pre-registered
 # 2026-11-21, before any production run).
 #
 # TRUSTWORTHINESS policy: these gates decide whether a run's collected
@@ -12,8 +12,8 @@
 # this file's SHA-256.
 # ----------------------------------------------------------------------
 schema_version: 1
-policy_id: pocketqube.fixed_bias_can.run.v1
-stage_id: pocketqube.fixed_bias_can
+policy_id: collection.fixed_bias_can.run.v1
+stage_id: collection.fixed_bias_can
 evidence_kind: numerical_trust
 
 gates:

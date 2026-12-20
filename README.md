@@ -6,7 +6,7 @@ The idea is an electron thruster for LEO station keeping on small spacecraft.
 It emits electrons from a cathode and lets the ionosphere return the current to the spacecraft body.
 It needs no tank, no neutralizer and no propellant: only a cathode, an aperture and a high-voltage supply.
 
-![Chipsat thruster at 200 V, simulated: electron density, beam fates, thrust and beam-supply power](paper/imgs/dashboard_200v.gif)
+![Chipsat thruster at 200 V, simulated: electron density, beam fates, thrust and beam-supply power](docs/paper/imgs/dashboard_200v.gif)
 
 ## Why
 
@@ -20,7 +20,7 @@ The goal is the lowest barrier to actually flying a thruster, not the highest pe
 2. The beam leaves the body charged positive, so the body attracts electrons from the ionosphere.
 3. The body settles at the potential where the current it collects equals the current it emits. The high-voltage supply sends the collected electrons out again as the beam.
 
-![Concept, step by step](paper/imgs/concept_steps_mpl.png)
+![Concept, step by step](docs/paper/imgs/concept_steps_mpl.png)
 
 ## Results
 
@@ -31,7 +31,7 @@ The goal is the lowest barrier to actually flying a thruster, not the highest pe
 | Can a craft live on its own solar power? | Yes, as a model estimate that shows what the thruster could do, not a full mission analysis: a 39 g can with solar wings stays in orbit for all 39.6 years of 1986–2025. Without thrust it re-enters after 2.3 years | [`spacecraft/`](spacecraft/README.md) |
 | Does it scale to CubeSats? | Possibly: a first-order estimate gives 1.6–3.6 W for a 1U at 500–550 km near solar maximum, 46–134 mW near minimum | [`concept/`](concept/README.md#does-it-scale-to-cubesats) |
 
-![Altitude of the winged can, 2019–2024](paper/imgs/solar_cycle.png)
+![Altitude of the winged can, 2019–2024](docs/paper/imgs/solar_cycle.png)
 
 **Main limits.** Most mission points lie outside the plasma conditions where electron collection was simulated.
 The thrust relation was checked in a whole thruster at 200 V; at the highest currents the beam spreads and the thrust is up to 6 % lower.
@@ -48,8 +48,9 @@ This is a research repository with a working physics model, not a product.
 | [`spacecraft/`](spacecraft/README.md) | what could a craft do with it? The winged cans, a capability demonstration |
 | [`model/`](model/README.md) | shared: thrust, gun, collection and thrust schedule |
 | [`orbit_sims/`](orbit_sims/README.md) | shared: the orbit propagator and all its cases |
-| [`paper/`](paper/README.md) | the paper ([PDF](paper/main.pdf)) and its figures |
-| `docs/` | [setup](docs/SETUP.md), [full briefing for reviewers](docs/PROJECT_CONTEXT.md), [plans not started](docs/plans/README.md), [bench test](docs/lab_experiments/README.md), research notes, slides |
+| [`docs/paper/`](docs/paper/README.md) | the paper ([PDF](docs/paper/main.pdf)) and its figures |
+| [`experimental/`](experimental/README.md) | bench test of the negative-cathode electrode topology |
+| `docs/` | [setup](docs/SETUP.md) and environment files (`docs/env/`) |
 
 ## How to run
 

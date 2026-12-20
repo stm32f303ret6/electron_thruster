@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The paper's two figures of the thruster simulation, and the README animation.
 
-    python paper/figs/make_submission_figs.py                  # needs the run's local field dumps
-    python paper/figs/make_submission_figs.py --geometry-only  # from committed files alone
+    python docs/paper/figs/make_submission_figs.py                  # needs the run's local field dumps
+    python docs/paper/figs/make_submission_figs.py --geometry-only  # from committed files alone
 
 Drawing code: concept/ladder/capstone/can_drawing.py and 2_emission/viz/dashboard.py.
 """
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[2]
-IMGS = ROOT / "paper" / "imgs"
+ROOT = Path(__file__).resolve().parents[3]
+IMGS = ROOT / "docs" / "paper" / "imgs"
 CAPSTONE = ROOT / "concept" / "ladder" / "capstone"
 STAGE = CAPSTONE / "2_emission"
 RUN = "20261218T232420Z_chipsat_da2812da"

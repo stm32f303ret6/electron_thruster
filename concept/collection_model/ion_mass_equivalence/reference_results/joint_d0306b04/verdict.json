@@ -1,6 +1,6 @@
 {
-  "stage_id": "pocketqube.fixed_bias_can",
-  "policy_id": "pocketqube.fixed_bias_can.mass.v1",
+  "stage_id": "collection.fixed_bias_can",
+  "policy_id": "collection.fixed_bias_can.mass.v1",
   "status": "PASS",
   "exit_code": 0,
   "detail": "all 3 required gate(s) passed",

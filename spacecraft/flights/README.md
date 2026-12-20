@@ -5,7 +5,7 @@
 > `CAN_20x120_ATTITUDE.md` were rerun with it. Rough estimates here that predate it used 80 % and are on the safe side.
 
 > **Status (2026-12-07): exploratory; only the solar-cycle flight is in the paper.** The paper
-> (`paper/main.tex`) reports the thruster's *power to hold* for the 10 g slender
+> (`docs/paper/main.tex`) reports the thruster's *power to hold* for the 10 g slender
 > can in a near-equatorial orbit, a property of the thruster alone. Everything
 > here asks the next, spacecraft-level questions: which body shape, which orbit,
 > which panel layout, and whether a real power system can supply that power.
@@ -31,7 +31,6 @@
 | [`CAN_20x120_ATTITUDE.md`](CAN_20x120_ATTITUDE.md) | The same can with several emitters: braking without a turn, attitude control, deorbit |
 | [`ION_DRAG_FLIGHTS.md`](ION_DRAG_FLIGHTS.md) | Flights with ion drag and a measured current factor |
 | [`WINGED_CANS_SPEC.md`](../design/WINGED_CANS_SPEC.md) | Frozen geometry, mass, solar budget and parts fit of the two edge-on `—o—` winged cans |
-| [`T_CHIPSAT_PLAN.md`](../../docs/plans/T_CHIPSAT_PLAN.md) | Plan for an asymmetric T-shape ChipSat (plan only, nothing run; superseded in pose by the symmetric `—o—`) |
 | [`cad/spacecraft_family.scad`](../design/cad/spacecraft_family.scad) | Real-size OpenSCAD model of the three cans, flight pose, drag and beam directions |
 | [`cad/imgs/`](../design/cad/imgs/) | Renders used below |
 | [`scripts/sun_factor.py`](scripts/sun_factor.py) | Orbit-averaged sun factor of edge-on panel layouts vs β |
@@ -59,7 +58,6 @@
   for two larger bodies
 - `spacecraft/wings_3d/`: the Ø10 × 90 and Ø20 × 120 mm cans with their wings, 3D, 14 to 80 V
 - `orbit_sims/spacecraft.py`: the edge-on wing drag model (`S_ref`)
-- The PocketQube is a separate design: `future_work/pocketqube_pic_stages/`
 
 ---
 
@@ -74,7 +72,7 @@ leaving the aft gun (−Y). Noses are aligned at y = 0.*
 ![3D view from behind and above](../design/cad/imgs/spacecraft_3d.png)
 
 *Chase view: solar cells (dark blue, 10 mm grid) face zenith; the silver can is
-the bare electron collector; the dark aft band is the 4.7 mm gun section with
+the bare electron collector; the dark aft band is the earlier 4.7 mm gun section with
 the emitter die on the aft face.*
 
 ![Front view: what the flow sees](../design/cad/imgs/spacecraft_front.png)
@@ -208,13 +206,6 @@ a winged Ø20 × 120 mm can with a 1 cm offset: drag wins ~8× at 500 km 2024, g
 gradient wins ~5× at 550 km 2019, worse the longer the body); the aft face that
 hosts the guns shrinks as the body thins.
 
-**PocketQube comparison** (`future_work/pocketqube_pic_stages/`, Ø37.4 × 112 mm,
-250 g): ballistic coefficient 76 kg/m² vs 42 for `slender_can`, which roughly
-doubles free-fall life and halves the sink rate; with the same shape ratios its
-collection per area is worse (α 0.50 against 0.70). Its rough results predate the κ = 1 default (2026-11-26); its 12-year runs need
-`future_work/gmat_verification/thruster/capability_table.json`, which is no
-longer in the repository.
-
 ---
 
 ## 4. Sun geometry (β) and edge-on panels
@@ -324,10 +315,10 @@ In order:
    between collecting fin faces (new flat-plate PIC stage) and a higher-voltage
    gun (extend the gun laws to ~1 kV like `500V_slender`), or drop dawn–dusk.
 3. **Real orbit runs.** TudatPy station keeping for the winner(s) at 500 km
-   (2024/2019) with IRI along the track; one 12-year capped run like the
-   PocketQube mission cycle to include the feedback the dip estimate ignores.
+   (2024/2019) with IRI along the track; one 12-year capped run to include the
+   feedback the dip estimate ignores.
 4. **Design checks as the gates require:** emitter area if one gun still
-   limits (`../../docs/plans/OPTIMIZATION_LEVERS.md` lever #1); attitude stability of long
+   limits; attitude stability of long
    bodies and vertical fins (gravity gradient vs drag torque).
 5. **Write-up:** design rules (two shape ratios, β/orbit selection, the
    winning configuration).
@@ -348,6 +339,6 @@ python spacecraft/flights/scripts/can_10x90_power.py      # ~1 min
 python spacecraft/flights/scripts/thin_plasma_sizing.py   # seconds
 ```
 
-**Caveats common to this folder:** κ = 1 throughout (the PIC-measured 0.806
-adds 11–14 % power); collection extrapolated in density as noted; the sun
+**Caveats common to this folder:** κ = 1 throughout (confirmed by the 1.5 mm
+gun chipsat run); collection extrapolated in density as noted; the sun
 factors use the 500 km eclipse geometry; only 2024 is covered in section 4.

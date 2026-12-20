@@ -21,6 +21,7 @@ CLAUDE.md
 **/CLAUDE.md
 CLAUDE.local.md
 **/CLAUDE.local.md
+AGENTS.md
 .mcp.json
 
 # Legacy validation results archive (217 MB, over GitHub's 100 MB limit); kept locally only
@@ -31,3 +32,6 @@ CLOUD_GPU_COMPUTE.md
 spacecraft/iss_probe/cloud/
 spacecraft/wings_flow_field/gcp/
 **/gcp/
+
+# Local planning notes
+D30_WINGED_CAN_PLAN.txt

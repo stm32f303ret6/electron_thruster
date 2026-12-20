@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Stage-local configuration for characterization.transverse_b_numerics.
 
-The validation mini-ladder the transverse-B measurement rides on (the design
-note in future_work/M2_TRANSVERSE_B.md asked for it): single test electrons
+The validation mini-ladder the transverse-B measurement rides on (the tier-M2
+design note asked for it): single test electrons
 on the SAME cubic grid and time step as the measurement deck
 (../magnetized_transverse), pushed through the same Boris/ES machinery,
 compared with closed-form gyration and E x B drift.  No plasma, no body.

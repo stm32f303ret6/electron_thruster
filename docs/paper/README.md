@@ -12,7 +12,7 @@ are at the git tag `old-gun-4.7mm`.
 The section "Survival over solar cycles" (2026-12-07) uses a different craft, the
 39 g winged can, and its own flight script. It shows what the thruster could do and is
 not a full mission analysis; the full record is
-[`SOLAR_CYCLES.md`](../spacecraft/flights/SOLAR_CYCLES.md).
+[`SOLAR_CYCLES.md`](../../spacecraft/flights/SOLAR_CYCLES.md).
 
 Build from this directory:
 
@@ -33,7 +33,7 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 From the repository root, in the `warpx-cpu-mpich-dev` environment:
 
 ```bash
-python paper/figs/make_submission_figs.py
+python docs/paper/figs/make_submission_figs.py
 ```
 
 This draws the geometry, the four-panel figure and the main README's animation

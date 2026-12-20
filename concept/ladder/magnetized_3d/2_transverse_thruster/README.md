@@ -24,7 +24,6 @@ appended below the plan once the cohort has run.
 ### Why this instrument, and not the far-field control volume
 
 The design note that preceded this stage
-([`../../../../docs/plans/M2_TRANSVERSE_B.md`](../../../../docs/plans/M2_TRANSVERSE_B.md))
 proposed a metre-scale similarity deck with a sub-cell craft and a momentum
 ledger over a control volume of size L, reading its identity
 `F_Lorentz/F_beam = L/r_g` as "the open quantity is L". That instrument was

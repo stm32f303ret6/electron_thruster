@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "analysis_id": "20261123T084846Z_c09cd126",
-  "stage_id": "pocketqube.fixed_bias_can",
+  "stage_id": "collection.fixed_bias_can",
   "status": "COMPLETE",
   "created_at_utc": "2026-11-23T08:48:46Z",
   "completed_at_utc": "2026-11-23T08:48:47Z",
-  "policy_id": "pocketqube.fixed_bias_can.run.v1",
+  "policy_id": "collection.fixed_bias_can.run.v1",
   "policy_sha256": "c09cd126cdafc1509f5b4e1521856965b04f31d0d27acf35fe52e98190f6a74a",
   "evidence_kind": "numerical_trust",
   "members": [

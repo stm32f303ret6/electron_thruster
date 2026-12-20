@@ -1,6 +1,6 @@
 # ladder: verification ladder to the chipsat thruster
 
-![The chipsat thruster at 200 V](../../paper/imgs/dashboard_200v.gif)
+![The chipsat thruster at 200 V](../../docs/paper/imgs/dashboard_200v.gif)
 
 *The last RZ step in motion: the chipsat thruster ([`capstone/2_emission`](capstone/2_emission/README.md)).*
 

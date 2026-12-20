@@ -3,7 +3,7 @@
 Bench test of the electrode topology used by the thruster. A cathode at a net
 negative potential emits electrons and pushes them away by electrostatic
 repulsion onto a grounded collector. It is the hardware version of ladder
-step 1, [`emitter.negative_cathode`](../../../concept/ladder/LADDER_SUMMARY.md)
+step 1, [`emitter.negative_cathode`](../../concept/ladder/LADDER_SUMMARY.md)
 (−100 V plane cathode, grounded collector, vacuum gap), run at −56 V in rough
 vacuum on a table.
 
@@ -92,7 +92,7 @@ Collector current. The ammeter settles at −087.0 mA once the filament is hot
 A single net-negative electrode emits electrons and accelerates them across a
 gap onto a grounded collector, with the current returning through earth. This
 is the configuration checked numerically in step 1 of the
-[PIC validation ladder](../../../concept/ladder/LADDER_SUMMARY.md).
+[PIC validation ladder](../../concept/ladder/LADDER_SUMMARY.md).
 
 ## What this does not show
 

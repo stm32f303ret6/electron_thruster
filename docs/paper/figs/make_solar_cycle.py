@@ -17,7 +17,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 DATA = REPO / "spacecraft/flights/reference_results/solar_cycles"
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 # file, color, line style, label, label position

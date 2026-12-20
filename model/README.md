@@ -1,7 +1,7 @@
 # Mission model
 
 `simple_model.py` is the project's mission model: every mission number in the
-README, the paper and `docs/PROJECT_CONTEXT.md` comes from it. Requires only numpy.
+README and the paper comes from it. Requires only numpy.
 
 - **Bare can.** The command below, its collection law and its mission table cover the bare `slender_can` only
   (`Ø10 × 30.5 mm`, `L/r = 6.1`); it refuses the orbit files of other bodies.

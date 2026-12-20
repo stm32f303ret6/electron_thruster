@@ -31,7 +31,7 @@ plt.rcParams.update({
 
 
 def concept_steps(out: Path):
-    """Six-panel operating sequence (matplotlib redraw of imgs/concept_steps.png)."""
+    """Six-panel operating sequence schematic."""
     steps = [
         ("1. initial state", dict(sw=False, beam=False, body=BODY_DARK, ambient=False)),
         ("2. supply switched on", dict(sw=True, beam=False, body=BODY_DARK, ambient=False)),

@@ -26,7 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 CASES = REPO / "orbit_sims" / "validation_cases" / "slender_can"
 S = {s["mission"]: s for s in json.loads((REPO / "model/results/summary.json").read_text())}
 

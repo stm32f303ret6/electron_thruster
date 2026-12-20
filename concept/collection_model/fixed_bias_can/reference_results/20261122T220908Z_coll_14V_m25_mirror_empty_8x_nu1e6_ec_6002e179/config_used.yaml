@@ -1,4 +1,4 @@
-stage_id: pocketqube.fixed_bias_can
+stage_id: collection.fixed_bias_can
 scenario: coll_14V_m25_mirror_empty_8x_nu1e6_ec
 body:
   radius: 0.005

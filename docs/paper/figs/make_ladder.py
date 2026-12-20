@@ -5,8 +5,8 @@ Schematic (not data-encoded). Nine RZ steps climb from the vacuum electron gun t
 the whole thruster, plus the 3D transverse-magnetic-field branch of ladder/ and the
 settled closed-cylinder collection runs of collection_model/.
 
-    python3 paper/figs/make_ladder.py
-    -> paper/imgs/ladder.png
+    python3 docs/paper/figs/make_ladder.py
+    -> docs/paper/imgs/ladder.png
 """
 import pathlib
 

@@ -1,7 +1,6 @@
 # ----------------------------------------------------------------------
-# Cohort policy for the ion-mass test (step 1 of the revised
-# POCKETQUBE_CAN_PLAN.md), pre-registered 2026-11-21 before any production
-# run.
+# Cohort policy for the ion-mass test, pre-registered 2026-11-21 before
+# any production run.
 #
 # PASS means: the settled collected current does not depend on the ion
 # mass (within 3 %), every member is settled and supply-safe, so the
@@ -9,8 +8,8 @@
 # reported: it decides separately whether the midplane mirror is allowed.
 # ----------------------------------------------------------------------
 schema_version: 1
-policy_id: pocketqube.fixed_bias_can.mass.v1
-stage_id: pocketqube.fixed_bias_can
+policy_id: collection.fixed_bias_can.mass.v1
+stage_id: collection.fixed_bias_can
 evidence_kind: numerical_equivalence
 
 gates:

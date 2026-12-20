@@ -52,7 +52,7 @@ Front view (ram flow enters page, +z):         Top view (+z flow / thrust aft):
 
 ## Internal Hardware Fit Summary (COTS Reference Parts)
 
-1. **`can_10x30_winged` (`Ø9.7 × 25.5 mm` internal bay + `4.7 mm` gun gap, `10.0 g` body):**
+1. **`can_10x30_winged` (`Ø9.7 × 25.5 mm` internal bay + `4.7 mm` gun section in the frozen spec, `10.0 g` body; current gun gap is `1.5 mm`):**
    - Custom narrow strip PCB (`8.5 × 24 mm`, QFN MCU/RF transceiver like CC1310 `4×4 mm` + passives), `1×` or `2×` pin Li-ion cells (Panasonic CG-320B `Ø3.65 × 20.0 mm`, `56 mWh` each, `0.55 g`), MEMS cold-cathode die (`< 5 × 5 mm`), discrete SMD Cockcroft–Walton HV boost (`3.7 → 350 V`, `< 1 mA`), `0.15 mm` Al/Ti shell.
    - Tight custom packaging (ChipSat-in-a-can class).
 2. **`can_10x90_winged` (`30.0 g` body):**
@@ -68,7 +68,6 @@ Front view (ram flow enters page, +z):         Top view (+z flow / thrust aft):
 | Stage | Geometry `ØD × L` | `r / λ_D` | `L / r` | Cell | Biases | Status |
 |---|---|---:|---:|---|---|---|
 | `collection.slender_curve` | `Ø10.0 × 30.5 mm` | `2.54` | `6.1` | `0.5 mm` | `+4.4, +14, +40 V` | Committed (PASS) |
-| `collection.can_10x90_curve` | `Ø10.0 × 90.0 mm` | `2.54` | `18.0` | `1.0 mm` | `+4.4, +14, +40 V` | PASS (2026-12-06, not committed) |
+| `collection.can_10x90_curve` | `Ø10.0 × 90.0 mm` | `2.54` | `18.0` | `1.0 mm` | `+4.4, +14, +40 V` | Committed (PASS) |
 | `collection.can_15x90_curve` | `Ø15.0 × 90.0 mm` | `3.82` | `12.0` | `1.0 mm` | `+4.4, +14, +40 V` | Committed (PASS v2) |
 | `collection.can_20x120_curve` | `Ø20.0 × 120.0 mm` | `5.09` | `12.0` | `1.0 mm` | `+4.4, +14, +40 V` | Committed (PASS v2) |
-| `pocketqube.fixed_bias_can` (`big`) | `Ø37.4 × 114.0 mm` | `9.51` | `6.1` | `1.0 mm` | `+4.4, +40, +100 V` | Completed in `future_work/` |
