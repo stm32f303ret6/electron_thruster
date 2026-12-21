@@ -36,9 +36,10 @@ def test_ladder_is_acyclic_and_dependencies_exist():
 def test_default_order_is_ladder_group_only():
     assert [s.id for s in topological_order()] == \
         [s.id for s in STAGES if s.group == "ladder"]
+    assert topological_order()[-1].id == "capstone.emission"
 
 
-def test_ladder_3d_branch_is_self_contained_inside_ladder():
+def test_magnetized_3d_runs_independently_of_rz_ladder():
     l3d = [s for s in STAGES if s.group == "ladder_3d"]
     assert [s.id for s in l3d] == [
         "characterization.transverse_b_numerics",
@@ -46,8 +47,10 @@ def test_ladder_3d_branch_is_self_contained_inside_ladder():
     ]
     for s in l3d:
         assert s.code_stage is None
-        assert s.directory.parts[0] == "ladder"
-    assert "characterization.transverse_b_numerics" in l3d[1].requires
+        assert s.directory.parent == Path("magnetized_3d")
+    assert l3d[0].requires == ()
+    assert l3d[1].requires == (l3d[0].id,)
+    assert topological_order([l3d[1].id]) == l3d
 
 
 def test_topology_detects_cycle(monkeypatch):

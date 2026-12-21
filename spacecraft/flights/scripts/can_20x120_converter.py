@@ -10,8 +10,6 @@ to the converter input, not to the beam.  Converters:
   lt8304-12v   the same circuit at 12 V behind a 93 % boost (assumed)
   a05n         two XP Power A05N-12 at their datasheet maximum input current
 
-A flat 80 % gives the 495 km low point of CAN_20x120.md; a flat 68 % gives 488 km (there: 482).
-
   python spacecraft/flights/scripts/can_20x120_converter.py lt8304 [--power 1.0] [--current 1.0]
       # tudat-sk environment, needs the runs of solar_cycle_runs.py; ~3 min
 """
@@ -21,9 +19,8 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-import can_10x90_life as L
-import can_10x90_power as C
 import can_20x120_life as B
+import flight as L
 import simple_model as S
 
 # Load at 400 V [mA], efficiency: LT8304-1 datasheet, p. 24
@@ -61,18 +58,18 @@ def main():
     ok = (I <= S.K_EMIT * V**1.5) & np.isfinite(Pin)
     V, I, Pin = V[ok, None], I[ok], Pin[ok]
     levels, index = np.unique(I, return_inverse=True)
-    law, supply = B.collection(a.current), a.power * B.supply() / 0.80        # mW into the converter
+    law, supply = B.collection(a.current), a.power * B.supply() / L.CONV        # mW into the converter
     h, rule = 450.0, L.solar_rule()
     L.f107(1986)
     for year in range(1986, a.last + 1):
-        env, day0, low, used = L.Env(year, B.S_REF / B.S_REF_10X90), datetime(year, 1, 1), h, []
+        env, day0, low, used = L.Env(year, B.CRAFT), datetime(year, 1, 1), h, []
         for orbit in env.orbits:
             F, n, Te = env.at(orbit, h)
             sma = S.R_EARTH + h * 1e3
             km = 2 * sma / (B.MASS * math.sqrt(S.MU_EARTH / sma)) * 1e-9 * L.STEP / 1e3
             date = day0 + timedelta(days=orbit[0] * L.STEP / 86400.0)
             want = F.sum() + (rule(day0 + timedelta(days=(date - day0).days)) - h) / km
-            phi = S._phi(levels[:, None], *S._row_law(law, n, Te, C.R))[index]
+            phi = S._phi(levels[:, None], *S._row_law(law, n, Te, law.r))[index]
             thrust = S.C_THRUST * I[:, None] * np.sqrt(np.maximum(V - phi, 0.0))
             row = np.arange(thrust.shape[1])
 

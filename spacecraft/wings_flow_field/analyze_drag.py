@@ -7,7 +7,7 @@ Force on the half craft along x (the flow), from the momentum of the half box:
     F = P_in - P_walls + Fext_e + wall - d(P_box)/dt
 P_in from run.json (the injected faces), the rest from momentum.csv; whole craft = 2 F.
 Window: the last half ion crossing, error from 8 block values (as analyze.py).  Last crossing: the same
-over the last crossing.  Flight model (flights/scripts/ionfly.py): ion drag
+over the last crossing.  Flight model (flights/scripts/can_20x120_ion.py): ion drag
 D = q_ram * x * 4.45 cm2/V * phi, q_ram = 1.339e-6 Pa * n / 1e12, x = 0.36 from the 2D run (38 cm2 at 40 V).
 """
 import json

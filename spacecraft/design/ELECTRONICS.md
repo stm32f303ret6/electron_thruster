@@ -2,7 +2,8 @@
 
 **Out of scope (2026-12-10).** The mission model now takes the HV converter as ideal (efficiency 1.0) in every
 result; converter efficiency is outside this project. This study, done with the earlier 80 % assumption, is kept
-as background for a later hardware design.
+as background for a later hardware design. Its numbers also predate the can's own collection curve (2026-12-21):
+the current figures are in [`CAN_20x120.md`](../flights/CAN_20x120.md).
 
 **Proposal (2026-12-08, paper design, nothing built).** Make the −500 V with a flyback converter:
 **LT8304-1 chip + Sumida 13324-T087 transformer**, straight from one Li-ion cell. With its datasheet
@@ -109,11 +110,15 @@ Margin left with the LT8304-1 from one cell:
 ## Reproduce
 
 ```bash
-# tudat-sk environment, from the repository root; needs the orbit runs listed in SOLAR_CYCLES.md; ~3 min each
+# tudat-sk environment, from the repository root; needs the orbit runs listed in CAN_20x120.md; ~3 min each
 python spacecraft/flights/scripts/can_20x120_converter.py lt8304
 python spacecraft/flights/scripts/can_20x120_converter.py lt8304 --power 0.95
 python spacecraft/flights/scripts/can_20x120_converter.py a05n      # or lt8304-12v, 80, 68, 64
 ```
+
+The tables above ran on 2026-12-08, with the 80 % converter of the time. From 2026-12-10, when the supply became
+ideal, the script divided it by a fixed 0.80 and gave the converter 25 % more input power than the wings make;
+fixed on 2026-12-21 (it now divides by `CONV`). No result in this file used the faulty version.
 
 ## Sources
 

@@ -172,23 +172,6 @@ Evidence: `capstone/2_emission/reference_results/20261218T232420Z_chipsat_da2812
 | exhaust energy vs the drop it crossed | equal | within **0.015 %** |
 | launch energy vs the potential skipped | equal | within **0.11 %** of V |
 
-## Magnetized 3D branch (`ladder/magnetized_3d/`)
-
-Transverse geomagnetic fields ($B \perp \hat{z}$, the near-equatorial flight geometry) break RZ axisymmetry and introduce genuinely new 3D physics (Cartesian 3D grid, solid single-node EB, prescribed lid exhaust, GPU Lorentz-force momentum ledger), so it has its own two decks. The beam starts at the lid with the energy measured in the earlier 200 V capstone (147.5 eV exhaust), so these runs do not depend on the gun's gap.
-
-### 10. `characterization.transverse_b_numerics` (`magnetized_3d/1_boris_numerics`)
-
-Single test electrons on the exact 3D measurement grid (1.0 mm cells, 36.7 ps) vs closed-form gyration ($1\times$ and $10\times$ LEO) and $\mathbf{E}\times\mathbf{B}$ drift ($10\times$). All 8 required gates PASS (`reference_results/joint_18b7e00e/`): $\omega/\omega_c = 0.99968$ (to $3\times 10^{-4}$), $r_g$ exact to $10^{-6}$, $v_d/(E/B) = 1.000000$.
-
-### 11. `characterization.magnetized_transverse` (`magnetized_3d/2_transverse_thruster`)
-
-3D solid-body floating thruster with $B_x = 0, 30, 300\ \mu\text{T}\ \perp \hat{z}$ (`reference_results/joint_211b8936/`, settled 6 µs pair, all 18 required gates PASS):
-- Control ($B=0$, 6 µs): $\varphi = 26.76\text{ V}$, $F = 13.91\text{ nN}$ (within 2 % of the earlier 4.7 mm RZ capstone, 13.65 nN), escape 99.83 %.
-- Flight strength ($30\ \mu\text{T}\ \perp$, 6 µs): $\varphi = 29.35\text{ V}$ ($\Delta\varphi = +2.6\text{ V}$), $F = 13.81\text{ nN}$ ($\Delta F = -0.75\,\%$), escape 99.82 %, Lorentz correction +0.03 % — flight-orientation null holds settled.
-- $10\times$ flight ($300\ \mu\text{T}\ \perp$, wide ±60 mm box): chokes monotonically through the 150 V ceiling (no benign equilibrium; field-aligned axial $B_z$ is the amplified-field mode: an axial field of 30 µT changed nothing in the earlier RZ runs, and 300 µT cost 33 V of float and 11 % of the thrust).
-
----
-
 ## Settled current-collection calibration (`../collection_model/`)
 
 Thrust settles in nanoseconds and the plasma sheath in microseconds, so the return current is simulated separately. Settled collection across cylinder radii lives in [`../collection_model/`](../collection_model/README.md):
@@ -219,7 +202,7 @@ Kept visible on purpose (details: `../ARCHITECTURE.md` open items):
 - Convergence (C12): every number above is one grid, one ppc, one domain,
   one seed.
 - The float and the beam together, with the 1.5 mm gun: the body is held at the
-  voltage given by the collection law. The 3D control run, free to charge,
+  voltage given by the collection law. The separate [3D control run](../magnetized_3d/2_transverse_thruster/README.md), free to charge,
   settles at the voltage the held-voltage runs give (26.8 V on the squat can).
 - Beam + plasma coexistence (G6) first appears at the capstone; no
   cheaper step can close it.

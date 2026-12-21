@@ -24,9 +24,8 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-import can_10x90_life as L
-import can_10x90_power as C
 import can_20x120_life as B
+import flight as L
 import simple_model as S
 
 R_CAN, LEN, SPAN, WING = 0.010, 0.120, 0.060, B.WING_CM2 * 1e-4     # m; SPAN = one wing; m2
@@ -142,7 +141,7 @@ def torque():
           "drag factor broadside {:.1f}, tumbling {:.1f}".format(*drag_factors()) + f"; sunlight broadside {sun_broadside():.2f}")
     envs = {}
     for year in (2024, 2019):
-        env = L.Env(year, B.S_REF / B.S_REF_10X90)
+        env = L.Env(year, B.CRAFT)
         F, n, Te = (np.concatenate(x) for x in zip(*(env.at(o, 500.0) for o in env.orbits)))
         q = F.mean() * 1e-9 / (2.2 * B.S_REF * 1e-4)
         envs[year] = q
@@ -152,10 +151,10 @@ def torque():
             f, t = aero(pitch_dir(d))
             print(f"  air, {d:2d} deg off, mass {OFFSET*1e3:.0f} mm ahead: {-t[0]*q*1e9:+.2f}   (drag x{-f @ pitch_dir(d)/edge:.2f})")
         law, some = B.collection(), slice(None, None, 7)
-        base = S.operating_point(law, np.full(n[some].shape, max(F.mean(), 1.0)), n[some], Te[some], C.R, 500.0)["P_mW"]
+        base = S.operating_point(law, np.full(n[some].shape, max(F.mean(), 1.0)), n[some], Te[some], law.r, 500.0)["P_mW"]
         for f in (10, 20, 50, 100):
-            P = S.operating_point(law, np.full(n[some].shape, float(f)), n[some], Te[some], C.R, 500.0)["P_mW"]
-            Q = S.operating_point(law, np.full(n[some].shape, F.mean() + f), n[some], Te[some], C.R, 500.0)["P_mW"]
+            P = S.operating_point(law, np.full(n[some].shape, float(f)), n[some], Te[some], law.r, 500.0)["P_mW"]
+            Q = S.operating_point(law, np.full(n[some].shape, F.mean() + f), n[some], Te[some], law.r, 500.0)["P_mW"]
             print(f"  emitter {f:3d} nN: {np.nanmedian(P):4.0f} mW alone, {np.nanmedian(Q - base):4.0f} mW on top of the thrust "
                   f"(median); torque on the side {f*ARM_SIDE:.2f}, on the cap {f*ARM_CAP:.2f}")
     print(f"\nsunlight on the wings, {OFFSET*1e3:.0f} mm arm: {1361/2.998e8*1.3*WING*OFFSET*1e9:.2f} nN m")
@@ -176,7 +175,7 @@ def passive(first, last):
     for year in range(first, last + 1):
         h = 500.0
         for y in range(year, 2026):
-            t = L.fly(L.Env(y, B.S_REF / B.S_REF_10X90), None, 0.0, B.MASS, h)
+            t = L.fly(L.Env(y, B.CRAFT), None, 0.0, B.MASS, h)
             h = t[-1, 1]
             if h < 200:
                 break
@@ -186,7 +185,7 @@ def passive(first, last):
 def deorbit(year, only=None):
     broad, tumble = drag_factors()
     full = B.supply()
-    side = (full / C.CONV + C.P_HK) * sun_broadside() * C.CONV - C.P_HK * C.CONV
+    side = (full / L.CONV + L.P_HK) * sun_broadside() * L.CONV - L.P_HK * L.CONV
     cases = {"edge-on, off": (1, 0), "edge-on, braking": (1, full), "tumbling, off": (tumble, 0),
              "broadside, off": (broad, 0), "broadside, braking": (broad, side)}
     law = B.collection()
@@ -196,7 +195,7 @@ def deorbit(year, only=None):
             continue
         h, when, marks = 500.0, None, {}
         for y in range(year, 2026):
-            t = L.fly(L.Env(y, k * B.S_REF / B.S_REF_10X90), law, P, B.MASS, h, top=0.0, brake=True)
+            t = L.fly(L.Env(y, B.CRAFT, k), law, P, B.MASS, h, top=0.0, brake=True)
             for level in (450, 400, 300):
                 if level not in marks and t[-1, 1] < level:
                     marks[level] = datetime(y, 1, 1) + timedelta(days=float(t[t[:, 1] < level][0, 0]))

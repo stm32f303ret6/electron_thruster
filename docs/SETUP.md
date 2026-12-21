@@ -146,7 +146,7 @@ environment. After a source edit, `--target pip_install_nodeps` is faster.
 
 | flag | value | why the campaign needs it |
 |---|---|---|
-| `WarpX_DIMS` | `3;RZ` | RZ (cylindrical, `n_azimuthal_modes=1`) runs the 9-stage RZ ladder and the collection model; `3` (Cartesian 3D) runs the `ladder/magnetized_3d/` transverse-field branch. |
+| `WarpX_DIMS` | `3;RZ` | RZ (cylindrical, `n_azimuthal_modes=1`) runs the 9-stage ladder and the collection model. Cartesian 3D (`3`) runs the independent transverse-field study in `magnetized_3d/`. |
 | `WarpX_COMPUTE` | `CUDA` | the chipsat run and the collection runs take GPU-hours; CPU is not viable for them. The four `current_collection` steps are CPU-cheap and run either way. |
 | `AMReX_CUDA_ARCH` | `8.6` | change this for your GPU (Ampere consumer = 8.6, A100 = 8.0, Ada = 8.9, Hopper = 9.0). |
 | `WarpX_EB` | `ON` | mandatory. The whole device is an embedded-boundary conductor with a two-node piecewise Dirichlet potential. Without EB nothing above `emitter.negative_cathode` builds a geometry. |
@@ -188,9 +188,9 @@ cd concept
 |---|---|
 | validate the contract and stage topology across all stages | `python run_ladder.py --check --group all` |
 | run + analyze the 9-stage RZ ladder (default) | `python run_ladder.py` |
-| run + analyze the 3D magnetized ladder branch | `python run_ladder.py --group ladder_3d` |
+| run only the Boris check and transverse-field study (`magnetized_3d/`) | `python run_ladder.py --group ladder_3d` |
 | run the settled current-collection calibration (`collection_model/`) | `python run_ladder.py --group collection` |
-| one stage (dependencies must already have passed) | `python run_ladder.py --stages capstone.emission` |
+| run a stage and its prerequisites | `python run_ladder.py --stages capstone.emission` |
 | re-analyze existing runs without re-simulating | `python run_ladder.py --analyze-only` |
 
 The orchestrator runs each stage in a fresh subprocess. `libwarpx` cannot
@@ -214,9 +214,10 @@ ladder/
   capstone/                     THE DEVICE (RZ concept demonstration)
     1_two_node_laplace   capstone.two_node_laplace   two-node EB in vacuum     seconds
     2_emission           capstone.emission           chipsat, body held        ~1 h on an A100
-  magnetized_3d/                TRANSVERSE B BRANCH (Cartesian 3D, --group ladder_3d)
-    1_boris_numerics     characterization.transverse_b_numerics  3D test electrons  minutes
-    2_transverse_thruster characterization.magnetized_transverse 3D, Bx 0/30/300 uT 0.7-20 h/scenario
+
+magnetized_3d/                  TRANSVERSE FIELD (Cartesian 3D, --group ladder_3d)
+  1_boris_numerics       characterization.transverse_b_numerics  3D test electrons  minutes
+  2_transverse_thruster  characterization.magnetized_transverse 3D, Bx 0/30/300 uT 0.7-20 h/scenario
 
 collection_model/               SETTLED CURRENT-COLLECTION CALIBRATION (--group collection)
   fixed_bias_can         collection.fixed_bias_can    closed cylinder +14 V    ~3.6 h
@@ -298,14 +299,14 @@ cd docs/paper && pdflatex main.tex && pdflatex main.tex
 Stage unit tests (no WarpX, no GPU, ~6 s for all PIC + model + orbit tests):
 
 ```bash
-for d in concept/tests concept/ladder/*/*/tests concept/collection_model/fixed_bias_can/tests model/tests; do
+for d in concept/tests concept/ladder/*/*/tests concept/magnetized_3d/*/tests concept/collection_model/fixed_bias_can/tests model/tests; do
     PYTHONPATH="" PYTHONNOUSERSITE=1 python -m pytest "$d" -q
 done
 PYTHONPATH="" PYTHONNOUSERSITE=1 /path/to/tudat-sk/bin/python -m pytest orbit_sims/tests/ -q
 ```
 
-One pytest process per ladder stage is required, not a stylistic choice. Stage
-self-containment (`concept/ARCHITECTURE.md`) means every ladder stage ships
+Run each stage in a separate pytest process. Each self-contained stage
+(`concept/ARCHITECTURE.md`) ships
 its own `helpers.py`, `tests/test_helpers.py` and `tests/test_analysis.py`,
 and each `tests/conftest.py` puts its own stage directory on `sys.path`.
 Parameter-only studies carry no private code and are tested in

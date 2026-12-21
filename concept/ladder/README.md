@@ -10,10 +10,10 @@ See [`LADDER_SUMMARY.md`](LADDER_SUMMARY.md) for every step's test, measured num
 
 A series of self-contained PIC simulations in order of increasing physics, each gated against closed-form theory or a disclosed anchor. The ladder validates two things:
 
-1. The code: WarpX RZ and 3D electrostatics, embedded boundaries, flux emission, scraping, charge pump, and Boris magnetic pushing.
+1. The code, including WarpX RZ electrostatics, embedded boundaries, flux emission, scraping and the charge pump.
 2. The configuration: grid resolution, plasma parameters, ppc, emitted current, aperture geometry. By the capstone every numerical choice has already passed a gate at a cheaper step.
 
-The ladder is the validation of the concept: it ends with one thruster, the chipsat, whose thrust agrees with the thrust equation within 1 %. The current that larger cans collect is measured in [`../collection_model/`](../collection_model/README.md).
+The ladder ends with the chipsat, whose thrust agrees with the thrust equation within 1 %. Separate studies measure [settled current collection](../collection_model/README.md) and [the effect of a transverse field on the earlier squat thruster](../magnetized_3d/README.md).
 
 ## RZ concept-validation ladder (`group="ladder"`)
 
@@ -30,17 +30,6 @@ The ladder is the validation of the concept: it ends with one thruster, the chip
 | 9 | [`capstone/2_emission`](capstone/2_emission/README.md) | `capstone.emission` | **does the thrust equation hold?** Chipsat, body held at a known voltage: η = 0.994 | ~1 h on an A100 |
 
 The earlier gun, with 4.7 mm between cathode and lid, its 200 V thruster (13.65 nN) and the fourteen runs that varied it are at the git tag `old-gun-4.7mm`. One of their results still matters here: a magnetic field along the beam does nothing at flight strength (30 µT); at ten times that, the body charges 33 V higher and loses 11 % of the thrust.
-
-## Magnetized 3D branch (`group="ladder_3d"`)
-
-Transverse geomagnetic fields ($B \perp \hat{z}$, the near-equatorial flight geometry) break RZ axisymmetry and introduce genuinely new 3D physics (Cartesian 3D solver, solid single-node EB, prescribed lid exhaust, GPU Lorentz-force momentum ledger), so they live here in `ladder/magnetized_3d/`:
-
-| Step | Folder | Stage ID | What it tests | Cost |
-|---|---|---|---|---|
-| 10 | [`magnetized_3d/1_boris_numerics`](magnetized_3d/1_boris_numerics/README.md) | `characterization.transverse_b_numerics` | 3D single-electron gyration & E×B drift vs closed forms | minutes |
-| 11 | [`magnetized_3d/2_transverse_thruster`](magnetized_3d/2_transverse_thruster/README.md) | `characterization.magnetized_transverse` | 3D floating body at $B_x = 0, 30, 300\ \mu\text{T}$ (incl. settled 6 µs pair) | 0.7–20 h / scenario |
-
-*(Frozen stage IDs from committed manifests are preserved unchanged.)*
 
 ## Architecture
 
@@ -60,9 +49,6 @@ python ../run_ladder.py --check --group all
 
 # run + analyze the 9-stage RZ ladder (default)
 python ../run_ladder.py
-
-# run + analyze the 3D magnetized branch
-python ../run_ladder.py --group ladder_3d
 
 # run + analyze the settled current-collection calibration (../collection_model/)
 python ../run_ladder.py --group collection

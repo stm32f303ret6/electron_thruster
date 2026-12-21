@@ -516,7 +516,7 @@ start and end time (UTC) of each cloud run.
 | `session_state/` | working notes in time order (`report_notes.md`), the queue and its log (`q/done.txt`), the deck before `--angle`, smoke tests, the NASA file, the paper; git-ignored |
 | `../ion_drag/ion_drag_rz.py` | the 2D deck (can and sphere) |
 | `../ion_drag/reference_results/` | 2D runs: the can (`d20_*`) and the probe (`iss_*`), without the potential maps |
-| `../flights/scripts/` | the mission-impact scripts of appendix A |
+| `../flights/scripts/` | the mission-impact scripts of appendix A (`ion_cur.py`, `ion_low.py`; removed on 2026-12-21, now `can_20x120_ion.py`) |
 | `../../docs/research_notes/flow_and_current_collection_2026-12-08.md` | background: flight and lab evidence |
 
 ## Appendix A. What this means for the Ø20 × 120 mm can
@@ -532,6 +532,10 @@ flights (`../flights/scripts/`, run with `/home/rsc/miniforge3/envs/tudat-sk/bin
 
 Ideal converter (converter efficiency is out of scope, 2026-12-10); lowest altitude in 1989–92. With the 80 % and
 70 % converters used first, f = 0.85 already fell with ion drag (Jan 1991 and Mar 1990).
+
+These flights used the earlier collection law (the Ø10 × 90 mm RZ curve scaled to this can at 14 V) and scripts
+removed on 2026-12-21 (git history). The flights with the can's own curve are in
+[`../flights/ION_DRAG_FLIGHTS.md`](../flights/ION_DRAG_FLIGHTS.md) and [`../flights/CAN_20x120.md`](../flights/CAN_20x120.md).
 
 The probe test does not give f for the can. Two readings:
 

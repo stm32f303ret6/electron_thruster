@@ -3,7 +3,7 @@
 
 Writes orbit_sims/validation_cases/held/<alt>km_station_keeping_<year>/ (git-ignored, ~14 MB
 a year) at 400, 450 and 500 km, from the committed 450 km 2024 config.  Any craft can use
-them: orbit_sims/held.py scales the drag (the local runs flew can_10x90_winged).  The 450 km
+them: orbit_sims/held.py scales the drag (the runs carry another body).  The 450 km
 run is saved every 300 s, the others every 1500 s; 150 s integration steps.
 
 Space weather: a copy of Tudat's file without the two F10.7 readings that solar radio bursts

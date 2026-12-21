@@ -5,7 +5,9 @@ Exploratory, not a registered stage. Started 2026-12-09.
 **Outcome (2026-12-09).** The 3D setup with flow and field passes: 13–27 % above the measured current on both
 sweeps (full write-up in `REPORT.md`). The mission's collection model (no flow, no field) read 29 % high on this
 probe, because flow and field nearly cancelled. The project keeps that model; validating it for the craft needs
-3D can runs with flow and field, left beyond this project (noted in the paper's Limits).
+3D can runs with flow and field, left beyond this project (noted in the paper's Limits). Since done for the
+Ø20 × 120 mm can at 14 and 40 V ([`../wings_flow_field/`](../wings_flow_field/README.md)): 1.73–1.78× the model,
+now in the paper's Limits.
 
 **Question:** does our collection model (the PIC setup of the can runs) predict what a real probe
 collected in orbit, with ram flow and the Earth's magnetic field?

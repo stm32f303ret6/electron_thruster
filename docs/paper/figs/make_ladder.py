@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Figure: the simulation ladder, its 3D branch and the collection model.
+"""Figure: the RZ ladder, the transverse-field study and the collection model.
 
 Schematic (not data-encoded). Nine RZ steps climb from the vacuum electron gun to
-the whole thruster, plus the 3D transverse-magnetic-field branch of ladder/ and the
-settled closed-cylinder collection runs of collection_model/.
+the whole thruster. Separate groups show the independent 3D study and selected
+settled closed-cylinder collection runs.
 
     python3 docs/paper/figs/make_ladder.py
     -> docs/paper/imgs/ladder.png
@@ -22,7 +22,7 @@ OUT = HERE.parent / "imgs" / "ladder.png"
 BLUE = "#1F4FD8"     # electron gun (ladder)
 RED = "#C8281E"      # current collection (ladder)
 AMBER = "#E07B00"    # capstone (ladder)
-PURPLE = "#6D28D9"   # 3D transverse-B branch (ladder/magnetized_3d)
+PURPLE = "#6D28D9"   # transverse-field study (magnetized_3d)
 TEAL = "#0F766E"     # settled current-collection calibration (collection_model)
 INK, MUTED = "#1A1C20", "#6A6F78"
 
@@ -39,10 +39,10 @@ LADDER = [
 ]
 ANCHOR = ("thrust equation, chipsat (RZ capstone)", "200 V  ·  15.7 nN, 0.6 % below ideal")
 
-# 3D transverse-B branch (lives inside ladder/magnetized_3d/)
-LADDER_3D = [
+# Independent transverse-field study (concept/magnetized_3d/)
+MAGNETIZED_3D = [
     ("1_boris_numerics",      "3D gyro & E×B vs theory (ω to 3×10⁻⁴)"),
-    ("2_transverse_thruster", "3D B = 0 / 30 / 300 µT ⊥ (null at 1×, choke at 10×)"),
+    ("2_transverse_thruster", "5.5 mm body, −0.75 % thrust at 30 µT vs zero field"),
 ]
 
 # Settled current-collection calibration (concept/collection_model/)
@@ -88,15 +88,15 @@ ax.text(ax_x, ax_y + 0.10 + box_h * 0.68, ANCHOR[0], ha="center", va="center", f
 ax.text(ax_x, ax_y + 0.10 + box_h * 0.27, ANCHOR[1], ha="center", va="center", fontsize=11,
         color=INK, zorder=4)
 
-# ---------------------------------------------------------------- 3D ladder branch (right of capstone)
+# ---------------------------------------------------------------- independent 3D study
 b3_x = ax_x + box_w / 2 + 0.75
 b3_w = 5.15
-b3_y1 = ax_y - 0.55
-b3_y2 = ax_y - 1.90
-ax.plot([ax_x + box_w / 2, b3_x], [ax_y + 0.45, b3_y1 + 0.42], color=PURPLE, lw=1.8, zorder=2)
+b3_y1, b3_y2 = 6.05, 4.70
+ax.text(b3_x, b3_y1 + 1.20, "magnetized_3d  ·  transverse field",
+        fontsize=12, color=PURPLE, fontweight="bold", va="center")
 ax.plot([b3_x + b3_w / 2, b3_x + b3_w / 2], [b3_y1, b3_y2 + 0.86], color=PURPLE, lw=1.8, zorder=2)
 
-for idx, (name, desc) in enumerate(LADDER_3D):
+for idx, (name, desc) in enumerate(MAGNETIZED_3D):
     by = b3_y1 if idx == 0 else b3_y2
     b3 = FancyBboxPatch((b3_x, by), b3_w, 0.86,
                         boxstyle="round,pad=0.04,rounding_size=0.12",
@@ -110,6 +110,8 @@ for idx, (name, desc) in enumerate(LADDER_3D):
 # ---------------------------------------------------------------- collection_model block (lower right)
 cm_ys = (2.45, 1.38, 0.31)
 cm_h = 0.80
+ax.text(b3_x, cm_ys[0] + cm_h + 0.34, "collection_model  ·  selected stages",
+        fontsize=12, color=TEAL, fontweight="bold", va="center")
 for y_top, y_bot in zip(cm_ys[:-1], cm_ys[1:]):
     ax.plot([b3_x + b3_w / 2, b3_x + b3_w / 2], [y_top, y_bot + cm_h],
             color=TEAL, lw=1.6, zorder=2)
@@ -125,12 +127,12 @@ for (name, desc), cy in zip(COLLECTION_MODEL, cm_ys):
             color=INK, zorder=4)
 
 # ---------------------------------------------------------------- legend / key
-kx, ky = -0.65, 7.9
-for label, colour in [("collection_model (1 deck + 2 param-only)", TEAL),
-                      ("ladder — 3D transverse-B (2 stages)", PURPLE),
-                      ("ladder — capstone (2 stages)", AMBER),
-                      ("ladder — current collection (4 stages)", RED),
-                      ("ladder — electron gun (3 stages)", BLUE)]:
+kx, ky = -0.65, 7.25
+ax.text(kx, ky, "ladder  ·  RZ verification", fontsize=12, color=INK, fontweight="bold", va="center")
+ky -= 0.48
+for label, colour in [("capstone (2 stages)", AMBER),
+                      ("current collection (4 stages)", RED),
+                      ("electron gun (3 stages)", BLUE)]:
     ax.text(kx, ky, label, fontsize=11.4, color=colour, va="center")
     ky -= 0.48
 

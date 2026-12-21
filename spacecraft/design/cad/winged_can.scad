@@ -5,38 +5,36 @@
 //   back of the wings  (-Z, toward Earth):    bare metal at body potential, collects electrons
 //   thruster: the 1.5 mm gun of capstone.emission, inside the aft end of the can
 //
-// Axes, as in spacecraft_family.scad:
+// Axes:
 //   +Y flight direction and thrust, nose at y = 0   -Y the beam leaves this way
 //   +Z zenith                                        X wing span
 //
 // Sources
-//   can, wings  spacecraft/design/WINGED_CANS_SPEC.md (Ø10 x 90), spacecraft/flights/CAN_20x120.md (Ø20 x 120)
+//   can, wings  spacecraft/design/CAN_20x120_SPEC.md (Ø20 x 120)
 //   thruster    concept/ladder/capstone/2_emission/config.yaml, `geometry`
 // Not in any source, chosen for this drawing (marked ASSUMED below):
-//   metal sheet thickness, cell layout, ceramic cathode support, wall of the Ø20 can.
+//   metal sheet thickness, cell layout, ceramic cathode support, wall of the can.
 //
 // Open in OpenSCAD and press F5 (preview keeps the colours). Images, from this folder:
-//   openscad -o imgs/winged_can_front.png    --imgsize=2000,1500 --projection=p --camera=3,-50,0,50,0,28,330 -D 'VIEW="front"' --colorscheme=Tomorrow winged_can.scad
-//   openscad -o imgs/winged_can_back.png     --imgsize=2000,1500 --projection=p --camera=3,-50,0,50,0,28,330 -D 'VIEW="back"' --colorscheme=Tomorrow winged_can.scad
-//   openscad -o imgs/winged_can_thruster.png --imgsize=2000,1500 --projection=o --camera=0,-90.2,0,90,0,-90,71 -D 'VIEW="thruster"' --colorscheme=Tomorrow winged_can.scad
+//   openscad -o imgs/winged_can_front.png    --imgsize=2000,1500 --projection=p --camera=0,-64,0,50,0,28,470 -D 'VIEW="front"' --colorscheme=Tomorrow winged_can.scad
+//   openscad -o imgs/winged_can_back.png     --imgsize=2000,1500 --projection=p --camera=0,-64,0,50,0,28,470 -D 'VIEW="back"' --colorscheme=Tomorrow winged_can.scad
+//   openscad -o imgs/winged_can_thruster.png --imgsize=2000,1500 --projection=o --camera=0,-120.2,0,90,0,-90,71 -D 'VIEW="thruster"' --colorscheme=Tomorrow winged_can.scad
 
 /* [View] */
 // front: cells up. back: craft turned over, metal up. thruster: aft end cut open. solid: geometry only, for export
 VIEW = "front";        // [front, back, thruster, solid]
-CRAFT = "can_10x90";   // [can_10x90, can_20x120]
 SHOW_LABELS = true;
 SHOW_BEAM   = true;
 
 /* [Hidden] */
-BIG = CRAFT == "can_20x120";
 
 // ---------------------------------------------------------------- can
-D    = BIG ? 20 : 10;          // outer diameter
-L    = BIG ? 120 : 90;         // length, thruster included
-WALL = 0.4;                    // capstone.emission; ASSUMED the same on the Ø20 can
+D    = 20;                     // outer diameter
+L    = 120;                    // length, thruster included
+WALL = 0.4;                    // capstone.emission; ASSUMED the same on this can
 
 // ---------------------------------------------------------------- wings
-W_EXP  = BIG ? 60 : 66.67/2;   // exposed span of ONE wing
+W_EXP  = 60;                   // exposed span of ONE wing
 CHORD  = L;                    // trailing edge flush with the aft face
 T_WING = 0.45;                 // total thickness
 T_GLASS = 0.10;                // cover glass
@@ -47,7 +45,7 @@ PACKING = 0.90;                // cell area / wing area, as in the power budget
 NX = round(W_EXP/16);          // cells along the span   ASSUMED layout
 NY = round(CHORD/22);          // cells along the chord  ASSUMED layout
 
-// ---------------------------------------------------------------- thruster (both cans)
+// ---------------------------------------------------------------- thruster
 LID      = 0.4;                // lid thickness
 GAP      = 1.5;                // cathode face to lid
 FLOOR    = 0.4;                // floor thickness
@@ -173,7 +171,7 @@ module note(p, q, s, h, ha="left") {                       // leader from the pa
 
 // Labels of the whole craft, in the wing plane, read from above.
 module craft_labels(face) {
-    h = BIG ? 5 : 3.6;
+    h = 5;
     tip = D/2 + W_EXP;
     o = D/2 + 4;
     color(C_INK) translate([0, 0, T_WING/2 + 0.05]) linear_extrude(0.05) {
@@ -216,5 +214,5 @@ if (DRAW && SHOW_LABELS) {
 }
 if (DRAW && SHOW_BEAM) beam();                             // last: transparent
 
-echo(str(CRAFT, ": tip to tip ", D+2*W_EXP, " mm, wings ", 2*W_EXP*CHORD/100, " cm2, cells ",
+echo(str("can_20x120: tip to tip ", D+2*W_EXP, " mm, wings ", 2*W_EXP*CHORD/100, " cm2, cells ",
          2*NX*NY*(px-g)*(py-g)/100, " cm2 (", 2*NX*NY, " of ", px-g, " x ", py-g, " mm), thruster ", GUN_LEN, " mm long"));

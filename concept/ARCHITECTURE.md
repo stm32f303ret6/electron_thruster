@@ -5,10 +5,8 @@ Distilled from the executed refactor spec (`ARCHITECTURE_REFACTOR_PLAN.md`,
 
 ## Core architectural rules
 
-1. **Ladder rungs are self-contained (`ladder/`).** Every rung that introduces
-   or validates a distinct piece of physics (electron gun, current collection,
-   two-node Laplace, RZ thrust capstone, 3D Cartesian magnetized branch)
-   is a self-contained folder with its own `simulation.py`, `helpers.py`,
+1. **The RZ ladder and 3D study have self-contained stages.** Each stage in
+   `ladder/` and `magnetized_3d/` has its own `simulation.py`, `helpers.py`,
    `analyze.py`, `config.yaml`, `acceptance.yaml`, `tests/`, and curated
    `reference_results/`. Physics duplication across distinct ladder rungs is
    deliberate so a reviewer can read one rung folder and see its whole model.
@@ -40,11 +38,11 @@ concept/
 |-- run_ladder.py                  # subprocess orchestration + cross-stage checks
 |-- cross_stage.py                 # config-consistency checks between stages
 |-- tests/                         # contract, registry & collection tests
-|-- ladder/                        # self-contained validation rungs & new-physics branches
+|-- ladder/                        # RZ verification through the chipsat capstone
 |   |-- electron_gun/              # 1_negative_cathode, 2_electron_gun, 3_short_gap
 |   |-- current_collection/        # 1_thermal, 2_biased_3v, 3_biased_10v, 4_floating
-|   |-- capstone/                  # 1_two_node_laplace, 2_emission
-|   `-- magnetized_3d/             # 1_boris_numerics, 2_transverse_thruster (3D Cartesian)
+|   `-- capstone/                  # 1_two_node_laplace, 2_emission
+|-- magnetized_3d/                 # 1_boris_numerics, 2_transverse_thruster (3D Cartesian)
 `-- collection_model/              # settled closed-cylinder collection calibration (8 stages)
     |-- fixed_bias_can/            # RZ closed-cylinder deck (+14 V anchor)
     |-- ion_mass_equivalence/      # parameter-only: 25 / 100 / 400 me proof
@@ -57,12 +55,12 @@ concept/
 ```
 
 1. The RZ ladder (`group="ladder"`) is a DAG terminating at `capstone.emission`. The stages of the earlier 4.7 mm gun are at the git tag `old-gun-4.7mm`.
-2. The 3D transverse-B branch (`group="ladder_3d"`) lives inside `ladder/magnetized_3d/` with an explicit DAG edge `1_boris_numerics` → `2_transverse_thruster`.
+2. The independent transverse-field study in `magnetized_3d/` retains the CLI group `ladder_3d`. Its only dependency is `1_boris_numerics` → `2_transverse_thruster`. The prescribed beam comes from the earlier squat thruster.
 3. Collection-model studies (`group="collection"`) live under `collection_model/`: `fixed_bias_can` owns the code; the other seven set `code_stage="collection.fixed_bias_can"`.
 4. `run_ladder.py` runs `ladder` by default; pass `--group ladder_3d`, `--group collection`, `--group all`, or `--stages ...`.
 5. Stage ids embedded in committed manifests are frozen. Folders may move, ids never change.
 
-- **Ladder folders** hold: `README.md`, `config.yaml`, `acceptance.yaml`, `simulation.py`, `helpers.py`, `analyze.py`, optional `viz/`, `tests/`, git-ignored `outputs/` and `results/`, and committed `reference_results/`.
+- **Self-contained stage folders** hold `README.md`, `config.yaml`, `acceptance.yaml`, `simulation.py`, `helpers.py`, `analyze.py`, optional `viz/`, `tests/`, git-ignored `outputs/` and `results/`, and committed `reference_results/`.
 - **Parameter-only folders** hold: `README.md`, `config.yaml`, `acceptance.yaml`, git-ignored `outputs/` and `results/`, and committed `reference_results/`. No private physics scripts.
 
 ## Immutable run lifecycle

@@ -1,6 +1,6 @@
 # Ø20 × 120 mm can: several emitters, attitude control and deorbit
 
-**Result (2026-12-08, model estimate, first look).**
+**Result (2026-12-08, model estimate, first look; rerun 2026-12-21 with the can's own collection curve).**
 
 - **An emitter on each end cap** moves the craft up or down without turning it.
 - **Emitters can steer pitch; coils must steer yaw and roll.** Near the equator the magnetic field lies along
@@ -19,10 +19,10 @@ Days from 1 January to 200 km:
 | | Drag | 2024 (maximum) | 2019 (minimum) | 2008 (minimum) |
 |---|---|---|---|---|
 | Edge-on, thruster off | 1× | 270 | 1469 | 1587 |
-| Edge-on, braking at full power (1594 mW, ideal converter) | 1× | 153 | 578 | 574 |
-| Tumbling, off | 5.7× | 65 | 511 | 516 |
+| Edge-on, braking at full power (1594 mW, ideal converter) | 1× | 152 | 447 | 448 |
+| Tumbling, off | 5.7× | 64 | 510 | 516 |
 | **Broadside, off** | **11×** | **35** | **279** | **274** |
-| Broadside, braking (1099 mW) | 11× | 32 | 177 | 166 |
+| Broadside, braking (1099 mW) | 11× | 32 | 155 | 148 |
 
 Braking on top of broadside is worth it only at solar minimum. It needs an emitter on the side of the can.
 
@@ -46,12 +46,12 @@ Mass centre 5 mm ahead of the middle (assumed). nN·m, about the pitch axis exce
 | Actuator | Torque | Power |
 |---|---|---|
 | Two emitters on one cap, ±7 mm, sharing 100 nN of thrust | up to 0.7 | none extra while thrusting |
-| Emitter on the side, 55 mm from the middle, 20 nN | 1.1 | 55–82 mW alone, 110–147 mW on top of the thrust |
-| Same, 100 nN | 5.5 | 450–725 mW alone |
+| Emitter on the side, 55 mm from the middle, 20 nN | 1.1 | 55–70 mW alone, 92–154 mW on top of the thrust |
+| Same, 100 nN | 5.5 | 457–629 mW alone |
 | Coil, 1 mA·m² | 30 in yaw and roll | ~1 mW (7 turns around the wings) to ~16 mW (100 turns in the can) |
 
-Side emitters on all the time (110–147 mW on top of the thrust) fit inside the 1986 flight's margin with an ideal
-converter (it survives losing 32 % of 1594 mW, about 510 mW). Sharing the thrust between two cap emitters costs nothing extra.
+Side emitters on all the time (92–154 mW on top of the thrust) fit inside the 1986 flight's margin with an ideal
+converter (it survives losing 34 % of 1594 mW, about 540 mW). Sharing the thrust between two cap emitters costs nothing extra.
 
 ## Turns
 
@@ -86,7 +86,7 @@ The holes are 4 mm wide, so a pair fits the Ø20 cap. One HV supply can feed all
 ## Reproduce
 
 ```bash
-# tudat-sk environment, from the repository root; needs the orbit runs listed in SOLAR_CYCLES.md
+# tudat-sk environment, from the repository root; needs the orbit runs listed in CAN_20x120.md
 python spacecraft/flights/scripts/can_20x120_attitude.py torque            # 30 s
 python spacecraft/flights/scripts/can_20x120_attitude.py deorbit 2024      # or 2019, 2008
 python spacecraft/flights/scripts/can_20x120_attitude.py passive 1986 2020

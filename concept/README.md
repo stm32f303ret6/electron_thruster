@@ -6,8 +6,9 @@ winged can in [`../spacecraft/`](../spacecraft/README.md) shows what the concept
 
 | Folder or file | What it is |
 |---|---|
-| [`ladder/`](ladder/README.md) | 11 simulations that check each piece of physics against theory, up to the thrust of the whole chipsat |
+| [`ladder/`](ladder/README.md) | 9 RZ stages that check the physics against theory and end with the whole chipsat |
 | [`collection_model/`](collection_model/README.md) | the current a bare can collects, for several sizes and plasmas |
+| [`magnetized_3d/`](magnetized_3d/README.md) | how a magnetic field across the beam affects the earlier squat thruster |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | the rules every simulation stage follows; `run_ladder.py` runs and checks them |
 
 - The collection curves of the Ø10 × 90, Ø15 × 90 and Ø20 × 120 mm cans are here because those runs have no wings. The
@@ -23,7 +24,7 @@ The results follow: [how it works](#how-it-works) · [theory](#theory) ·
 
 ## Summary
 
-I validated the concept with PIC simulations (WarpX): an 11-stage ladder (9 RZ + 2 in 3D with a magnetic field across the beam), which ends with the thrust of a whole chipsat, and an 8-stage calibration of the current a can collects, on three cylinder sizes and three plasma states (`concept/collection_model/`).
+I tested the concept in WarpX with a nine-stage RZ ladder ending at the chipsat thrust measurement. Separate studies calibrate the current a can collects and measure the effect of a transverse magnetic field on the earlier squat thruster.
 
 **The chipsat makes 15.73 nN at 200 V and 0.342 mA, 0.6 % below $F = \sqrt{2m_e/e}\; I\sqrt{V-\varphi}$, and 99.996 % of its beam escapes.** The small deficit is the sideways spread of the beam, which depends on how the gun is built, not on the concept. The flight estimates therefore use the equation as it is.
 
@@ -152,7 +153,7 @@ One run of the whole thruster puts numbers to the symbols: the chipsat, Ø10 × 
 
 ### Reading these numbers
 
-- **The body is held at +11.5 V**, where it collects the beam's current. Thrust settles in nanoseconds and the plasma sheath in microseconds, so the two are simulated separately. The collection runs give the voltage, and a 3D run with the body free to charge confirms the method ([why the halves can be separated](ladder/capstone/2_emission/README.md#why-the-halves-can-be-separated)).
+- **The body is held at +11.5 V**, where it collects the beam's current. Thrust settles in nanoseconds and the plasma sheath in microseconds, so the two are simulated separately. The collection runs give the voltage, and a separate 3D run with the squat body free to charge supports the method ([why the halves can be separated](ladder/capstone/2_emission/README.md#why-the-halves-can-be-separated)).
 - **The electrons start with 39.1 eV.** They are introduced two cells (0.3 mm) above the cathode and would otherwise miss the first part of the voltage. With that energy they behave as if emitted from rest at the cathode, which gives $\kappa = 1$. The gun itself also carries its full current when the electrons start almost at rest ([`emitter.short_gap`](ladder/electron_gun/3_short_gap/README.md)).
 - **The ratio 0.994 belongs to this gun at this current.** A beam spreads more when the gun is driven harder. Two further runs, at 2.6 mA and 261 V and at the gun's limit of 10.8 mA and 500 V, gave 0.974 and 0.940. This depends on the gun's optics, which have not been optimized, so the flight model keeps the ideal relation.
 - The earlier thruster with the 4.7 mm gap gave 13.65 nN at 200 V, with an exhaust energy of only $0.81\,(V-\varphi)$. That loss came from the start position of the simulated electrons, not from the device.
@@ -228,13 +229,13 @@ These are first-order estimates, not model runs: collection at CubeSat size cros
 Two simulation trees, one direction of flow:
 
 - `orbit_sims/` computes what the mission demands (drag, plasma conditions), with one held orbit per altitude and year in `orbit_sims/validation_cases/held/` and free falls in `orbit_sims/validation_cases/<craft>/`.
-- `concept/` answers whether the device delivers it (full PIC, WarpX): `ladder/` validates every distinct physics mechanism against theory (RZ capstone + 3D transverse-B branch); `collection_model/` calibrates the settled closed-cylinder return-current law (mass-independence proof + 3-point bias sweeps on Ø10, Ø15 and Ø20 mm cylinders).
+- `concept/` tests the device in WarpX. `ladder/` checks the thrust equation, `collection_model/` measures the settled return current, and `magnetized_3d/` tests the effect of a field across the beam.
 
 ![The simulation ladder](../docs/paper/imgs/ladder.png)
 
 ### PIC simulations: the ladder
 
-The ladder builds from a vacuum electron gun up to the whole chipsat thruster (RZ capstone) and the 3D transverse-field branch (`ladder/magnetized_3d/`).
+The RZ ladder builds from a vacuum electron gun to the whole chipsat thruster.
 Each stage is self-contained and gates one piece of physics against theory or a disclosed anchor.
 
 | # | stage | validates | result |
@@ -248,20 +249,20 @@ Each stage is self-contained and gates one piece of physics against theory or a 
 | 7 | [`collector.floating`](ladder/current_collection/4_floating) | unbiased body floats to theory | −0.251 V, inside two-model bracket |
 | 8 | [`capstone.two_node_laplace`](ladder/capstone/1_two_node_laplace) | two potentials on one conductor | exact Laplace, 0.0 V violation |
 | 9 | [`capstone.emission`](ladder/capstone/2_emission) | **the whole chipsat against the thrust equation** | **F = 15.73 nN** at 200 V, 0.6 % below the equation |
-| 10 | [`1_boris_numerics`](ladder/magnetized_3d/1_boris_numerics) | 3D Boris gyration & E×B drift vs closed forms | $\omega$ to $3\times 10^{-4}$, $r_g$ and $v_d$ exact |
-| 11 | [`2_transverse_thruster`](ladder/magnetized_3d/2_transverse_thruster) | **3D transverse B ⊥ beam (0 / 30 / 300 µT)** | settled 6 µs 1× null ($\Delta F$ −0.8 %, $\Delta\varphi$ +2.6 V); 10× chokes |
 
 Full digest with every gate: [`concept/ladder/LADDER_SUMMARY.md`](ladder/LADDER_SUMMARY.md).
 
-### PIC simulations: the transverse field (3D ladder branch)
+### PIC simulations: transverse magnetic field
 
-The RZ decks can only hold an axial field, so the flight orientation, B
-perpendicular to the beam, lives inside the ladder as a Cartesian 3D branch
-([`concept/ladder/magnetized_3d/`](ladder/magnetized_3d/)): the same
-body resolved at 1 mm cells in a ±60 mm box, the escaped beam prescribed at
-the lid with the exhaust energy of the earlier 200 V thruster (4.7 mm gap, 13.65 nN), and a thrust ledger that adds the
-Lorentz force on every particle in flight (the exit flux alone under-reads
-the emission reaction once the beam curls).
+A field perpendicular to the beam breaks the axial symmetry of the RZ grid.
+The separate [3D study](magnetized_3d/README.md) first checks
+[Boris gyration and E×B drift](magnetized_3d/1_boris_numerics/README.md) against theory.
+It then compares a floating body in a transverse field with a zero-field control.
+The thrust calculation includes the Lorentz force on particles in flight.
+
+These runs use the earlier 5.5 mm body and prescribe the beam at the lid from
+the earlier 200 V gun. The 30.5 mm capstone with its internal gun has not been
+simulated in a transverse field.
 
 | run | B | settled $\varphi$ | $F$ | $f_{\mathrm{esc}}$ | outcome |
 |---|---|---|---|---|---|
@@ -269,14 +270,12 @@ the emission reaction once the beam curls).
 | flight strength | 30 µT ⊥ | 29.4 V | 13.81 nN | 99.8 % | null: ΔF −0.8 %, Δφ +2.6 V |
 | 10× flight | 300 µT ⊥ | no equilibrium | - | 98 % until abort | chokes through the 150 V ceiling |
 
-Three results. The flight-orientation field leaves the operating point
-alone: thrust and escape nearly unchanged, a 2.6 V increase in floating potential, about 1 % of the
-200 V drive. At 10× the return circuit cannot close and the device must fire
-along the field: in the earlier RZ runs a field along the beam changed nothing at 30 µT, and cost 33 V of
-float and 11 % of the thrust at 300 µT. And the float needs about 5 µs to settle, while the thrust
-moves under 2 % after the first nanoseconds.
-Pre-registrations, gates and evidence:
-[`concept/ladder/magnetized_3d/2_transverse_thruster/`](ladder/magnetized_3d/2_transverse_thruster/).
+At flight strength the squat body's thrust and escape fraction barely change,
+while its floating potential rises by 2.6 V. At 300 µT the body reaches the
+150 V stop before the return current can balance the beam. The zero-field
+control takes about 5 µs to settle, much longer than the thrust. The
+[transverse-field study](magnetized_3d/2_transverse_thruster/README.md)
+documents the predictions, controls and settling tests.
 
 ### PIC simulations: settled current-collection calibration (`collection_model/`)
 

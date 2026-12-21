@@ -9,7 +9,7 @@ auditable suite verdict.
 
     python run_ladder.py --check                                  # contract + topology only
     python run_ladder.py                                          # run + analyze RZ ladder
-    python run_ladder.py --group ladder_3d                        # 3D transverse-B ladder branch
+    python run_ladder.py --group ladder_3d                        # independent 3D transverse-field study
     python run_ladder.py --stages collection.slender_curve        # parameter-only study
     python run_ladder.py --analyze-only                           # re-analyze existing LATEST runs
 

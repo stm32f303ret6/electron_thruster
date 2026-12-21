@@ -7,7 +7,7 @@ Three groups share one contract and one runner:
   validate each physics mechanism against theory in dependency order, up to the
   thruster's beam at a known body voltage (``capstone.emission``), all with the
   1.5 mm gun.  ``run_ladder.py`` runs this group by default.
-- ``ladder_3d``: the 3D Cartesian transverse-field branch inside ``ladder/``
+- ``ladder_3d``: the independent transverse-field study in ``magnetized_3d/``
   (``1_boris_numerics`` -> ``2_transverse_thruster``).  Its stage ids begin with
   ``characterization.`` because the committed evidence carries them.
 - ``collection``: settled closed-cylinder current-collection calibration
@@ -84,17 +84,15 @@ STAGES: tuple[Stage, ...] = (
                     "collector.floating", "capstone.two_node_laplace"),
           scenarios=("chipsat",)),
 
-    # ---- 3D Cartesian transverse-field branch inside ladder/ -----------
+    # ---- Independent Cartesian transverse-field study ----------------
     # Frozen stage ids are retained for committed manifest provenance.
     Stage("characterization.transverse_b_numerics",
-          Path("ladder/magnetized_3d/1_boris_numerics"),
-          requires=("capstone.emission",),
+          Path("magnetized_3d/1_boris_numerics"),
           scenarios=("gyro_1x", "gyro_10x", "exb_10x"),
           group="ladder_3d"),
     Stage("characterization.magnetized_transverse",
-          Path("ladder/magnetized_3d/2_transverse_thruster"),
-          requires=("capstone.emission",
-                    "characterization.transverse_b_numerics"),
+          Path("magnetized_3d/2_transverse_thruster"),
+          requires=("characterization.transverse_b_numerics",),
           scenarios=("b0_control", "transverse_1x", "transverse_10x"),
           group="ladder_3d"),
 

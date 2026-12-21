@@ -9,8 +9,9 @@ Both use the same body: a closed can, Ø10 × 30.5 mm, with a 1.5 mm gap between
 it for both READMEs, the slides and the paper.
 
 In `2_emission` the body is held at the voltage where it collects the beam's current. That voltage comes from
-[`../../collection_model/`](../../collection_model/README.md). A body left free to charge is checked in 3D, in
-[`../magnetized_3d/`](../magnetized_3d/README.md).
+[`../../collection_model/`](../../collection_model/README.md). The separate
+[transverse-field study](../../magnetized_3d/README.md) lets the earlier squat body charge freely
+and prescribes its beam at the lid.
 
 The earlier capstone, `capstone.floating_body` (squat can, 4.7 mm gap, free to charge, 13.65 nN at 200 V), is at the git
 tag `old-gun-4.7mm`.

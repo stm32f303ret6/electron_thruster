@@ -132,8 +132,8 @@ estimate, the craft survives 1986–2025 at f = 1.0 and falls at f = 0.85. Every
 collection model does not make the can fall. Not covered by these runs: ion drag (not measured here: the 2D
 estimate is used), 80 V (extrapolated), other field directions (B along the span only, 30 µT), one seed.
 
-**Flights with the measured factor** (2026-12-10 18:20, `../flights/scripts/ion_cur.py` jobs, 1986–1992, the
-hardest maximum; ion drag 0.36× of the 2D estimate; 450 km, 500 km when the 81-day F10.7 > 80; lowest altitude
+**Flights with the measured factor** (2026-12-10 18:20, `ion_cur.py` jobs, a script removed on 2026-12-21 with the
+earlier collection law; 1986–1992, the hardest maximum; ion drag 0.36× of the 2D estimate; 450 km, 500 km when the 81-day F10.7 > 80; lowest altitude
 per year 1989–1992):
 
 | Converter | f = 1.0 (model) | f = 1.02 (worst reading) | f = 1.24 | f = 1.73 (measured, 1× box) |
@@ -258,16 +258,18 @@ R = whole-craft drag / 4.89 nN.
 
 ### Flights with an ideal converter (2026-12-10 22:00; converter efficiency set out of scope by the user)
 
-`../flights/scripts/fly_ideal.py`: 1986–2025, converter efficiency 1.0, 450 km in quiet years and 500 km
-when the 81-day F10.7 > 80. Ion drag x × 4.45 cm²/V (2D estimate 0.36; this 3D 14 V run 0.69).
+`../flights/scripts/can_20x120_ion.py` ([`ION_DRAG_FLIGHTS.md`](../flights/ION_DRAG_FLIGHTS.md)): 1986–2025,
+converter efficiency 1.0, 450 km in quiet years and 500 km when the 81-day F10.7 > 80. Ion drag x × 4.45 cm²/V
+(2D estimate 0.36; this 3D 14 V run 0.69). Rerun on 2026-12-21 with the can's own collection curve; the first
+column of altitudes is the earlier law (the Ø10 × 90 mm RZ curve scaled to this can, script `fly_ideal.py`, removed).
 
-| Current factor f | Ion drag | Result | Lowest altitude in the 1989–91 maximum |
+| Current factor f | Ion drag | Result | Lowest altitude in the 1989–91 maximum, earlier law / can's own curve |
 |---|---|---|---|
-| 1.73 (measured) | 0.69 (measured) | in orbit to 2025 | 499 km |
-| 1.73 | 1.38 (2× measured) | in orbit to 2025 | 497 km |
-| 1.73 | 2.07 (3× measured) | in orbit to 2025 | 496 km |
-| 1.0 (model) | 0.69 (measured) | in orbit to 2025 | 494 km |
-| 1.0 (model) | 0.36 (2D estimate) | in orbit to 2025 | 497 km |
+| 1.73 (measured) | 0.69 (measured) | in orbit to 2025 | 499 / 499 km |
+| 1.73 | 1.38 (2× measured) | in orbit to 2025 | 497 / 498 km |
+| 1.73 | 2.07 (3× measured) | in orbit to 2025 | 496 / 496 km |
+| 1.0 (model) | 0.69 (measured) | in orbit to 2025 | 494 / 495 km |
+| 1.0 (model) | 0.36 (2D estimate) | in orbit to 2025 | 497 / 497 km |
 
 In every case the can stays between 450 and 500 km through four maxima. The other per-year minima below
 500 km (1988, 1998, 2011, 2017, 2022) are the planned climbs from 450 to 500 km, not losses.
@@ -275,5 +277,7 @@ In every case the can stays between 450 and 500 km through four maxima. The othe
 ### Converter (2026-12-10 22:00)
 
 Converter efficiency is out of scope for the project: every result now uses an ideal converter (`CONV = 1` in
-`../flights/scripts/can_10x90_power.py`). The 80 % and 70 % rows and bands above are kept as written, because
-they were fixed before the runs; the ideal-converter flights are the last table above (in orbit 1986–2025 in every case).
+`../flights/scripts/flight.py`). The 80 % and 70 % rows and bands above are kept as written, because
+they were fixed before the runs; they also used the earlier collection law (the Ø10 × 90 mm RZ curve scaled to
+this can at 14 V, replaced on 2026-12-21 by the can's own curve). The ideal-converter flights with the can's own
+curve are the last table above.

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Electron collection of a can with its solar wings (WarpX, 3D electrostatic).
 
-Default body: Ø10 x 90 mm, 76.7 mm tip to tip; --radius, --half-length and --tip change it.
+Default body: Ø20 x 120 mm, 140 mm tip to tip; --radius, --half-length and --tip change it.
+(The defaults were the earlier Ø10 x 90 mm body until 2026-12-21.  The Ø20 runs set radius,
+half length and box explicitly, as their run.json records; the can-alone run kept the old --tip,
+which --shape can does not use.  So they run the same either way.)
 
 Exploratory: not a registered stage, no acceptance policy.  Plasma, collisions,
-empty start and flux injection are those of pic_sims/collection_model/can_10x90_curve;
+empty start and flux injection are those of concept/collection_model/can_20x120_curve;
 this deck adds the wings, which the RZ deck cannot represent.
 
   --shape can        the can alone (control: must reproduce the RZ curve)
@@ -20,8 +23,7 @@ with two different faces needs two node planes: y = -dy (back) and y = 0
 +0.1 mm.  Electrons are booked by where they land: can, wing back, wing rim
 (the drawn edge) and wing front.
 
-    python wing_collection.py --shape bare --bias 14 --out runs/bare_14V [--restart runs/bare_14V/chkNNNNNN]
-    python wing_collection.py --shape bare --bias 14 --radius 10e-3 --half-length 60e-3 --tip 70e-3 --box 192e-3 ...
+    python wing_collection.py --shape bare --bias 14 --out runs/d20_bare_14V [--restart runs/d20_bare_14V/chkNNNNNN]
 """
 import argparse
 import json
@@ -32,7 +34,7 @@ from pathlib import Path
 import numpy as np
 from scipy import constants as scc
 
-N0, TE, TI, MI = 1.627e12, 1318.8, 936.2, 25.0          # can_10x90_curve plasma row
+N0, TE, TI, MI = 1.627e12, 1318.8, 936.2, 25.0          # can_20x120_curve plasma
 Y_BACK, Y_FRONT = -1.1e-3, 0.1e-3                       # wing faces (needs dy = 1 mm)
 V_INS = -0.4                                            # insulator floating potential [V], ~3.5 kTe
 EE_LOG, EE_NDT = 8090, 20
@@ -43,10 +45,10 @@ def parse():
     p = argparse.ArgumentParser()
     p.add_argument("--shape", choices=("can", "insulated", "bare"), required=True)
     p.add_argument("--bias", type=float, default=14.0)
-    p.add_argument("--radius", type=float, default=5.0e-3, help="can radius [m]")
-    p.add_argument("--half-length", type=float, default=45.0e-3, help="half length of can and wings [m]")
-    p.add_argument("--tip", type=float, default=38.33e-3, help="can axis to wing tip [m]")
-    p.add_argument("--box", type=float, default=144e-3, help="half width of the domain [m]")
+    p.add_argument("--radius", type=float, default=10.0e-3, help="can radius [m]")
+    p.add_argument("--half-length", type=float, default=60.0e-3, help="half length of can and wings [m]")
+    p.add_argument("--tip", type=float, default=70.0e-3, help="can axis to wing tip [m]")
+    p.add_argument("--box", type=float, default=192e-3, help="half width of the domain [m]")
     p.add_argument("--dx", type=float, default=2e-3, help="cell in x and z [m]")
     p.add_argument("--dy", type=float, default=1e-3, help="cell in y [m]")
     p.add_argument("--cfl", type=float, default=0.5, help="fraction of dy crossed per step")

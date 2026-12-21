@@ -20,7 +20,7 @@ Layouts (per unit cell area):
   vfin   vertical fin, normal along the orbit normal, cells on the Sun side
   roll   wing rolled about v to face the Sun (best possible edge-on panel)
   cross  fixed '+' wings: half horizontal (top cells), half vertical
-plus `strip()`: the 120-deg zenith strip of body cells on slender_can.
+plus `strip()`: body-mounted cells on a 120-deg zenith strip of the barrel.
 
 No eclipse when beta > acos(sqrt(1 - (R/a)^2)), i.e. ~68 deg at 500 km.
 
