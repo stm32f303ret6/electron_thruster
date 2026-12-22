@@ -58,7 +58,7 @@ def check_slender(cfg):
 
 
 def test_each_held_orbit_is_stored_once():
-    """2019 and 2024 are committed; solar_cycle_runs.py may have added other years."""
+    """2019 and 2024 at four altitudes; the other years of 1986-2025 come from solar_cycle_runs.py."""
     for d in CASES_DIR.iterdir():
         if d.is_dir() and d.name != "held":
             assert not [p.name for p in d.iterdir() if "station_keeping" in p.name], d.name

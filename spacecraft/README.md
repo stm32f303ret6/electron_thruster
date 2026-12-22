@@ -6,9 +6,10 @@ solar power. It is a capability demonstration, not a full mission analysis: it t
 F = C·I·√(V − φ).
 
 **Answer so far (model estimate): yes, from January 1986 to August 2025.** The can moves between 450 km in quiet
-years and 500 km in active ones and never drops below 499 km in a solar maximum. Without thrust it re-enters after
-1.9 years. It survives losing 34 % of its solar power or 55 % of its electron current, and it stays up with the
-current and ion drag measured in 3D with plasma flow and the geomagnetic field.
+years and 500 km in active ones, on a near-equatorial orbit (0.5°), and never drops below 499 km in a solar
+maximum. Without thrust it re-enters after 1.9 years. It survives losing 34 % of its solar power or 55 % of its electron current, and it stays up with the
+current and ion drag measured in 3D with plasma flow and the geomagnetic field. Polar and sun-synchronous orbits
+were not flown: near the equator the ionosphere is densest and the field weakest, the best case for this thruster.
 
 ![The Ø20 × 120 mm can, cells up](design/cad/imgs/winged_can_front.png)
 

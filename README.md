@@ -27,13 +27,15 @@ The goal is the lowest barrier to actually flying a thruster, not the highest pe
 | question | answer | details |
 |---|---|---|
 | Does it make thrust? | Yes, in a PIC simulation of a whole chipsat (Ø10 × 30.5 mm): 15.7 nN at 200 V and 68 mW, 0.6 % below the ideal thrust relation, with more than 99.9 % of the beam escaping | [`concept/`](concept/README.md#measured-numbers) |
-| Does it cancel drag? | Yes, in the mission model: a 10 g can holds 400–550 km on 15–236 mW near solar maximum and 0.44–18 mW near minimum. Near solar maximum and without thrust, it re-enters from 400 km in 118 days | [`concept/`](concept/README.md#does-it-cancel-drag) |
-| Can a craft live on its own solar power? | Yes, as a model estimate that shows what the thruster could do, not a full mission analysis: a 77 g Ø20 × 120 mm can with solar wings stays in orbit for all 39.6 years of 1986–2025. Without thrust it re-enters after 1.9 years | [`spacecraft/`](spacecraft/README.md) |
+| Does it cancel drag? | Yes, in the mission model, on a near-equatorial orbit (0.5°): a 10 g can holds 400–550 km on 15–236 mW near solar maximum and 0.44–18 mW near minimum. Near solar maximum and without thrust, it re-enters from 400 km in 118 days | [`concept/`](concept/README.md#does-it-cancel-drag) |
+| Can a craft live on its own solar power? | Yes, as a model estimate that shows what the thruster could do, not a full mission analysis: a 77 g Ø20 × 120 mm can with solar wings, also near-equatorial, stays in orbit for all 39.6 years of 1986–2025. Without thrust it re-enters after 1.9 years | [`spacecraft/`](spacecraft/README.md) |
 | Does it scale to CubeSats? | Possibly: a first-order estimate gives 1.6–3.6 W for a 1U at 500–550 km near solar maximum, 46–134 mW near minimum | [`concept/`](concept/README.md#does-it-scale-to-cubesats) |
 
 ![Altitude of the winged can, 2019–2024](docs/paper/imgs/solar_cycle.png)
 
-**Main limits.** Most mission points lie outside the plasma conditions where electron collection was simulated.
+**Main limits.** Every mission result is for a near-equatorial orbit (0.5°), the most favorable one for this thruster: the ionosphere is densest there and the magnetic field weakest.
+Polar and sun-synchronous orbits, where many small satellites fly, are not covered; the body would float at an estimated ~3× the voltage there.
+Most mission points lie outside the plasma conditions where electron collection was simulated.
 The thrust relation was checked in a whole thruster at 200 V; at the highest currents the beam spreads and the thrust is up to 6 % lower.
 Emitter life, cell ageing and attitude control are not modeled.
 [Full list](concept/README.md#limitations-and-open-items).

@@ -106,13 +106,31 @@ def test_explicit_solver_matches_brute_force_and_obeys_the_laws(col, F, n, Te):
     assert P == pytest.approx(_brute_force_P(col, F, n, Te, r), rel=0.01)
 
 
-def test_only_the_slender_body_is_accepted():
+def test_only_the_slender_body_is_accepted(tmp_path):
+    """Uses the committed inputs: free-fall results are not in git."""
     cases = S.REPO / "orbit_sims" / "validation_cases"
-    S.body_radius(cases / "held" / "500km_station_keeping_2024" / "results"
-                  / "station_keeping.csv")
-    with pytest.raises(ValueError):
-        S.body_radius(cases / "can_10x90_winged" / "450km_free_fall_2024" / "results"
-                      / "free_fall.csv")
+
+    def radius(case):
+        config = (cases / case / "inputs" / "config.yaml").read_text()
+        (tmp_path / "config_used.yaml").write_text(config)
+        return S.body_radius(tmp_path / "station_keeping.csv")
+
+    assert radius("held/500km_station_keeping_2024") == pytest.approx(5e-3)
+    with pytest.raises(ValueError, match="not the slender body"):
+        radius("can_10x90_winged/450km_free_fall_2024")
+
+
+def test_a_missing_orbit_run_stops_the_sweep_and_names_the_case(tmp_path):
+    made, absent = (tmp_path / "held" / f"{h}km_station_keeping_2024" / "results" / "station_keeping.csv"
+                    for h in (400, 450))
+    made.parent.mkdir(parents=True)
+    made.touch()
+    (made.parent / "config_used.yaml").touch()
+    S.require_missions([made])
+    with pytest.raises(SystemExit) as stop:
+        S.require_missions([made, absent])
+    assert "held/450km_station_keeping_2024" in str(stop.value)
+    assert "held/400km" not in str(stop.value)
 
 
 def test_capability_at_500V_matches_a_fine_current_scan(col):

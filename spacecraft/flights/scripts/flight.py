@@ -12,7 +12,7 @@ Used by can_20x120_life.py, can_20x120_attitude.py, can_20x120_converter.py and 
   Measured  a settled RZ collection curve of concept/collection_model/, times a gain at 14 V and with
             its own exponent at the curve's plasma
 
-Years other than 2019 and 2024 need the runs of solar_cycle_runs.py.  Saving the 400 and 500 km runs
+The held runs of 1986-2025 are committed; solar_cycle_runs.py makes those other than 2019 and 2024.  Saving the 400 and 500 km runs
 every 1500 s moves 2024 altitudes by < 0.1 km; 150 s steps stay within 6 m and 0.2 % drag of 60 s
 steps over 60 days of 1989.  Solar data after 2025-07-02 is forecast.
 
@@ -99,6 +99,11 @@ def f107(year):
 def read(alt, year, craft):
     """A held orbit, with the drag of `craft` (a folder of orbit_sims/validation_cases/)."""
     path = held.run_csv(alt, year)
+    if not path.is_file():
+        cmd = (f"orbit_sims/run_station_keeping.py held/{path.parents[1].name}" if year in (2019, 2024)
+               else f"spacecraft/flights/scripts/solar_cycle_runs.py {year}")
+        raise SystemExit(f"missing orbit run {path.relative_to(REPO)}.\n"
+                         f"Restore it from git, or make it again in the tudat-sk environment: python3 {cmd}")
     d = np.genfromtxt(path, delimiter=",", names=True, usecols=(2, 3, 4, 5, 7))
     with open(path) as f:
         t0, t1 = (datetime.fromisoformat(row.split(",")[0]) for row in [next(f) for _ in range(3)][1:])

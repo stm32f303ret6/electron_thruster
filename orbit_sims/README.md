@@ -37,13 +37,17 @@ cd orbit_sims
 python3 run_station_keeping.py --list
 python3 run_station_keeping.py --list --geometry held
 python3 run_station_keeping.py held/450km_station_keeping_2024
-python3 run_station_keeping.py held/450km_station_keeping_2024 --days 1   # 1-day smoke test
+python3 run_station_keeping.py held/450km_station_keeping_2024 --days 1   # 1-day smoke test; overwrites the committed CSV: git restore it after
 ```
 
-Output lands in `validation_cases/<folder>/<case>/results/` (gitignored):
+Output lands in `validation_cases/<folder>/<case>/results/`:
 
 - `station_keeping.csv` (or `free_fall.csv` when `mission.thruster: off`)
 - `config_used.yaml`, the fully merged config that produced the run
+
+The held runs of 1986–2025 (122 runs, ~700 MB) are committed, because `model/simple_model.py --all` and the flights
+in `spacecraft/flights/` read them. Free falls and all other results stay out of git. Commit a held run again only
+when its physics changes: git keeps every version.
 
 Unit tests:
 

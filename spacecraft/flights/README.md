@@ -35,7 +35,7 @@
 | [`scripts/can_20x120_attitude.py`](scripts/can_20x120_attitude.py) | Torques, turn times and deorbit times |
 | [`scripts/can_20x120_ion.py`](scripts/can_20x120_ion.py) | Flights with ion drag and a current factor |
 | [`scripts/can_20x120_converter.py`](scripts/can_20x120_converter.py) | The can through the 1989–92 maximum on a real HV converter ([`ELECTRONICS.md`](../design/ELECTRONICS.md)); out of scope since 2026-12-10 |
-| [`scripts/solar_cycle_runs.py`](scripts/solar_cycle_runs.py) | Recreates the 1986–2025 orbit runs the flights need |
+| [`scripts/solar_cycle_runs.py`](scripts/solar_cycle_runs.py) | Recreates the committed 1986–2025 orbit runs the flights need |
 | [`scripts/low_altitude_drag.py`](scripts/low_altitude_drag.py) | Drag multipliers below 400 km from the committed free-fall runs |
 | [`scripts/sun_factor.py`](scripts/sun_factor.py) | Orbit-averaged sun factor of edge-on panel layouts vs β |
 | [`scripts/beta_by_orbit.py`](scripts/beta_by_orbit.py) | Yearly β range and mean sun factor per orbit |

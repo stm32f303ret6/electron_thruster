@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TudatPy held orbits for the years other than 2019 and 2024.
 
-Writes orbit_sims/validation_cases/held/<alt>km_station_keeping_<year>/ (git-ignored, ~14 MB
+Writes orbit_sims/validation_cases/held/<alt>km_station_keeping_<year>/ (committed, ~16 MB
 a year) at 400, 450 and 500 km, from the committed 450 km 2024 config.  Any craft can use
 them: orbit_sims/held.py scales the drag (the runs carry another body).  The 450 km
 run is saved every 300 s, the others every 1500 s; 150 s integration steps.

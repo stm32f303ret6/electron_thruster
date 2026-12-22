@@ -354,6 +354,17 @@ def _pct(a, q):
     return float(np.percentile(a, q)) if a.size else float("nan")
 
 
+def require_missions(paths: list[Path]) -> None:
+    """Stop with the commands that make them if any orbit run is missing."""
+    missing = [p for p in paths if not (p.is_file() and (p.parent / "config_used.yaml").is_file())]
+    if missing:
+        cases = [f"{p.parents[2].name}/{p.parents[1].name}" for p in missing]
+        raise SystemExit(
+            f"{len(missing)} of {len(paths)} orbit runs are missing. They are committed: restore them from git, or\n"
+            "make each one again in the tudat-sk environment (~12 min each), from orbit_sims/:\n"
+            + "\n".join(f"  python3 run_station_keeping.py {c}" for c in cases))
+
+
 def load_mission(csv_path: Path) -> dict:
     """One station_keeping.csv and the run parameters the schedule needs."""
     cfg_path = csv_path.parent / "config_used.yaml"
@@ -459,10 +470,12 @@ def main(argv=None) -> None:
         paths = [args.mission]
     elif args.all:
         held = REPO / "orbit_sims" / "validation_cases" / "held"
-        paths = sorted(p for year in (2019, 2024)
-                       for p in held.glob(f"*_station_keeping_{year}/results/station_keeping.csv"))
+        # listed from the committed inputs, so a missing run stops the sweep instead of shrinking the table
+        paths = sorted(p.parents[1] / "results" / "station_keeping.csv" for year in (2019, 2024)
+                       for p in held.glob(f"*_station_keeping_{year}/inputs/config.yaml"))
     else:
         return
+    require_missions(paths)
     sums = []
     for p in paths:
         s = sweep(col, p, args.out, v_cap=args.vcap, write_rows=args.write_rows)
