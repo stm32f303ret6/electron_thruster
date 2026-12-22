@@ -1,7 +1,10 @@
 __pycache__/
 
-# Results (~10 MB per held year) are regenerable and ignored by the root .gitignore.
-# Held years other than 2019 and 2024 are written by spacecraft/flights/scripts/solar_cycle_runs.py.
+# The held orbits of 1986-2025 are committed (inputs, station_keeping.csv, config_used.yaml): the mission
+# model and the winged can's flights read them.  Free falls and other results stay ignored (root .gitignore).
 validation_cases/held/*
-!validation_cases/held/*_2019/
-!validation_cases/held/*_2024/
+!validation_cases/held/*km_station_keeping_*/
+!validation_cases/held/*km_station_keeping_*/results/
+validation_cases/held/*km_station_keeping_*/results/*
+!validation_cases/held/*km_station_keeping_*/results/station_keeping.csv
+!validation_cases/held/*km_station_keeping_*/results/config_used.yaml
